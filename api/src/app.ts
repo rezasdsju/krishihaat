@@ -24,3 +24,9 @@ export function createApp(clientOrigin: string): Express {
 
   return app;
 }
+
+const vercelApp = createApp(
+  process.env.CLIENT_ORIGIN ?? "http://localhost:3000",
+);
+
+export default vercelApp;
