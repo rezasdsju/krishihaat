@@ -13,7 +13,7 @@ import {
 } from "motion/react";
 import { ArrowRight, Leaf, MapPin, ShieldCheck, ShoppingBasket } from "lucide-react";
 import { useEffect, useState, type PointerEvent } from "react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 
 // Sample data: replace with your real batches.
 const CROPS = [
@@ -62,6 +62,7 @@ export default function Banner() {
   const reduceMotion = useReducedMotion();
   const [active, setActive] = useState(0);
   const [paused, setPaused] = useState(false);
+  const locale = useLocale();
   const t = useTranslations("Banner");
   const cropNames = [t("crop"), t("tomato"), t("carrot"), t("brinjal")];
   const cropPlaces = [t("district"), t("bogura"), t("jashore"), t("cumilla")];
@@ -132,7 +133,23 @@ export default function Banner() {
               <span key={line} aria-hidden="true" className="block overflow-hidden pb-2 perspective-midrange">
                 {line.split(" ").map((word, w) => (
                   <span key={word} className="mr-[0.25em] inline-block whitespace-nowrap">
-                    {[...word].map((char, i) => {
+                    {locale === "bn" ? (
+                      <motion.span
+                        initial={reduceMotion ? false : { y: "110%", rotateX: -90 }}
+                        animate={{
+                          y: 0,
+                          rotateX: 0,
+                          ...(row && !reduceMotion ? { color: ["#bef264", "#ffffff", "#bef264"] } : {}),
+                        }}
+                        transition={{
+                          y: { duration: 0.8, delay: row * 0.3 + w * 0.12, ease: EASE },
+                          rotateX: { duration: 0.8, delay: row * 0.3 + w * 0.12, ease: EASE },
+                        }}
+                        className={`inline-block origin-bottom ${row ? "text-lime-300" : ""}`}
+                      >
+                        {word}
+                      </motion.span>
+                    ) : ([...word].map((char, i) => {
                       const delay = row * 0.3 + (w * 6 + i) * 0.04;
                       return (
                         <motion.span
@@ -153,7 +170,7 @@ export default function Banner() {
                           {char}
                         </motion.span>
                       );
-                    })}
+                    }))}
                   </span>
                 ))}
               </span>
@@ -171,7 +188,7 @@ export default function Banner() {
                 transition={{ duration: 0.35, ease: EASE }}
                 style={{ color: crop.glow }}
               >
-                {crop.emoji} {cropNames[active]} from {cropPlaces[active]}
+                {crop.emoji} {cropNames[active]} {t("from")} {cropPlaces[active]}
               </motion.p>
             </AnimatePresence>
           </div>
