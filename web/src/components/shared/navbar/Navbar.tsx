@@ -2,42 +2,179 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { ArrowUpRight, Leaf, Menu, Sparkles, X } from "lucide-react";
 import { useTranslations } from "next-intl";
 import LanguageToggle from "@/components/preferences/LanguageToggle";
 import ThemeToggle from "@/components/preferences/ThemeToggle";
 
+const NAV_ITEMS = [
+  { href: "/", key: "home", icon: Leaf },
+  { href: "/batches", key: "batches", icon: Leaf },
+  { href: "/ai", key: "ai", icon: Sparkles },
+  { href: "/about", key: "about", icon: Leaf },
+] as const;
+
+function isRouteActive(pathname: string, href: string) {
+  return href === "/"
+    ? pathname === href
+    : pathname === href || pathname.startsWith(`${href}/`);
+}
+
+function MobileNav({ pathname }: { pathname: string }) {
+  const [menuOpen, setMenuOpen] = useState(false);
+  const reduceMotion = useReducedMotion();
+  const t = useTranslations("Navbar");
+
+  useEffect(() => {
+    if (!menuOpen) return;
+
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setMenuOpen(false);
+    };
+
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [menuOpen]);
+
+  return (
+    <>
+      <div className="flex items-center gap-2 xl:hidden">
+        <LanguageToggle />
+        <ThemeToggle />
+        <button
+          type="button"
+          aria-label={menuOpen ? t("closeMenu") : t("openMenu")}
+          aria-expanded={menuOpen}
+          aria-controls="mobile-navigation"
+          className="flex size-11 items-center justify-center rounded-2xl border border-[color:var(--kh-line)] bg-white/70 text-[#103c2c] transition-colors hover:bg-emerald-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700 dark:bg-white/[0.05] dark:text-white dark:hover:bg-white/10"
+          onClick={() => setMenuOpen((open) => !open)}
+        >
+          {menuOpen ? (
+            <X aria-hidden="true" className="size-5" />
+          ) : (
+            <Menu aria-hidden="true" className="size-5" />
+          )}
+        </button>
+      </div>
+
+      <AnimatePresence>
+        {menuOpen && (
+          <motion.div
+            id="mobile-navigation"
+            initial={reduceMotion ? false : { opacity: 0, height: 0 }}
+            animate={{ opacity: 1, height: "auto" }}
+            exit={reduceMotion ? { opacity: 0 } : { opacity: 0, height: 0 }}
+            transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
+            className="absolute inset-x-0 top-full z-50 overflow-hidden border-y border-[color:var(--kh-line)] bg-[color:var(--kh-card)] shadow-[0_30px_60px_-30px_rgba(6,60,40,0.4)] xl:hidden"
+          >
+            <div className="kh-shell flex max-h-[calc(100dvh-8rem)] flex-col gap-1.5 overflow-y-auto py-4">
+              {NAV_ITEMS.map(({ href, key, icon: Icon }, index) => {
+                const active = isRouteActive(pathname, href);
+
+                return (
+                  <motion.div
+                    key={href}
+                    initial={reduceMotion ? false : { opacity: 0, x: -12 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    transition={{ delay: 0.04 * index }}
+                  >
+                    <Link
+                      href={href}
+                      aria-current={active ? "page" : undefined}
+                      onClick={() => setMenuOpen(false)}
+                      className={`flex min-h-12 items-center justify-between rounded-2xl px-4 text-sm font-bold transition-colors ${
+                        active
+                          ? "bg-emerald-50 text-[#103c2c] dark:bg-lime-300/12 dark:text-lime-200"
+                          : "text-stone-700 hover:bg-stone-50 hover:text-[#103c2c] dark:text-stone-300 dark:hover:bg-white/5"
+                      }`}
+                    >
+                      <span className="flex items-center gap-2.5">
+                        <span
+                          className={`flex size-8 items-center justify-center rounded-xl ${
+                            active
+                              ? "bg-[#103c2c] text-lime-200 dark:bg-lime-300 dark:text-[#0c2b20]"
+                              : "bg-stone-100 text-emerald-700 dark:bg-white/5 dark:text-lime-300"
+                          }`}
+                        >
+                          <Icon aria-hidden="true" className="size-4" />
+                        </span>
+                        {t(key)}
+                      </span>
+                      <ArrowUpRight
+                        aria-hidden="true"
+                        className={`size-4 transition-transform ${
+                          active ? "text-emerald-700 dark:text-lime-300" : "opacity-40"
+                        }`}
+                      />
+                    </Link>
+                  </motion.div>
+                );
+              })}
+              <div className="mt-3 grid grid-cols-2 gap-2 border-t border-[color:var(--kh-line)] pt-4">
+                <Link
+                  href="/login"
+                  onClick={() => setMenuOpen(false)}
+                  className="kh-btn-secondary min-h-11 px-4 text-sm"
+                >
+                  {t("login")}
+                </Link>
+                <Link
+                  href="/register"
+                  onClick={() => setMenuOpen(false)}
+                  className="kh-btn-primary min-h-11 px-4 text-sm"
+                >
+                  {t("register")}
+                  <ArrowUpRight aria-hidden="true" className="size-4" />
+                </Link>
+              </div>
+              <p className="pt-2 text-center text-[11px] font-medium text-stone-500 dark:text-stone-400">
+                {t("tagline")}
+              </p>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </>
+  );
+}
+
 export default function Navbar() {
   const pathname = usePathname();
-  const [menuOpen, setMenuOpen] = useState(false);
+  const reduceMotion = useReducedMotion();
   const t = useTranslations("Navbar");
+
   const announcements = [
     t("announcement1"),
     t("announcement2"),
     t("announcement3"),
   ];
 
-  const links = [
-    { href: "/", label: t("home") },
-    { href: "/batches", label: t("batches") },
-    { href: "/ai", label: t("ai"), icon: Sparkles },
-    { href: "/about", label: t("about") },
-  ];
-
   if (pathname.startsWith("/dashboard")) {
     return null;
   }
 
-  const isActive = (href: string) =>
-    href === "/" ? pathname === href : pathname === href || pathname.startsWith(`${href}/`);
-
   return (
-    <header className="sticky top-0 z-50 border-b border-emerald-950/10 bg-white/95 shadow-[0_8px_30px_-24px_rgba(6,78,59,0.35)] backdrop-blur-xl dark:border-white/10 dark:bg-[#101713]/95">
-      <div className="bg-emerald-950 text-emerald-50">
-        <div className="mx-auto flex min-h-8 max-w-2xl items-center gap-2 px-4 text-[11px] font-medium tracking-wide sm:text-xs">
+    <header className="sticky top-0 z-50 border-b border-[color:var(--kh-line)] bg-white/82 shadow-[0_12px_40px_-30px_rgba(6,60,40,0.5)] backdrop-blur-xl supports-[backdrop-filter]:bg-white/72 dark:bg-[#0b1410]/88 dark:supports-[backdrop-filter]:bg-[#0b1410]/78">
+      <div className="relative overflow-hidden bg-[#0a251b] text-emerald-50">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(201,242,122,0.16),transparent_65%)]"
+        />
+        <div className="kh-shell relative flex min-h-8 items-center gap-3 py-1 text-[10.5px] font-semibold tracking-[0.04em] sm:text-[11.5px]">
+          <span className="hidden shrink-0 items-center gap-1.5 rounded-full border border-lime-200/20 bg-lime-200/10 px-2.5 py-1 text-[9.5px] font-black uppercase tracking-[0.14em] text-lime-200 sm:inline-flex">
+            <span className="relative flex size-1.5">
+              <span className="absolute inline-flex size-full animate-ping rounded-full bg-lime-300 opacity-75" />
+              <span className="relative inline-flex size-1.5 rounded-full bg-lime-300" />
+            </span>
+            Live
+          </span>
           <Leaf aria-hidden="true" className="size-3.5 shrink-0 text-lime-300" />
-          <div className="announcement-marquee min-w-0 flex-1" aria-label={announcements.join(" ")}>
+          <div
+            className="announcement-marquee min-w-0 flex-1"
+            aria-label={announcements.join(" ")}
+          >
             <div className="announcement-marquee-track">
               {[0, 1].map((copy) => (
                 <div
@@ -50,7 +187,7 @@ export default function Navbar() {
                       <span className="pr-6">{announcement}</span>
                       {index < announcements.length - 1 && (
                         <span aria-hidden="true" className="pr-6 text-lime-300">
-                          •
+                          ✦
                         </span>
                       )}
                     </span>
@@ -64,43 +201,72 @@ export default function Navbar() {
 
       <nav
         aria-label="Main navigation"
-        className="mx-auto flex min-h-19 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8"
+        className="kh-shell relative flex min-h-[4.5rem] items-center justify-between gap-4"
       >
         <Link
           href="/"
-          className="group flex shrink-0 items-center gap-2.5 rounded-xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-emerald-700"
-          onClick={() => setMenuOpen(false)}
+          aria-label="KrishiHaat home"
+          className="group flex shrink-0 items-center gap-2.5 rounded-2xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-emerald-700 dark:focus-visible:outline-lime-300"
         >
-          <span className="flex size-11 items-center justify-center rounded-2xl bg-emerald-800 text-lime-200 shadow-sm transition-transform group-hover:-rotate-6">
-            <Leaf aria-hidden="true" className="size-6" strokeWidth={2.2} />
+          <span className="relative flex size-11 items-center justify-center overflow-hidden rounded-[1.1rem] bg-[#103c2c] text-lime-200 shadow-[0_12px_24px_-12px_rgba(12,43,32,0.8)] transition-transform duration-300 group-hover:-rotate-6 dark:bg-lime-300 dark:text-[#0c2b20]">
+            <Leaf
+              aria-hidden="true"
+              className="size-6 transition-transform duration-300 group-hover:scale-110"
+              strokeWidth={2.2}
+            />
+            <span
+              aria-hidden="true"
+              className="absolute -right-2 -top-2 size-5 rounded-full bg-lime-300/30 blur-[2px] dark:bg-emerald-900/20"
+            />
           </span>
           <span className="leading-tight">
-            <span className="block text-[19px] font-extrabold tracking-tight text-emerald-950 dark:text-white">
-              Krishi<span className="text-emerald-700">Haat</span>
+            <span className="block text-[20px] font-black tracking-[-0.03em] text-[#103c2c] dark:text-white">
+              Krishi<span className="text-emerald-600 dark:text-lime-300">Haat</span>
             </span>
-            <span className="hidden text-[10px] font-medium tracking-[0.12em] text-stone-500 sm:block dark:text-stone-400">
+            <span className="hidden text-[9.5px] font-bold uppercase tracking-[0.17em] text-stone-500 sm:block dark:text-stone-400">
               {t("brandTagline")}
             </span>
           </span>
         </Link>
 
-        <div className="hidden items-center gap-1 rounded-full border border-stone-200/80 bg-stone-50/80 p-1 xl:flex">
-          {links.map(({ href, label, icon: Icon }) => {
-            const active = isActive(href);
+        <div className="hidden items-center gap-0.5 rounded-full border border-[color:var(--kh-line)] bg-stone-100/70 p-1 xl:flex dark:bg-white/[0.045]">
+          {NAV_ITEMS.map(({ href, key, icon: Icon }) => {
+            const active = isRouteActive(pathname, href);
+            const label = t(key);
 
             return (
               <Link
                 key={href}
                 href={href}
                 aria-current={active ? "page" : undefined}
-                className={`inline-flex items-center gap-1.5 rounded-full px-4 py-2.5 text-[13px] font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700 ${
+                className={`relative inline-flex items-center gap-1.5 rounded-full px-4 py-2.5 text-[13px] font-bold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700 ${
                   active
-                    ? "bg-white text-emerald-900 shadow-sm ring-1 ring-stone-200/80"
-                    : "text-stone-600 hover:bg-white hover:text-emerald-800"
+                    ? "text-[#103c2c] dark:text-[#0c2b20]"
+                    : "text-stone-600 hover:text-[#103c2c] dark:text-stone-300 dark:hover:text-lime-200"
                 }`}
               >
-                {Icon && <Icon aria-hidden="true" className="size-3.5 text-emerald-700" />}
-                {label}
+                {active && (
+                  <motion.span
+                    layoutId="active-nav-pill"
+                    transition={
+                      reduceMotion
+                        ? { duration: 0 }
+                        : { type: "spring", stiffness: 380, damping: 32 }
+                    }
+                    className="absolute inset-0 rounded-full bg-white shadow-sm ring-1 ring-emerald-950/8 dark:bg-lime-300 dark:ring-0"
+                  />
+                )}
+                <Icon
+                  aria-hidden="true"
+                  className={`relative size-3.5 ${
+                    href === "/ai"
+                      ? "text-amber-600 dark:text-amber-300"
+                      : active
+                        ? "text-emerald-700 dark:text-[#0c2b20]"
+                        : "text-emerald-700/70 dark:text-lime-300/80"
+                  }`}
+                />
+                <span className="relative">{label}</span>
               </Link>
             );
           })}
@@ -111,91 +277,24 @@ export default function Navbar() {
           <ThemeToggle />
           <Link
             href="/login"
-            className="rounded-full px-4 py-2.5 text-[13px] font-semibold text-stone-700 transition-colors hover:bg-stone-100 hover:text-emerald-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700 dark:text-stone-300 dark:hover:bg-white/10 dark:hover:text-lime-200"
+            className="rounded-full px-4 py-2.5 text-[13px] font-bold text-stone-700 transition-colors hover:bg-stone-100 hover:text-[#103c2c] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700 dark:text-stone-300 dark:hover:bg-white/10 dark:hover:text-lime-200"
           >
             {t("login")}
           </Link>
           <Link
             href="/register"
-            className="group inline-flex items-center gap-2 rounded-full bg-emerald-800 px-5 py-3 text-[13px] font-semibold text-white shadow-sm transition-all hover:bg-emerald-900 hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700"
+            className="group relative inline-flex min-h-11 items-center gap-2 overflow-hidden rounded-full bg-[#103c2c] px-5 text-[13px] font-black text-white shadow-[0_14px_30px_-16px_rgba(12,43,32,0.9)] transition-all hover:-translate-y-0.5 hover:bg-[#18573f] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700 dark:bg-lime-300 dark:text-[#0c2b20] dark:hover:bg-lime-200"
           >
-            {t("register")}
+            <span className="relative">{t("register")}</span>
             <ArrowUpRight
               aria-hidden="true"
-              className="size-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+              className="relative size-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
             />
           </Link>
         </div>
 
-        <div className="flex items-center gap-2 xl:hidden">
-          <LanguageToggle />
-          <ThemeToggle />
-          <button
-          type="button"
-          aria-label={menuOpen ? t("closeMenu") : t("openMenu")}
-          aria-expanded={menuOpen}
-          aria-controls="mobile-navigation"
-          className="flex size-11 items-center justify-center rounded-xl border border-stone-200 text-emerald-950 transition-colors hover:bg-emerald-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700 dark:border-white/10 dark:text-white dark:hover:bg-white/10 xl:hidden"
-          onClick={() => setMenuOpen((open) => !open)}
-        >
-          {menuOpen ? (
-            <X aria-hidden="true" className="size-5" />
-          ) : (
-            <Menu aria-hidden="true" className="size-5" />
-          )}
-          </button>
-        </div>
+        <MobileNav key={pathname} pathname={pathname} />
       </nav>
-
-      {menuOpen && (
-        <div
-          id="mobile-navigation"
-          className="border-t border-stone-200 bg-white px-4 pb-5 pt-3 shadow-lg sm:px-6 xl:hidden dark:border-white/10 dark:bg-[#101713]"
-        >
-          <div className="mx-auto flex max-w-7xl flex-col gap-1">
-            {links.map(({ href, label, icon: Icon }) => {
-              const active = isActive(href);
-
-              return (
-                <Link
-                  key={href}
-                  href={href}
-                  aria-current={active ? "page" : undefined}
-                  onClick={() => setMenuOpen(false)}
-                  className={`flex min-h-12 items-center justify-between rounded-xl px-4 text-sm font-semibold transition-colors ${
-                    active
-                      ? "bg-emerald-50 text-emerald-900"
-                      : "text-stone-700 hover:bg-stone-50 hover:text-emerald-900"
-                  }`}
-                >
-                  <span className="flex items-center gap-2.5">
-                    {Icon && <Icon aria-hidden="true" className="size-4 text-emerald-700" />}
-                    {label}
-                  </span>
-                  {active && <span className="size-1.5 rounded-full bg-emerald-700" />}
-                </Link>
-              );
-            })}
-            <div className="mt-2 grid grid-cols-2 gap-2 border-t border-stone-200 pt-4">
-              <Link
-                href="/login"
-                onClick={() => setMenuOpen(false)}
-                className="flex min-h-11 items-center justify-center rounded-full border border-stone-200 px-4 text-sm font-semibold text-stone-700 transition-colors hover:bg-stone-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700"
-              >
-                {t("login")}
-              </Link>
-              <Link
-                href="/register"
-                onClick={() => setMenuOpen(false)}
-                className="flex min-h-11 items-center justify-center gap-1.5 rounded-full bg-emerald-800 px-4 text-sm font-semibold text-white transition-colors hover:bg-emerald-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700"
-              >
-                {t("register")}
-                <ArrowUpRight aria-hidden="true" className="size-4" />
-              </Link>
-            </div>
-          </div>
-        </div>
-      )}
     </header>
   );
 }

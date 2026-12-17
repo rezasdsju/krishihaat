@@ -3,11 +3,9 @@
 import { Moon, Sun } from "lucide-react";
 import { useTheme } from "next-themes";
 import { useTranslations } from "next-intl";
-
 export default function ThemeToggle() {
   const { resolvedTheme, setTheme } = useTheme();
   const t = useTranslations("Preferences");
-
   const isDark = resolvedTheme === "dark";
 
   return (
@@ -15,14 +13,22 @@ export default function ThemeToggle() {
       type="button"
       aria-label={isDark ? t("lightTheme") : t("darkTheme")}
       title={isDark ? t("lightTheme") : t("darkTheme")}
+      aria-pressed={isDark}
       onClick={() => setTheme(isDark ? "light" : "dark")}
-      className="flex size-10 shrink-0 items-center justify-center rounded-full border border-stone-200/80 bg-white text-stone-600 transition-colors hover:border-emerald-700/30 hover:bg-emerald-50 hover:text-emerald-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700 dark:border-white/10 dark:bg-white/5 dark:text-stone-200 dark:hover:bg-white/10 dark:hover:text-lime-200"
+      className="group relative flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-full border border-[color:var(--kh-line)] bg-white/80 text-stone-600 transition-all hover:-translate-y-0.5 hover:border-emerald-700/30 hover:text-emerald-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700 dark:bg-white/[0.05] dark:text-lime-200 dark:hover:border-lime-300/40"
     >
-      {isDark ? (
-        <Sun aria-hidden="true" className="size-[17px]" />
-      ) : (
-        <Moon aria-hidden="true" className="size-[17px]" />
-      )}
+      <Sun
+        aria-hidden="true"
+        className={`absolute size-[17px] transition-all duration-300 ${
+          isDark ? "rotate-0 scale-100 opacity-100" : "-rotate-90 scale-0 opacity-0"
+        }`}
+      />
+      <Moon
+        aria-hidden="true"
+        className={`absolute size-[17px] transition-all duration-300 ${
+          isDark ? "rotate-90 scale-0 opacity-0" : "rotate-0 scale-100 opacity-100"
+        }`}
+      />
     </button>
   );
 }
