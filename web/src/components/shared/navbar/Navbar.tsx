@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { ArrowUpRight, Leaf, Menu, Sparkles, X } from "lucide-react";
@@ -9,6 +9,7 @@ import { useTranslations } from "next-intl";
 import LanguageToggle from "@/components/preferences/LanguageToggle";
 import ThemeToggle from "@/components/preferences/ThemeToggle";
 import { authClient } from "@/lib/auth-client";
+import UserAccountMenu from "@/components/shared/navbar/UserAccountMenu";
 
 const NAV_ITEMS = [
   { href: "/", key: "home", icon: Leaf },
@@ -17,18 +18,26 @@ const NAV_ITEMS = [
   { href: "/about", key: "about", icon: Leaf },
 ] as const;
 
+type AuthSession = typeof authClient.$Infer.Session;
+
 function isRouteActive(pathname: string, href: string) {
   return href === "/"
     ? pathname === href
     : pathname === href || pathname.startsWith(`${href}/`);
 }
 
-function MobileNav({ pathname }: { pathname: string }) {
+function MobileNav({
+  pathname,
+  session,
+  sessionPending,
+}: {
+  pathname: string;
+  session: AuthSession | null;
+  sessionPending: boolean;
+}) {
   const [menuOpen, setMenuOpen] = useState(false);
-  const router = useRouter();
   const reduceMotion = useReducedMotion();
   const t = useTranslations("Navbar");
-  const { data: session } = authClient.useSession();
 
   useEffect(() => {
     if (!menuOpen) return;
@@ -44,8 +53,14 @@ function MobileNav({ pathname }: { pathname: string }) {
   return (
     <>
       <div className="flex items-center gap-2 xl:hidden">
-        <LanguageToggle />
-        <ThemeToggle />
+        {sessionPending ? (
+          <div
+            aria-label={t("loadingAccount")}
+            className="size-11 animate-pulse rounded-full bg-stone-200/70 dark:bg-white/[0.08]"
+          />
+        ) : session?.user ? (
+          <UserAccountMenu session={session} compact />
+        ) : null}
         <button
           type="button"
           aria-label={menuOpen ? t("closeMenu") : t("openMenu")}
@@ -115,47 +130,33 @@ function MobileNav({ pathname }: { pathname: string }) {
                   </motion.div>
                 );
               })}
-              <div className="mt-3 grid grid-cols-2 gap-2 border-t border-[color:var(--kh-line)] pt-4">
-                {session?.user ? (
-                  <>
-                    <Link
-                      href="/batches"
-                      onClick={() => setMenuOpen(false)}
-                      className="kh-btn-secondary min-h-11 px-4 text-sm"
-                    >
-                      {session.user.name}
-                    </Link>
-                    <button
-                      type="button"
-                      onClick={async () => {
-                        await authClient.signOut();
-                        router.push("/");
-                        router.refresh();
-                      }}
-                      className="kh-btn-primary min-h-11 cursor-pointer px-4 text-sm"
-                    >
-                      {t("logout")}
-                    </button>
-                  </>
-                ) : (
-                  <>
-                    <Link
-                      href="/login"
-                      onClick={() => setMenuOpen(false)}
-                      className="kh-btn-secondary min-h-11 px-4 text-sm"
-                    >
-                      {t("login")}
-                    </Link>
-                    <Link
-                      href="/register"
-                      onClick={() => setMenuOpen(false)}
-                      className="kh-btn-primary min-h-11 px-4 text-sm"
-                    >
-                      {t("register")}
-                      <ArrowUpRight aria-hidden="true" className="size-4" />
-                    </Link>
-                  </>
-                )}
+              {sessionPending ? (
+                <div className="mt-3 flex gap-2 border-t border-[color:var(--kh-line)] pt-4">
+                  <div className="h-10 flex-1 animate-pulse rounded-full bg-stone-200/60 dark:bg-white/[0.06]" />
+                  <div className="h-10 flex-1 animate-pulse rounded-full bg-stone-200/60 dark:bg-white/[0.06]" />
+                </div>
+              ) : !session?.user ? (
+                <div className="mt-3 grid grid-cols-2 gap-2 border-t border-[color:var(--kh-line)] pt-4">
+                  <Link
+                    href="/login"
+                    onClick={() => setMenuOpen(false)}
+                    className="kh-btn-secondary min-h-11 px-4 text-sm"
+                  >
+                    {t("login")}
+                  </Link>
+                  <Link
+                    href="/register"
+                    onClick={() => setMenuOpen(false)}
+                    className="kh-btn-primary min-h-11 px-4 text-sm"
+                  >
+                    {t("register")}
+                    <ArrowUpRight aria-hidden="true" className="size-4" />
+                  </Link>
+                </div>
+              ) : null}
+              <div className="mt-3 flex items-center justify-center gap-2 border-t border-[color:var(--kh-line)] pt-4">
+                <LanguageToggle />
+                <ThemeToggle />
               </div>
               <p className="pt-2 text-center text-[11px] font-medium text-stone-500 dark:text-stone-400">
                 {t("tagline")}
@@ -170,10 +171,9 @@ function MobileNav({ pathname }: { pathname: string }) {
 
 export default function Navbar() {
   const pathname = usePathname();
-  const router = useRouter();
   const reduceMotion = useReducedMotion();
   const t = useTranslations("Navbar");
-  const { data: session } = authClient.useSession();
+  const { data: session, isPending: sessionPending } = authClient.useSession();
 
   const announcements = [
     t("announcement1"),
@@ -306,26 +306,13 @@ export default function Navbar() {
         <div className="hidden shrink-0 items-center gap-2 xl:flex">
           <LanguageToggle />
           <ThemeToggle />
-          {session?.user ? (
-            <>
-              <Link
-                href="/batches"
-                className="rounded-full px-4 py-2.5 text-[13px] font-bold text-stone-700 transition-colors hover:bg-stone-100 hover:text-[#103c2c] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700 dark:text-stone-300 dark:hover:bg-white/10 dark:hover:text-lime-200"
-              >
-                {session.user.name}
-              </Link>
-              <button
-                type="button"
-                onClick={async () => {
-                  await authClient.signOut();
-                  router.push("/");
-                  router.refresh();
-                }}
-                className="group relative inline-flex min-h-11 cursor-pointer items-center gap-2 overflow-hidden rounded-full bg-[#103c2c] px-5 text-[13px] font-black text-white shadow-[0_14px_30px_-16px_rgba(12,43,32,0.9)] transition-all hover:-translate-y-0.5 hover:bg-[#18573f] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700 dark:bg-lime-300 dark:text-[#0c2b20] dark:hover:bg-lime-200"
-              >
-                {t("logout")}
-              </button>
-            </>
+          {sessionPending ? (
+            <div
+              aria-label={t("loadingAccount")}
+              className="h-11 w-36 animate-pulse rounded-full bg-stone-200/70 dark:bg-white/[0.08]"
+            />
+          ) : session?.user ? (
+            <UserAccountMenu session={session} />
           ) : (
             <>
               <Link
@@ -348,7 +335,12 @@ export default function Navbar() {
           )}
         </div>
 
-          <MobileNav key={pathname} pathname={pathname} />
+          <MobileNav
+            key={pathname}
+            pathname={pathname}
+            session={session}
+            sessionPending={sessionPending}
+          />
         </nav>
       </header>
     </>
