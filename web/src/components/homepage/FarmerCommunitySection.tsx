@@ -16,7 +16,7 @@ export default function FarmerCommunitySection() {
         whileInView={{ opacity: 1, scale: 1 }}
         viewport={{ once: true, amount: 0.25 }}
         transition={{ duration: 0.7 }}
-        className="relative mx-auto grid max-w-7xl overflow-hidden rounded-[32px] bg-[#12362b] lg:grid-cols-[1.08fr_0.92fr]"
+        className="relative mx-auto grid max-w-7xl overflow-hidden rounded-[32px] bg-[#12362b] shadow-[0_24px_70px_-40px_rgba(18,54,43,0.65)] dark:bg-[#0d241a] dark:shadow-[0_24px_70px_-35px_rgba(0,0,0,0.95)] lg:grid-cols-[1.08fr_0.92fr]"
       >
         <div
           aria-hidden="true"
@@ -64,14 +64,14 @@ export default function FarmerCommunitySection() {
           <motion.div
             animate={reduceMotion ? undefined : { y: [0, -7, 0] }}
             transition={{ duration: 3.8, repeat: Infinity, ease: "easeInOut" }}
-            className="absolute bottom-5 right-5 flex items-center gap-3 rounded-2xl bg-white/95 p-3 text-[#17382e] shadow-xl backdrop-blur"
+            className="absolute bottom-5 right-5 flex items-center gap-3 rounded-2xl bg-white/95 p-3 text-[#17382e] shadow-xl backdrop-blur dark:bg-[#17231b]/95 dark:text-stone-100 dark:ring-1 dark:ring-white/10"
           >
-            <span className="flex size-10 items-center justify-center rounded-xl bg-lime-100 text-emerald-800">
+            <span className="flex size-10 items-center justify-center rounded-xl bg-lime-100 text-emerald-800 dark:bg-lime-300/15 dark:text-lime-300">
               <CheckCircle2 aria-hidden="true" className="size-5" />
             </span>
             <span className="pr-2">
               <strong className="block text-xs sm:text-sm">{t("fairTrade")}</strong>
-              <span className="text-[10px] text-stone-500">{t("farmFirst")}</span>
+              <span className="text-[10px] text-stone-500 dark:text-stone-400">{t("farmFirst")}</span>
             </span>
           </motion.div>
         </div>
