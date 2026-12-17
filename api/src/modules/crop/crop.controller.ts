@@ -1,10 +1,14 @@
-import type { RequestHandler } from "express";
+import { RequestHandler } from "express";
 import {
   createCrop as createCropService,
   listActiveCrops,
+  updateCrop as updateCropService,
 } from "./crop.service.js";
-import { createCropSchema } from "./crop.validation.js";
-
+import {
+  createCropSchema,
+  cropIdSchema,
+  updateCropSchema,
+} from "./crop.validation.js";
 export const getActiveCrops: RequestHandler = async (_req, res) => {
   const crops = await listActiveCrops();
 
@@ -29,6 +33,34 @@ export const createCrop: RequestHandler = async (req, res) => {
   const crop = await createCropService(result.data);
 
   res.status(201).json({
+    success: true,
+    data: crop,
+  });
+};
+
+export const updateCrop: RequestHandler = async (req, res) => {
+  const idResult = cropIdSchema.safeParse(req.params.id);
+  const bodyResult = updateCropSchema.safeParse(req.body);
+
+  if (!idResult.success || !bodyResult.success) {
+    res.status(400).json({
+      success: false,
+      message: "Invalid crop ID or update data",
+    });
+    return;
+  }
+
+  const crop = await updateCropService(idResult.data, bodyResult.data);
+
+  if (!crop) {
+    res.status(404).json({
+      success: false,
+      message: "Crop not found",
+    });
+    return;
+  }
+
+  res.status(200).json({
     success: true,
     data: crop,
   });

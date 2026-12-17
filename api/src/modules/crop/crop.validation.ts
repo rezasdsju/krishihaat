@@ -18,3 +18,6 @@ export const updateCropSchema = createCropSchema
   });
 
 export type UpdateCropInput = z.infer<typeof updateCropSchema>;
+export const cropIdSchema = z
+  .string()
+  .regex(/^[0-9a-fA-F]{24}$/, "Invalid crop ID");
