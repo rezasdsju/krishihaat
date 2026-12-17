@@ -1,8 +1,10 @@
 import type { RequestHandler } from "express";
 import {
+  listAdminUsers,
   updateOperatorVerification as updateOperatorVerificationService,
 } from "./admin.service.js";
 import {
+  listAdminUsersQuerySchema,
   operatorVerificationSchema,
   userIdSchema,
 } from "./admin.validation.js";
@@ -35,5 +37,25 @@ export const setOperatorVerification: RequestHandler = async (req, res) => {
   res.status(200).json({
     success: true,
     data: operator,
+  });
+};
+
+export const getAdminUsers: RequestHandler = async (req, res) => {
+  const result = listAdminUsersQuerySchema.safeParse(req.query);
+
+  if (!result.success) {
+    res.status(400).json({
+      success: false,
+      message: "Invalid user filter",
+      errors: result.error.issues,
+    });
+    return;
+  }
+
+  const users = await listAdminUsers(result.data);
+
+  res.status(200).json({
+    success: true,
+    data: users,
   });
 };
