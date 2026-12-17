@@ -13,6 +13,11 @@ KrishiHaat is a farm-to-home harvest pre-order platform for connecting verified 
 
 - Responsive Next.js frontend with light and dark themes
 - English and Bengali interface using `next-intl`
+- BetterAuth credential sign-up and sign-in with MongoDB
+- Google OAuth sign-in/sign-up
+- Buyer/operator roles, operator verification fields and phone/district registration data
+- BetterAuth session UI with sign-out and application JWT issuance
+- Express Bearer-token verification with buyer/operator/admin role middleware
 - Home page with platform, community and pre-order workflow sections
 - Harvest batch listing with search, district/category filters and sorting
 - Paginated batch results
@@ -29,8 +34,7 @@ KrishiHaat is a farm-to-home harvest pre-order platform for connecting verified 
 ### Mock or preview only
 
 - Batch data currently comes from `web/src/data/mockBatches.ts`
-- Registration and login do not create real accounts yet
-- Google login and password recovery are currently preview actions
+- Password recovery is not implemented yet
 - The AI endpoint is not implemented; the frontend uses a local fallback and falls back if the API request fails
 - SSLCommerz checkout is represented in the UI but is not connected
 - Buyer, operator and admin dashboards are not implemented
@@ -105,6 +109,7 @@ API environment variables:
 | `PORT` | No | `5000` | API port |
 | `MONGODB_URI` | No | Not set | MongoDB connection string |
 | `CLIENT_ORIGIN` | No | `http://localhost:3000` | Allowed frontend CORS origin |
+| `JWT_SECRET` | Yes | Not set | Shared secret for Express Bearer JWT verification |
 
 The API currently starts even when `MONGODB_URI` is not set, but database-backed features require a valid connection.
 
@@ -127,6 +132,12 @@ Frontend environment variables:
 |---|---:|---|---|
 | `NEXT_PUBLIC_API_URL` | No | Not set | Express API base URL |
 | `NEXT_PUBLIC_SITE_URL` | No | `https://krishihaat.vercel.app` | Canonical and social site URL |
+| `MONGODB_URI` | Yes | Not set | MongoDB database used by BetterAuth |
+| `BETTER_AUTH_SECRET` | Yes | Not set | BetterAuth session signing secret |
+| `BETTER_AUTH_URL` | No | Not set | BetterAuth canonical local/production URL |
+| `JWT_SECRET` | Yes | Not set | Shared secret used to issue application JWTs |
+| `GOOGLE_CLIENT_ID` | Yes for Google OAuth | Not set | Google OAuth client ID |
+| `GOOGLE_CLIENT_SECRET` | Yes for Google OAuth | Not set | Google OAuth client secret |
 
 When `NEXT_PUBLIC_API_URL` is not set, the AI guide uses the local demonstration answers.
 
