@@ -21,3 +21,9 @@ export type UpdateCropInput = z.infer<typeof updateCropSchema>;
 export const cropIdSchema = z
   .string()
   .regex(/^[0-9a-fA-F]{24}$/, "Invalid crop ID");
+
+export const cropStatusSchema = z.object({
+  isActive: z.boolean(),
+});
+
+export type CropStatusInput = z.infer<typeof cropStatusSchema>;
