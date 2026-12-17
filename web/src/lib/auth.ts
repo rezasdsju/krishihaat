@@ -15,7 +15,7 @@ if (!process.env.BETTER_AUTH_SECRET) {
 }
 
 const mongoClient = new MongoClient(mongoUri);
-const database = mongoClient.db();
+const database = mongoClient.db('krishihatt');
 
 export const auth = betterAuth({
   database: mongodbAdapter(database, {
