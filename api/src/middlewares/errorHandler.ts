@@ -17,6 +17,13 @@ export function errorHandler(
   res: Response,
   _next: NextFunction,
 ): void {
+  if (isDuplicateKeyError(error)) {
+  res.status(409).json({
+    success: false,
+    message: "A record with these values already exists",
+  });
+  return;
+}
   const message =
     error instanceof Error ? error.message : "Internal server error";
 
@@ -25,4 +32,13 @@ export function errorHandler(
     success: false,
     message,
   });
+}
+
+function isDuplicateKeyError(error: unknown): boolean {
+  return (
+    typeof error === "object" &&
+    error !== null &&
+    "code" in error &&
+    error.code === 11000
+  );
 }

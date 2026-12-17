@@ -1,8 +1,16 @@
 import { Router } from "express";
-import { getActiveCrops } from "./crop.controller.js";
+import {
+  createCrop,
+  getActiveCrops,
+} from "./crop.controller.js";
+import {
+  verifyAdmin,
+  verifyToken,
+} from "../../middlewares/auth.js";
 
 const router = Router();
 
 router.get("/", getActiveCrops);
+router.post("/", verifyToken, verifyAdmin, createCrop);
 
 export default router;
