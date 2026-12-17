@@ -13,6 +13,7 @@ declare global {
         name: string;
         role: AppRole;
         isVerified: boolean;
+        farmName?: string;
       };
     }
   }
@@ -132,7 +133,7 @@ export async function requireVerifiedOperator(
 
     const account = await db.collection("user").findOne(
       { email: req.user.email },
-      { projection: { isVerified: 1, role: 1 } },
+      { projection: { isVerified: 1, role: 1, farmName: 1 } },
     );
 
     if (!account || account.role !== "operator" || !account.isVerified) {
@@ -143,7 +144,19 @@ export async function requireVerifiedOperator(
       return;
     }
 
+    const farmName =
+      typeof account.farmName === "string" ? account.farmName.trim() : "";
+
+    if (!farmName) {
+      res.status(403).json({
+        success: false,
+        message: "Operator farm name is required",
+      });
+      return;
+    }
+
     req.user.isVerified = true;
+    req.user.farmName = farmName;
     next();
   } catch (error) {
     next(error);
