@@ -3,6 +3,7 @@ import express, { type Express } from "express";
 import { errorHandler, notFoundHandler } from "./middlewares/errorHandler.js";
 import healthRouter from "./modules/health/health.routes.js";
 import authRouter from "./modules/auth/auth.routes.js";
+import cropRouter from "./modules/crop/crop.routes.js";
 export function createApp(clientOrigin: string): Express {
   const app = express();
 
@@ -15,7 +16,7 @@ export function createApp(clientOrigin: string): Express {
 
   app.use("/health", healthRouter);
   app.use("/api/auth", authRouter);
-
+  app.use("/api/crops", cropRouter);
 
   app.use(notFoundHandler);
   app.use(errorHandler);
