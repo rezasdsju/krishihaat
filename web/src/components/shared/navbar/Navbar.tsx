@@ -1,13 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { ArrowUpRight, Leaf, Menu, Sparkles, X } from "lucide-react";
 import { useTranslations } from "next-intl";
 import LanguageToggle from "@/components/preferences/LanguageToggle";
 import ThemeToggle from "@/components/preferences/ThemeToggle";
+import { authClient } from "@/lib/auth-client";
 
 const NAV_ITEMS = [
   { href: "/", key: "home", icon: Leaf },
@@ -24,8 +25,10 @@ function isRouteActive(pathname: string, href: string) {
 
 function MobileNav({ pathname }: { pathname: string }) {
   const [menuOpen, setMenuOpen] = useState(false);
+  const router = useRouter();
   const reduceMotion = useReducedMotion();
   const t = useTranslations("Navbar");
+  const { data: session } = authClient.useSession();
 
   useEffect(() => {
     if (!menuOpen) return;
@@ -113,21 +116,46 @@ function MobileNav({ pathname }: { pathname: string }) {
                 );
               })}
               <div className="mt-3 grid grid-cols-2 gap-2 border-t border-[color:var(--kh-line)] pt-4">
-                <Link
-                  href="/login"
-                  onClick={() => setMenuOpen(false)}
-                  className="kh-btn-secondary min-h-11 px-4 text-sm"
-                >
-                  {t("login")}
-                </Link>
-                <Link
-                  href="/register"
-                  onClick={() => setMenuOpen(false)}
-                  className="kh-btn-primary min-h-11 px-4 text-sm"
-                >
-                  {t("register")}
-                  <ArrowUpRight aria-hidden="true" className="size-4" />
-                </Link>
+                {session?.user ? (
+                  <>
+                    <Link
+                      href="/batches"
+                      onClick={() => setMenuOpen(false)}
+                      className="kh-btn-secondary min-h-11 px-4 text-sm"
+                    >
+                      {session.user.name}
+                    </Link>
+                    <button
+                      type="button"
+                      onClick={async () => {
+                        await authClient.signOut();
+                        router.push("/");
+                        router.refresh();
+                      }}
+                      className="kh-btn-primary min-h-11 cursor-pointer px-4 text-sm"
+                    >
+                      {t("logout")}
+                    </button>
+                  </>
+                ) : (
+                  <>
+                    <Link
+                      href="/login"
+                      onClick={() => setMenuOpen(false)}
+                      className="kh-btn-secondary min-h-11 px-4 text-sm"
+                    >
+                      {t("login")}
+                    </Link>
+                    <Link
+                      href="/register"
+                      onClick={() => setMenuOpen(false)}
+                      className="kh-btn-primary min-h-11 px-4 text-sm"
+                    >
+                      {t("register")}
+                      <ArrowUpRight aria-hidden="true" className="size-4" />
+                    </Link>
+                  </>
+                )}
               </div>
               <p className="pt-2 text-center text-[11px] font-medium text-stone-500 dark:text-stone-400">
                 {t("tagline")}
@@ -142,8 +170,10 @@ function MobileNav({ pathname }: { pathname: string }) {
 
 export default function Navbar() {
   const pathname = usePathname();
+  const router = useRouter();
   const reduceMotion = useReducedMotion();
   const t = useTranslations("Navbar");
+  const { data: session } = authClient.useSession();
 
   const announcements = [
     t("announcement1"),
@@ -156,7 +186,7 @@ export default function Navbar() {
   }
 
   return (
-    <header className="sticky top-0 z-50 border-b border-[color:var(--kh-line)] bg-white/82 shadow-[0_12px_40px_-30px_rgba(6,60,40,0.5)] backdrop-blur-xl supports-[backdrop-filter]:bg-white/72 dark:bg-[#0b1410]/88 dark:supports-[backdrop-filter]:bg-[#0b1410]/78">
+    <>
       <div className="relative overflow-hidden bg-[#0a251b] text-emerald-50">
         <div
           aria-hidden="true"
@@ -199,10 +229,11 @@ export default function Navbar() {
         </div>
       </div>
 
-      <nav
-        aria-label="Main navigation"
-        className="kh-shell relative flex min-h-[4.5rem] items-center justify-between gap-4"
-      >
+      <header className="sticky top-0 z-50 border-b border-[color:var(--kh-line)] bg-white/82 shadow-[0_12px_40px_-30px_rgba(6,60,40,0.5)] backdrop-blur-xl supports-[backdrop-filter]:bg-white/72 dark:bg-[#0b1410]/88 dark:supports-[backdrop-filter]:bg-[#0b1410]/78">
+        <nav
+          aria-label="Main navigation"
+          className="kh-shell relative flex min-h-[4.5rem] items-center justify-between gap-4"
+        >
         <Link
           href="/"
           aria-label="KrishiHaat home"
@@ -275,26 +306,51 @@ export default function Navbar() {
         <div className="hidden shrink-0 items-center gap-2 xl:flex">
           <LanguageToggle />
           <ThemeToggle />
-          <Link
-            href="/login"
-            className="rounded-full px-4 py-2.5 text-[13px] font-bold text-stone-700 transition-colors hover:bg-stone-100 hover:text-[#103c2c] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700 dark:text-stone-300 dark:hover:bg-white/10 dark:hover:text-lime-200"
-          >
-            {t("login")}
-          </Link>
-          <Link
-            href="/register"
-            className="group relative inline-flex min-h-11 items-center gap-2 overflow-hidden rounded-full bg-[#103c2c] px-5 text-[13px] font-black text-white shadow-[0_14px_30px_-16px_rgba(12,43,32,0.9)] transition-all hover:-translate-y-0.5 hover:bg-[#18573f] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700 dark:bg-lime-300 dark:text-[#0c2b20] dark:hover:bg-lime-200"
-          >
-            <span className="relative">{t("register")}</span>
-            <ArrowUpRight
-              aria-hidden="true"
-              className="relative size-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-            />
-          </Link>
+          {session?.user ? (
+            <>
+              <Link
+                href="/batches"
+                className="rounded-full px-4 py-2.5 text-[13px] font-bold text-stone-700 transition-colors hover:bg-stone-100 hover:text-[#103c2c] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700 dark:text-stone-300 dark:hover:bg-white/10 dark:hover:text-lime-200"
+              >
+                {session.user.name}
+              </Link>
+              <button
+                type="button"
+                onClick={async () => {
+                  await authClient.signOut();
+                  router.push("/");
+                  router.refresh();
+                }}
+                className="group relative inline-flex min-h-11 cursor-pointer items-center gap-2 overflow-hidden rounded-full bg-[#103c2c] px-5 text-[13px] font-black text-white shadow-[0_14px_30px_-16px_rgba(12,43,32,0.9)] transition-all hover:-translate-y-0.5 hover:bg-[#18573f] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700 dark:bg-lime-300 dark:text-[#0c2b20] dark:hover:bg-lime-200"
+              >
+                {t("logout")}
+              </button>
+            </>
+          ) : (
+            <>
+              <Link
+                href="/login"
+                className="rounded-full px-4 py-2.5 text-[13px] font-bold text-stone-700 transition-colors hover:bg-stone-100 hover:text-[#103c2c] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700 dark:text-stone-300 dark:hover:bg-white/10 dark:hover:text-lime-200"
+              >
+                {t("login")}
+              </Link>
+              <Link
+                href="/register"
+                className="group relative inline-flex min-h-11 cursor-pointer items-center gap-2 overflow-hidden rounded-full bg-[#103c2c] px-5 text-[13px] font-black text-white shadow-[0_14px_30px_-16px_rgba(12,43,32,0.9)] transition-all hover:-translate-y-0.5 hover:bg-[#18573f] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700 dark:bg-lime-300 dark:text-[#0c2b20] dark:hover:bg-lime-200"
+              >
+                <span className="relative">{t("register")}</span>
+                <ArrowUpRight
+                  aria-hidden="true"
+                  className="relative size-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                />
+              </Link>
+            </>
+          )}
         </div>
 
-        <MobileNav key={pathname} pathname={pathname} />
-      </nav>
-    </header>
+          <MobileNav key={pathname} pathname={pathname} />
+        </nav>
+      </header>
+    </>
   );
 }
