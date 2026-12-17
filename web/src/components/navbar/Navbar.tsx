@@ -1,0 +1,165 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { useState } from "react";
+import { ArrowUpRight, Leaf, Menu, Sparkles, X } from "lucide-react";
+
+const links = [
+  { href: "/", label: "Home" },
+  { href: "/batches", label: "Explore batches" },
+  { href: "/ai", label: "AI harvest guide", icon: Sparkles },
+  { href: "/about", label: "About us" },
+];
+
+export default function Navbar() {
+  const pathname = usePathname();
+  const [menuOpen, setMenuOpen] = useState(false);
+
+  if (pathname.startsWith("/dashboard")) {
+    return null;
+  }
+
+  const isActive = (href: string) =>
+    href === "/" ? pathname === href : pathname === href || pathname.startsWith(`${href}/`);
+
+  return (
+    <header className="sticky top-0 z-50 border-b border-emerald-950/10 bg-white/95 shadow-[0_8px_30px_-24px_rgba(6,78,59,0.35)] backdrop-blur-xl">
+      <div className="bg-emerald-950 text-emerald-50">
+        <p className="mx-auto flex min-h-8 max-w-7xl items-center justify-center gap-2 px-4 text-center text-[11px] font-medium tracking-wide sm:text-xs">
+          <Leaf aria-hidden="true" className="size-3.5 text-lime-300" />
+          Good food starts with a closer connection to the farm.
+        </p>
+      </div>
+
+      <nav
+        aria-label="Main navigation"
+        className="mx-auto flex min-h-[76px] max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8"
+      >
+        <Link
+          href="/"
+          className="group flex shrink-0 items-center gap-2.5 rounded-xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-emerald-700"
+          onClick={() => setMenuOpen(false)}
+        >
+          <span className="flex size-11 items-center justify-center rounded-2xl bg-emerald-800 text-lime-200 shadow-sm transition-transform group-hover:-rotate-6">
+            <Leaf aria-hidden="true" className="size-6" strokeWidth={2.2} />
+          </span>
+          <span className="leading-tight">
+            <span className="block text-[19px] font-extrabold tracking-tight text-emerald-950">
+              Krishi<span className="text-emerald-700">Haat</span>
+            </span>
+            <span className="hidden text-[10px] font-medium tracking-[0.12em] text-stone-500 sm:block">
+              FROM FARM TO HOME
+            </span>
+          </span>
+        </Link>
+
+        <div className="hidden items-center gap-1 rounded-full border border-stone-200/80 bg-stone-50/80 p-1 lg:flex">
+          {links.map(({ href, label, icon: Icon }) => {
+            const active = isActive(href);
+
+            return (
+              <Link
+                key={href}
+                href={href}
+                aria-current={active ? "page" : undefined}
+                className={`inline-flex items-center gap-1.5 rounded-full px-4 py-2.5 text-[13px] font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700 ${
+                  active
+                    ? "bg-white text-emerald-900 shadow-sm ring-1 ring-stone-200/80"
+                    : "text-stone-600 hover:bg-white hover:text-emerald-800"
+                }`}
+              >
+                {Icon && <Icon aria-hidden="true" className="size-3.5 text-emerald-700" />}
+                {label}
+              </Link>
+            );
+          })}
+        </div>
+
+        <div className="hidden shrink-0 items-center gap-2 lg:flex">
+          <Link
+            href="/login"
+            className="rounded-full px-4 py-2.5 text-[13px] font-semibold text-stone-700 transition-colors hover:bg-stone-100 hover:text-emerald-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700"
+          >
+            Log in
+          </Link>
+          <Link
+            href="/register"
+            className="group inline-flex items-center gap-2 rounded-full bg-emerald-800 px-5 py-3 text-[13px] font-semibold text-white shadow-sm transition-all hover:bg-emerald-900 hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700"
+          >
+            Join KrishiHaat
+            <ArrowUpRight
+              aria-hidden="true"
+              className="size-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+            />
+          </Link>
+        </div>
+
+        <button
+          type="button"
+          aria-label={menuOpen ? "Close navigation menu" : "Open navigation menu"}
+          aria-expanded={menuOpen}
+          aria-controls="mobile-navigation"
+          className="flex size-11 items-center justify-center rounded-xl border border-stone-200 text-emerald-950 transition-colors hover:bg-emerald-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700 lg:hidden"
+          onClick={() => setMenuOpen((open) => !open)}
+        >
+          {menuOpen ? (
+            <X aria-hidden="true" className="size-5" />
+          ) : (
+            <Menu aria-hidden="true" className="size-5" />
+          )}
+        </button>
+      </nav>
+
+      {menuOpen && (
+        <div
+          id="mobile-navigation"
+          className="border-t border-stone-200 bg-white px-4 pb-5 pt-3 shadow-lg lg:hidden sm:px-6"
+        >
+          <div className="mx-auto flex max-w-7xl flex-col gap-1">
+            {links.map(({ href, label, icon: Icon }) => {
+              const active = isActive(href);
+
+              return (
+                <Link
+                  key={href}
+                  href={href}
+                  aria-current={active ? "page" : undefined}
+                  onClick={() => setMenuOpen(false)}
+                  className={`flex min-h-12 items-center justify-between rounded-xl px-4 text-sm font-semibold transition-colors ${
+                    active
+                      ? "bg-emerald-50 text-emerald-900"
+                      : "text-stone-700 hover:bg-stone-50 hover:text-emerald-900"
+                  }`}
+                >
+                  <span className="flex items-center gap-2.5">
+                    {Icon && <Icon aria-hidden="true" className="size-4 text-emerald-700" />}
+                    {label}
+                  </span>
+                  {active && <span className="size-1.5 rounded-full bg-emerald-700" />}
+                </Link>
+              );
+            })}
+            <div className="mt-2 grid grid-cols-2 gap-2 border-t border-stone-200 pt-4">
+              <Link
+                href="/login"
+                onClick={() => setMenuOpen(false)}
+                className="flex min-h-11 items-center justify-center rounded-full border border-stone-200 px-4 text-sm font-semibold text-stone-700 transition-colors hover:bg-stone-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700"
+              >
+                Log in
+              </Link>
+              <Link
+                href="/register"
+                onClick={() => setMenuOpen(false)}
+                className="flex min-h-11 items-center justify-center gap-1.5 rounded-full bg-emerald-800 px-4 text-sm font-semibold text-white transition-colors hover:bg-emerald-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700"
+              >
+                Join KrishiHaat
+                <ArrowUpRight aria-hidden="true" className="size-4" />
+              </Link>
+            </div>
+          </div>
+        </div>
+      )}
+    </header>
+  );
+}
