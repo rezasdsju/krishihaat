@@ -12,6 +12,11 @@ export default function Navbar() {
   const pathname = usePathname();
   const [menuOpen, setMenuOpen] = useState(false);
   const t = useTranslations("Navbar");
+  const announcements = [
+    t("announcement1"),
+    t("announcement2"),
+    t("announcement3"),
+  ];
 
   const links = [
     { href: "/", label: t("home") },
@@ -30,10 +35,31 @@ export default function Navbar() {
   return (
     <header className="sticky top-0 z-50 border-b border-emerald-950/10 bg-white/95 shadow-[0_8px_30px_-24px_rgba(6,78,59,0.35)] backdrop-blur-xl dark:border-white/10 dark:bg-[#101713]/95">
       <div className="bg-emerald-950 text-emerald-50">
-        <p className="mx-auto flex min-h-8 max-w-7xl items-center justify-center gap-2 px-4 text-center text-[11px] font-medium tracking-wide sm:text-xs">
-          <Leaf aria-hidden="true" className="size-3.5 text-lime-300" />
-          {t("tagline")}
-        </p>
+        <div className="mx-auto flex min-h-8 max-w-2xl items-center gap-2 px-4 text-[11px] font-medium tracking-wide sm:text-xs">
+          <Leaf aria-hidden="true" className="size-3.5 shrink-0 text-lime-300" />
+          <div className="announcement-marquee min-w-0 flex-1" aria-label={announcements.join(" ")}>
+            <div className="announcement-marquee-track">
+              {[0, 1].map((copy) => (
+                <div
+                  key={copy}
+                  aria-hidden={copy === 1}
+                  className="flex shrink-0 items-center whitespace-nowrap"
+                >
+                  {announcements.map((announcement, index) => (
+                    <span key={announcement} className="flex items-center">
+                      <span className="pr-6">{announcement}</span>
+                      {index < announcements.length - 1 && (
+                        <span aria-hidden="true" className="pr-6 text-lime-300">
+                          •
+                        </span>
+                      )}
+                    </span>
+                  ))}
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
       </div>
 
       <nav

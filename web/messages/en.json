@@ -1,6 +1,9 @@
 {
   "Navbar": {
     "tagline": "Good food starts with a closer connection to the farm.",
+    "announcement1": "Fresh harvest, delivered with care.",
+    "announcement2": "Pre-order directly from verified farms.",
+    "announcement3": "Fair prices for farmers and fresher food for you.",
     "brandTagline": "FROM FARM TO HOME",
     "home": "Home",
     "batches": "Explore batches",
