@@ -3,7 +3,7 @@ import { Geist, Geist_Mono, Noto_Serif_Bengali } from "next/font/google";
 import { NextIntlClientProvider } from "next-intl";
 import { getLocale, getMessages } from "next-intl/server";
 import { ThemeProvider } from "next-themes";
-import Navbar from "@/components/navbar/Navbar";
+import Navbar from "@/components/shared/navbar/Navbar";
 import "./globals.css";
 
 export const instant = false;
