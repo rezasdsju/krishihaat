@@ -1,0 +1,39 @@
+import type { RequestHandler } from "express";
+import {
+  updateOperatorVerification as updateOperatorVerificationService,
+} from "./admin.service.js";
+import {
+  operatorVerificationSchema,
+  userIdSchema,
+} from "./admin.validation.js";
+
+export const setOperatorVerification: RequestHandler = async (req, res) => {
+  const idResult = userIdSchema.safeParse(req.params.id);
+  const bodyResult = operatorVerificationSchema.safeParse(req.body);
+
+  if (!idResult.success || !bodyResult.success) {
+    res.status(400).json({
+      success: false,
+      message: "Invalid user ID or verification status",
+    });
+    return;
+  }
+
+  const operator = await updateOperatorVerificationService(
+    idResult.data,
+    bodyResult.data.isVerified,
+  );
+
+  if (!operator) {
+    res.status(404).json({
+      success: false,
+      message: "Operator not found",
+    });
+    return;
+  }
+
+  res.status(200).json({
+    success: true,
+    data: operator,
+  });
+};
