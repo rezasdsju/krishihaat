@@ -7,3 +7,11 @@ export const userIdSchema = z
 export const operatorVerificationSchema = z.object({
   isVerified: z.boolean(),
 });
+
+export const listAdminUsersQuerySchema = z.object({
+  role: z.enum(["user", "operator", "admin"]).optional(),
+});
+
+export type ListAdminUsersQuery = z.infer<
+  typeof listAdminUsersQuerySchema
+>;
