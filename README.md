@@ -1,31 +1,116 @@
 # KrishiHaat
 
-Farm-to-Home Harvest Pre-Order Platform.
+KrishiHaat is a farm-to-home harvest pre-order platform for connecting verified Bangladeshi farmer groups with city buyers. Buyers can discover upcoming harvest batches and operators can sell directly to customers without unnecessary middlemen.
 
-## Live
+## Live deployment
 
 - Frontend: https://krishihaat-web-rk.vercel.app/
 - API health check: https://krishihaat-server-rk.vercel.app/health
 
-## Stack
+## Current progress
 
-- Frontend: Next.js, TypeScript, Tailwind CSS, shadcn/ui
-- Backend: Node.js, Express, TypeScript, Mongoose
-- Database: MongoDB
+### Implemented
+
+- Responsive Next.js frontend with light and dark themes
+- English and Bengali interface using `next-intl`
+- Home page with platform, community and pre-order workflow sections
+- Harvest batch listing with search, district/category filters and sorting
+- Paginated batch results
+- Batch detail pages with localized crop, farm and operator information
+- Minimum quantity and available-stock validation in the detail UI
+- Buyer and operator registration preview forms
+- Login preview and account-state feedback
+- Local AI harvest-guide fallback with batch-based answers
+- SEO metadata, Open Graph metadata and structured data
+- Express API foundation with CORS, JSON handling and health endpoint
+- Optional MongoDB connection during API startup
+- Central API not-found and error handlers
+
+### Mock or preview only
+
+- Batch data currently comes from `web/src/data/mockBatches.ts`
+- Registration and login do not create real accounts yet
+- Google login and password recovery are currently preview actions
+- The AI endpoint is not implemented; the frontend uses a local fallback and falls back if the API request fails
+- SSLCommerz checkout is represented in the UI but is not connected
+- Buyer, operator and admin dashboards are not implemented
+- Crops, batches, orders and payments are not yet persisted through the API
+
+## Tech stack
+
+### Frontend
+
+- Next.js App Router
+- React
+- TypeScript
+- Tailwind CSS
+- shadcn/ui patterns
+- `next-intl`
+- `next-themes`
+- Motion
+
+### Backend
+
+- Node.js
+- Express
+- TypeScript
+- Mongoose
+- MongoDB
+
+## Project structure
+
+```text
+api/
+  src/
+    app.ts
+    server.ts
+    config/
+    middlewares/
+    modules/
+web/
+  src/
+    app/
+    components/
+    data/
+    i18n/
+    lib/
+    types/
+docs/
+  requirements/
+```
 
 ## Run locally
 
-Start the API:
+### Prerequisites
+
+- Node.js 20 or newer
+- npm
+- MongoDB URI for database-connected API development
+
+### 1. Start the API
 
 ```powershell
 cd api
-Copy-Item .env.example .env
-# Set MONGODB_URI in api/.env
 npm install
+Set-Content .env "PORT=5000`nMONGODB_URI=<your-mongodb-uri>`nCLIENT_ORIGIN=http://localhost:3000"
 npm run dev
 ```
 
-Start the frontend in a second terminal:
+The API will be available at `http://localhost:5000`.
+
+API environment variables:
+
+| Variable | Required | Default | Purpose |
+|---|---:|---|---|
+| `PORT` | No | `5000` | API port |
+| `MONGODB_URI` | No | Not set | MongoDB connection string |
+| `CLIENT_ORIGIN` | No | `http://localhost:3000` | Allowed frontend CORS origin |
+
+The API currently starts even when `MONGODB_URI` is not set, but database-backed features require a valid connection.
+
+### 2. Start the frontend
+
+Open a second terminal:
 
 ```powershell
 cd web
@@ -34,4 +119,72 @@ Set-Content .env.local "NEXT_PUBLIC_API_URL=http://localhost:5000"
 npm run dev
 ```
 
-The current project contains the application foundation and API health check. Feature development is not yet complete.
+The frontend will be available at `http://localhost:3000`.
+
+Frontend environment variables:
+
+| Variable | Required | Default | Purpose |
+|---|---:|---|---|
+| `NEXT_PUBLIC_API_URL` | No | Not set | Express API base URL |
+| `NEXT_PUBLIC_SITE_URL` | No | `https://krishihaat.vercel.app` | Canonical and social site URL |
+
+When `NEXT_PUBLIC_API_URL` is not set, the AI guide uses the local demonstration answers.
+
+## Available scripts
+
+### API
+
+```powershell
+cd api
+npm run dev
+npm run build
+npm start
+```
+
+### Frontend
+
+```powershell
+cd web
+npm run dev
+npm run build
+npm run lint
+npm start
+```
+
+## Build and verify
+
+Build the API:
+
+```powershell
+cd api
+npm run build
+```
+
+Build and lint the frontend:
+
+```powershell
+cd web
+npm run lint
+npm run build
+```
+
+No automated test suite is configured yet.
+
+## Next implementation priorities
+
+1. Connect BetterAuth or the selected authentication provider
+2. Add user roles and protected buyer/operator/admin routes
+3. Build crop, batch, order and payment APIs
+4. Replace mock batch data with MongoDB-backed data
+5. Implement SSLCommerz initialization, callbacks and validation
+6. Protect inventory with atomic updates and prevent overselling
+7. Add buyer, operator and admin dashboards
+8. Connect Gemini or remove the preview AI fallback
+9. Add unit, integration and end-to-end tests
+10. Add CI checks and deployment documentation
+
+## Project documentation
+
+- [Requirements analysis](docs/requirements/INITIAL_ANALYSIS.md)
+- [Requirements review](docs/requirements/REQUIREMENTS_REVIEW.md)
+- [System architecture and technical design](docs/requirements/SYSTEM_DESIGN.md)

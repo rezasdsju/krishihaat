@@ -1,36 +1,50 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# KrishiHaat Web
 
-## Getting Started
+The Next.js frontend for the KrishiHaat farm-to-home harvest pre-order platform.
 
-First, run the development server:
+## Implemented
 
-```bash
+- Responsive home, about, batch listing and batch detail pages
+- Buyer and operator registration preview forms
+- Login preview form
+- English and Bengali localization
+- Light and dark themes
+- Search, category, district and sorting controls
+- Pagination
+- Quantity and stock calculations
+- Local mock AI harvest guide
+- SEO metadata and structured data
+
+## Development
+
+```powershell
+npm install
+Set-Content .env.local "NEXT_PUBLIC_API_URL=http://localhost:5000"
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open `http://localhost:3000`.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Environment variables
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| Variable | Required | Purpose |
+|---|---:|---|
+| `NEXT_PUBLIC_API_URL` | No | Express API base URL |
+| `NEXT_PUBLIC_SITE_URL` | No | Canonical site URL |
 
-## Learn More
+Without `NEXT_PUBLIC_API_URL`, the AI guide uses local demonstration responses.
 
-To learn more about Next.js, take a look at the following resources:
+## Scripts
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```powershell
+npm run dev
+npm run build
+npm run start
+npm run lint
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Current limitations
 
-## Deploy on Vercel
+Batch data is stored in `src/data/mockBatches.ts`. Authentication, dashboards, SSLCommerz payment and database-backed batch operations are not implemented yet.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+See the project-level [README](../README.md) and the [system design](../docs/requirements/SYSTEM_DESIGN.md) for the full implementation plan.
