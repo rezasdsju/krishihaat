@@ -13,6 +13,7 @@ import {
 } from "motion/react";
 import { ArrowRight, Leaf, MapPin, ShieldCheck, ShoppingBasket } from "lucide-react";
 import { useEffect, useState, type PointerEvent } from "react";
+import { useTranslations } from "next-intl";
 
 // Sample data: replace with your real batches.
 const CROPS = [
@@ -21,9 +22,6 @@ const CROPS = [
   { emoji: "🥕", name: "Sweet carrot", price: 55, place: "Jashore", stock: 210, glow: "#fb923c" },
   { emoji: "🍆", name: "Purple brinjal", price: 50, place: "Cumilla", stock: 180, glow: "#c084fc" },
 ];
-
-const INTRO =
-  "Pre-order crops directly from local Bangladeshi farmers. See what is growing, support fair farm earnings, and bring fresher food home.";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 
@@ -64,6 +62,9 @@ export default function Banner() {
   const reduceMotion = useReducedMotion();
   const [active, setActive] = useState(0);
   const [paused, setPaused] = useState(false);
+  const t = useTranslations("Banner");
+  const cropNames = [t("crop"), t("tomato"), t("carrot"), t("brinjal")];
+  const cropPlaces = [t("district"), t("bogura"), t("jashore"), t("cumilla")];
   const crop = CROPS[active];
 
   // Pointer tilt, updated without re-rendering
@@ -126,8 +127,8 @@ export default function Banner() {
       <div className="mx-auto grid min-h-[calc(100vh-112px)] max-w-7xl items-center gap-8 px-4 py-14 sm:px-6 lg:grid-cols-2 lg:px-8">
         <div className="max-w-2xl">
           <h1 className="text-[clamp(3rem,7.5vw,5.8rem)] font-black leading-[0.95] tracking-[-0.055em]">
-            <span className="sr-only">Fresh harvest, grown close.</span>
-            {["Fresh harvest,", "grown close."].map((line, row) => (
+            <span className="sr-only">{t("title")} {t("titleAccent")}</span>
+            {[t("title"), t("titleAccent")].map((line, row) => (
               <span key={line} aria-hidden="true" className="block overflow-hidden pb-2 perspective-midrange">
                 {line.split(" ").map((word, w) => (
                   <span key={word} className="mr-[0.25em] inline-block whitespace-nowrap">
@@ -163,20 +164,20 @@ export default function Banner() {
           <div className="mt-4 h-9 overflow-hidden text-xl font-bold sm:text-2xl perspective-[600px]">
             <AnimatePresence mode="wait" initial={false}>
               <motion.p
-                key={crop.name}
+                key={`${crop.name}-${active}`}
                 initial={reduceMotion ? false : { y: 30, rotateX: -80, opacity: 0 }}
                 animate={{ y: 0, rotateX: 0, opacity: 1 }}
                 exit={reduceMotion ? undefined : { y: -30, rotateX: 80, opacity: 0 }}
                 transition={{ duration: 0.35, ease: EASE }}
                 style={{ color: crop.glow }}
               >
-                {crop.emoji} {crop.name} from {crop.place}
+                {crop.emoji} {cropNames[active]} from {cropPlaces[active]}
               </motion.p>
             </AnimatePresence>
           </div>
 
           <p className="mt-4 max-w-xl text-lg leading-8 text-emerald-50/80">
-            {INTRO.split(" ").map((word, i) => (
+            {t("description").split(" ").map((word, i) => (
               <span key={i}>
                 <motion.span
                   initial={reduceMotion ? false : { opacity: 0, y: 12, filter: "blur(8px)" }}
@@ -218,7 +219,7 @@ export default function Banner() {
                     transition={{ duration: 1.2, repeat: Infinity, repeatDelay: 1.3, ease: "easeInOut" }}
                   />
                 )}
-                <span className="relative">Browse fresh batches</span>
+                <span className="relative">{t("browse")}</span>
                 <motion.span
                   aria-hidden="true"
                   className="relative"
@@ -243,7 +244,7 @@ export default function Banner() {
                 href="/register"
                 className="relative inline-flex min-h-13 w-full items-center justify-center gap-2 rounded-full bg-[#0b3a2a] px-7 font-bold hover:bg-[#10503a] focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-lime-300"
               >
-                Sell your harvest
+                {t("sell")}
                 <motion.span
                   aria-hidden="true"
                   animate={reduceMotion ? undefined : { rotate: [-20, 20, -20] }}
@@ -258,11 +259,11 @@ export default function Banner() {
           <div className="mt-8 flex flex-wrap gap-6 text-sm font-semibold text-emerald-50/80">
             <span className="inline-flex items-center gap-2">
               <ShieldCheck aria-hidden="true" className="size-4 text-lime-300" />
-              Verified operators
+              {t("verified")}
             </span>
             <span className="inline-flex items-center gap-2">
               <ShoppingBasket aria-hidden="true" className="size-4 text-lime-300" />
-              Secure pre-orders
+              {t("secure")}
             </span>
           </div>
         </div>
@@ -307,7 +308,7 @@ export default function Banner() {
                 className="absolute inset-0 flex flex-col rounded-[2rem] border border-white/20 bg-linear-to-br from-white/20 to-white/5 p-5 shadow-[0_40px_80px_-30px_rgba(0,0,0,0.8)] backdrop-blur-xl sm:p-7"
               >
                 <span className="self-start rounded-full bg-lime-300 px-3 py-1.5 text-xs font-bold text-[#062a1e]">
-                  Harvest available
+                  {t("harvestAvailable")}
                 </span>
 
                 <div className="my-auto grid place-items-center" style={{ transform: "translateZ(70px)" }}>
@@ -322,7 +323,7 @@ export default function Banner() {
                 </div>
 
                 <div style={{ transform: "translateZ(40px)" }}>
-                  <h2 className="text-xl font-black sm:text-2xl">{crop.name}</h2>
+                  <h2 className="text-xl font-black sm:text-2xl">{cropNames[active]}</h2>
                   <p className="mt-1 text-2xl font-black text-lime-300">
                     ৳{crop.price}
                     <span className="text-sm font-semibold text-emerald-50/70"> / kg</span>
@@ -330,9 +331,9 @@ export default function Banner() {
                   <div className="mt-3 flex justify-between border-t border-white/20 pt-3 text-xs font-semibold text-emerald-50/80">
                     <span className="inline-flex items-center gap-1.5">
                       <MapPin aria-hidden="true" className="size-3.5" />
-                      {crop.place}
+                      {cropPlaces[active]}
                     </span>
-                    <span>{crop.stock} kg available</span>
+                    <span>{t("available", { count: crop.stock })}</span>
                   </div>
                 </div>
               </motion.article>

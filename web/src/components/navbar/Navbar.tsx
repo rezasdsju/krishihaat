@@ -4,17 +4,21 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { ArrowUpRight, Leaf, Menu, Sparkles, X } from "lucide-react";
-
-const links = [
-  { href: "/", label: "Home" },
-  { href: "/batches", label: "Explore batches" },
-  { href: "/ai", label: "AI harvest guide", icon: Sparkles },
-  { href: "/about", label: "About us" },
-];
+import { useTranslations } from "next-intl";
+import LanguageToggle from "@/components/preferences/LanguageToggle";
+import ThemeToggle from "@/components/preferences/ThemeToggle";
 
 export default function Navbar() {
   const pathname = usePathname();
   const [menuOpen, setMenuOpen] = useState(false);
+  const t = useTranslations("Navbar");
+
+  const links = [
+    { href: "/", label: t("home") },
+    { href: "/batches", label: t("batches") },
+    { href: "/ai", label: t("ai"), icon: Sparkles },
+    { href: "/about", label: t("about") },
+  ];
 
   if (pathname.startsWith("/dashboard")) {
     return null;
@@ -24,11 +28,11 @@ export default function Navbar() {
     href === "/" ? pathname === href : pathname === href || pathname.startsWith(`${href}/`);
 
   return (
-    <header className="sticky top-0 z-50 border-b border-emerald-950/10 bg-white/95 shadow-[0_8px_30px_-24px_rgba(6,78,59,0.35)] backdrop-blur-xl">
+    <header className="sticky top-0 z-50 border-b border-emerald-950/10 bg-white/95 shadow-[0_8px_30px_-24px_rgba(6,78,59,0.35)] backdrop-blur-xl dark:border-white/10 dark:bg-[#101713]/95">
       <div className="bg-emerald-950 text-emerald-50">
         <p className="mx-auto flex min-h-8 max-w-7xl items-center justify-center gap-2 px-4 text-center text-[11px] font-medium tracking-wide sm:text-xs">
           <Leaf aria-hidden="true" className="size-3.5 text-lime-300" />
-          Good food starts with a closer connection to the farm.
+          {t("tagline")}
         </p>
       </div>
 
@@ -45,16 +49,16 @@ export default function Navbar() {
             <Leaf aria-hidden="true" className="size-6" strokeWidth={2.2} />
           </span>
           <span className="leading-tight">
-            <span className="block text-[19px] font-extrabold tracking-tight text-emerald-950">
+            <span className="block text-[19px] font-extrabold tracking-tight text-emerald-950 dark:text-white">
               Krishi<span className="text-emerald-700">Haat</span>
             </span>
-            <span className="hidden text-[10px] font-medium tracking-[0.12em] text-stone-500 sm:block">
-              FROM FARM TO HOME
+            <span className="hidden text-[10px] font-medium tracking-[0.12em] text-stone-500 sm:block dark:text-stone-400">
+              {t("brandTagline")}
             </span>
           </span>
         </Link>
 
-        <div className="hidden items-center gap-1 rounded-full border border-stone-200/80 bg-stone-50/80 p-1 lg:flex">
+        <div className="hidden items-center gap-1 rounded-full border border-stone-200/80 bg-stone-50/80 p-1 xl:flex">
           {links.map(({ href, label, icon: Icon }) => {
             const active = isActive(href);
 
@@ -76,18 +80,20 @@ export default function Navbar() {
           })}
         </div>
 
-        <div className="hidden shrink-0 items-center gap-2 lg:flex">
+        <div className="hidden shrink-0 items-center gap-2 xl:flex">
+          <LanguageToggle />
+          <ThemeToggle />
           <Link
             href="/login"
-            className="rounded-full px-4 py-2.5 text-[13px] font-semibold text-stone-700 transition-colors hover:bg-stone-100 hover:text-emerald-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700"
+            className="rounded-full px-4 py-2.5 text-[13px] font-semibold text-stone-700 transition-colors hover:bg-stone-100 hover:text-emerald-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700 dark:text-stone-300 dark:hover:bg-white/10 dark:hover:text-lime-200"
           >
-            Log in
+            {t("login")}
           </Link>
           <Link
             href="/register"
             className="group inline-flex items-center gap-2 rounded-full bg-emerald-800 px-5 py-3 text-[13px] font-semibold text-white shadow-sm transition-all hover:bg-emerald-900 hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700"
           >
-            Join KrishiHaat
+            {t("register")}
             <ArrowUpRight
               aria-hidden="true"
               className="size-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
@@ -95,12 +101,15 @@ export default function Navbar() {
           </Link>
         </div>
 
-        <button
+        <div className="flex items-center gap-2 xl:hidden">
+          <LanguageToggle />
+          <ThemeToggle />
+          <button
           type="button"
-          aria-label={menuOpen ? "Close navigation menu" : "Open navigation menu"}
+          aria-label={menuOpen ? t("closeMenu") : t("openMenu")}
           aria-expanded={menuOpen}
           aria-controls="mobile-navigation"
-          className="flex size-11 items-center justify-center rounded-xl border border-stone-200 text-emerald-950 transition-colors hover:bg-emerald-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700 lg:hidden"
+          className="flex size-11 items-center justify-center rounded-xl border border-stone-200 text-emerald-950 transition-colors hover:bg-emerald-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700 dark:border-white/10 dark:text-white dark:hover:bg-white/10 xl:hidden"
           onClick={() => setMenuOpen((open) => !open)}
         >
           {menuOpen ? (
@@ -108,13 +117,14 @@ export default function Navbar() {
           ) : (
             <Menu aria-hidden="true" className="size-5" />
           )}
-        </button>
+          </button>
+        </div>
       </nav>
 
       {menuOpen && (
         <div
           id="mobile-navigation"
-          className="border-t border-stone-200 bg-white px-4 pb-5 pt-3 shadow-lg lg:hidden sm:px-6"
+          className="border-t border-stone-200 bg-white px-4 pb-5 pt-3 shadow-lg sm:px-6 xl:hidden dark:border-white/10 dark:bg-[#101713]"
         >
           <div className="mx-auto flex max-w-7xl flex-col gap-1">
             {links.map(({ href, label, icon: Icon }) => {
@@ -146,14 +156,14 @@ export default function Navbar() {
                 onClick={() => setMenuOpen(false)}
                 className="flex min-h-11 items-center justify-center rounded-full border border-stone-200 px-4 text-sm font-semibold text-stone-700 transition-colors hover:bg-stone-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700"
               >
-                Log in
+                {t("login")}
               </Link>
               <Link
                 href="/register"
                 onClick={() => setMenuOpen(false)}
                 className="flex min-h-11 items-center justify-center gap-1.5 rounded-full bg-emerald-800 px-4 text-sm font-semibold text-white transition-colors hover:bg-emerald-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700"
               >
-                Join KrishiHaat
+                {t("register")}
                 <ArrowUpRight aria-hidden="true" className="size-4" />
               </Link>
             </div>

@@ -1,0 +1,45 @@
+{
+  "Navbar": {
+    "tagline": "Good food starts with a closer connection to the farm.",
+    "brandTagline": "FROM FARM TO HOME",
+    "home": "Home",
+    "batches": "Explore batches",
+    "ai": "AI harvest guide",
+    "about": "About us",
+    "login": "Log in",
+    "register": "Join KrishiHaat",
+    "openMenu": "Open navigation menu",
+    "closeMenu": "Close navigation menu"
+  },
+  "Banner": {
+    "eyebrow": "Directly from Bangladesh farms",
+    "title": "Fresh harvest,",
+    "titleAccent": "grown close.",
+    "description": "Pre-order crops directly from local farmers. Discover what is growing, support fair farm earnings, and bring fresher food home.",
+    "browse": "Browse fresh batches",
+    "sell": "Sell your harvest",
+    "verified": "Verified operators",
+    "secure": "Secure pre-orders",
+    "harvestAvailable": "Harvest available",
+    "freshCrop": "Fresh crop",
+    "crop": "Organic green spinach",
+    "district": "Rangpur",
+    "available": "{count} kg available",
+    "farmVerified": "Farm verified",
+    "directSource": "Direct source",
+    "tomato": "Ripe tomato",
+    "carrot": "Sweet carrot",
+    "brinjal": "Purple brinjal",
+    "bogura": "Bogura",
+    "jashore": "Jashore",
+    "cumilla": "Cumilla"
+  },
+  "Preferences": {
+    "changeLanguage": "Change language",
+    "english": "English",
+    "bangla": "Bangla",
+    "toggleTheme": "Toggle theme",
+    "lightTheme": "Light theme",
+    "darkTheme": "Dark theme"
+  }
+}
