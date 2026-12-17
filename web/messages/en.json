@@ -14,6 +14,25 @@
     "openMenu": "Open navigation menu",
     "closeMenu": "Close navigation menu"
   },
+  "Footer": {
+    "tagline": "Connecting you with fresh harvests and the farmers who grow them.",
+    "quickLinks": "Quick links",
+    "home": "Home",
+    "batches": "Explore batches",
+    "about": "About us",
+    "login": "Log in",
+    "cropCategories": "Crop categories",
+    "fruit": "Fruit",
+    "vegetable": "Vegetable",
+    "riceGrain": "Rice & Grain",
+    "fish": "Fish",
+    "honeyDairy": "Honey & Dairy",
+    "contact": "Contact",
+    "contactDescription": "Questions about a harvest or your order? Get in touch with our team.",
+    "location": "Bangladesh",
+    "copyright": "All rights reserved.",
+    "madeWithCare": "Grown with care, shared with trust."
+  },
   "HomepageSections": {
     "freshDrops": "Fresh drops",
     "latestTitle": "Latest harvests ready for pre-order",
