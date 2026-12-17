@@ -18,9 +18,6 @@
     "freshDrops": "Fresh drops",
     "latestTitle": "Latest harvests ready for pre-order",
     "viewAll": "View all batches",
-    "kgAvailable": "kg available",
-    "perKg": "/ kg",
-    "viewDetails": "View Details",
     "simpleProcess": "Simple process",
     "howTitle": "How KrishiHaat Works",
     "step1Title": "Explore harvests",
@@ -40,6 +37,11 @@
     "communityImageAlt": "Green farm field",
     "fairTrade": "Fair direct trade",
     "farmFirst": "Farm-first sourcing"
+  },
+  "BatchCard": {
+    "kgAvailable": "kg available",
+    "perKg": "/ kg",
+    "viewDetails": "View Details"
   },
   "Banner": {
     "eyebrow": "Directly from Bangladesh farms",

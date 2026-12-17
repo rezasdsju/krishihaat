@@ -1,11 +1,15 @@
 import Banner from "@/components/homepage/Banner";
-import HomepageSections from "@/components/homepage/HomepageSections";
+import FarmerCommunitySection from "@/components/homepage/FarmerCommunitySection";
+import HowKrishiHaatWorksSection from "@/components/homepage/HowKrishiHaatWorksSection";
+import LatestBatchesSection from "@/components/homepage/LatestBatchesSection";
 
 export default function Home() {
   return (
     <main>
       <Banner />
-      <HomepageSections />
+      <LatestBatchesSection />
+      <HowKrishiHaatWorksSection />
+      <FarmerCommunitySection />
     </main>
   );
 }

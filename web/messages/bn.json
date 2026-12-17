@@ -18,9 +18,6 @@
     "freshDrops": "নতুন ফসল",
     "latestTitle": "সাম্প্রতিক ফসল প্রি-অর্ডারের জন্য প্রস্তুত",
     "viewAll": "সব ব্যাচ দেখুন",
-    "kgAvailable": "কেজি উপলব্ধ",
-    "perKg": "/ কেজি",
-    "viewDetails": "বিস্তারিত দেখুন",
     "simpleProcess": "সহজ প্রক্রিয়া",
     "howTitle": "কিভাবে কৃষিহাট কাজ করে",
     "step1Title": "ফসল দেখুন",
@@ -40,6 +37,11 @@
     "communityImageAlt": "সবুজ কৃষি মাঠ",
     "fairTrade": "ন্যায্য সরাসরি বাণিজ্য",
     "farmFirst": "কৃষক-কেন্দ্রিক সংগ্রহ"
+  },
+  "BatchCard": {
+    "kgAvailable": "কেজি উপলব্ধ",
+    "perKg": "/ কেজি",
+    "viewDetails": "বিস্তারিত দেখুন"
   },
   "Banner": {
     "eyebrow": "সরাসরি বাংলাদেশের খামার থেকে",
