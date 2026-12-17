@@ -23,7 +23,7 @@ function LoginFallback() {
       className="bg-[#f6f4ec] pb-16 pt-8 dark:bg-[#0b1410] sm:pb-20 lg:pb-24"
     >
       <div className="kh-shell grid gap-6 lg:grid-cols-[0.96fr_1.04fr] xl:gap-8">
-        <div className="hidden min-h-[40rem] animate-pulse rounded-[2.25rem] bg-[#0c2b20] lg:block" />
+        <div className="hidden min-h-160 animate-pulse rounded-[2.25rem] bg-[#0c2b20] lg:block" />
         <div className="kh-card self-center rounded-[2.25rem] p-6 sm:p-8 lg:p-10">
           <div className="flex items-center justify-end">
             <div className="h-8 w-28 animate-pulse rounded-full bg-stone-200/70 dark:bg-white/[0.06]" />

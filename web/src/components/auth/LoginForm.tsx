@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useCallback, useRef, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import {
   ArrowLeft,
@@ -21,6 +21,7 @@ import AuthToast, {
   type AuthToastTone,
 } from "@/components/auth/AuthToast";
 import PasswordInput from "@/components/auth/PasswordInput";
+import { authClient } from "@/lib/auth-client";
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
@@ -79,6 +80,12 @@ export default function LoginForm() {
     setToast((current) => (current?.id === id ? null : current));
   }, []);
 
+  useEffect(() => {
+    if (searchParams.get("error") === "oauth") {
+      showToast("error", t("googleLoginError"), t("googleLoginErrorDetail"));
+    }
+  }, [searchParams, showToast, t]);
+
   const clearError = (field: LoginField) => {
     setErrors((current) => {
       if (!current[field]) return current;
@@ -124,24 +131,51 @@ export default function LoginForm() {
 
     setLoading(true);
     try {
-      // Preview submission — replace with the BetterAuth client call once
-      // the authentication API is connected.
-      await new Promise((resolve) => window.setTimeout(resolve, 700));
+      const { error } = await authClient.signIn.email({
+        email: email.trim().toLowerCase(),
+        password,
+        rememberMe: true,
+      });
+
+      if (error) {
+        throw new Error(error.message || "Invalid email or password");
+      }
+
+      const tokenResponse = await fetch("/api/auth/token", {
+        cache: "no-store",
+        credentials: "include",
+      });
+      if (!tokenResponse.ok) {
+        throw new Error("Unable to create the API session");
+      }
+
       setLoading(false);
       setSignedIn(true);
-      showToast("success", t("loginSuccess"), t("loginSuccessPreview"));
+      showToast("success", t("loginSuccess"), t("loginSuccessReal"));
 
       if (safeNext) {
         window.setTimeout(() => router.push(safeNext), 1200);
+      } else {
+        window.setTimeout(() => router.push("/batches"), 1200);
       }
-    } catch {
+    } catch (error) {
       setLoading(false);
-      showToast("error", t("loginError"));
+      showToast(
+        "error",
+        t("loginError"),
+        error instanceof Error ? error.message : t("invalidCredentials"),
+      );
     }
   };
 
-  const handleGoogle = () => {
-    showToast("info", t("continueGoogle"), t("googlePreview"));
+  const handleGoogle = async () => {
+    if (loading) return;
+    setLoading(true);
+    await authClient.signIn.social({
+      provider: "google",
+      callbackURL: safeNext ?? "/batches",
+      errorCallbackURL: "/login?error=oauth",
+    });
   };
 
   const handleForgotPassword = () => {
@@ -317,21 +351,12 @@ export default function LoginForm() {
               <button
                 type="button"
                 onClick={handleGoogle}
-                className="flex min-h-12 w-full items-center justify-center gap-2.5 rounded-full border border-[color:var(--kh-line)] bg-white px-5 text-sm font-bold text-[#12362b] shadow-sm transition-all hover:-translate-y-0.5 hover:border-emerald-600/30 hover:bg-emerald-50/40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700 dark:bg-white/[0.04] dark:text-stone-100 dark:hover:border-lime-300/30 dark:hover:bg-white/[0.07] dark:focus-visible:outline-lime-300"
+                disabled={loading}
+                className="flex min-h-12 w-full cursor-pointer items-center justify-center gap-2.5 rounded-full border border-[color:var(--kh-line)] bg-white px-5 text-sm font-bold text-[#12362b] shadow-sm transition-all hover:-translate-y-0.5 hover:border-emerald-600/30 hover:bg-emerald-50/40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700 disabled:cursor-not-allowed disabled:opacity-70 dark:bg-white/[0.04] dark:text-stone-100 dark:hover:border-lime-300/30 dark:hover:bg-white/[0.07] dark:focus-visible:outline-lime-300"
               >
                 <GoogleIcon />
                 {t("continueGoogle")}
               </button>
-
-              <div className="rounded-2xl border border-amber-300/50 bg-amber-50/70 p-3.5 dark:border-amber-300/15 dark:bg-amber-300/[0.07]">
-                <p className="flex items-center gap-1.5 text-[10px] font-black uppercase tracking-[0.13em] text-amber-800 dark:text-amber-200">
-                  <Info aria-hidden="true" className="size-3.5" />
-                  {t("previewBadge")}
-                </p>
-                <p className="mt-1.5 text-[11.5px] font-medium leading-5 text-amber-900/75 dark:text-amber-100/75">
-                  {t("previewCredentials")}
-                </p>
-              </div>
             </motion.form>
           )}
         </AnimatePresence>

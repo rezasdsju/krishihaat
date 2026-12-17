@@ -27,6 +27,7 @@ import AuthToast, {
 } from "@/components/auth/AuthToast";
 import PasswordInput from "@/components/auth/PasswordInput";
 import { BANGLADESH_DISTRICTS } from "@/data/districts";
+import { authClient } from "@/lib/auth-client";
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const BD_PHONE_PATTERN = /^(?:\+8801|01)[3-9]\d{8}$/;
@@ -61,6 +62,17 @@ const PASSWORD_RULES = [
   { key: "passwordRuleUpper", test: (value: string) => /[A-Z]/.test(value) },
   { key: "passwordRuleLower", test: (value: string) => /[a-z]/.test(value) },
 ] as const;
+
+function GoogleIcon() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true" className="size-4.5 shrink-0">
+      <path fill="#4285F4" d="M21.6 12.23c0-.68-.06-1.33-.17-1.95H12v3.69h5.38a4.6 4.6 0 0 1-2 3.02v2.5h3.24c1.9-1.75 2.98-4.33 2.98-7.26Z" />
+      <path fill="#34A853" d="M12 22c2.7 0 4.97-.9 6.63-2.42l-3.24-2.5c-.9.6-2.04.96-3.39.96-2.6 0-4.8-1.76-5.59-4.12H3.07v2.58A10 10 0 0 0 12 22Z" />
+      <path fill="#FBBC05" d="M6.41 13.92a6.03 6.03 0 0 1 0-3.84V7.5H3.07a10 10 0 0 0 0 9l3.34-2.58Z" />
+      <path fill="#EA4335" d="M12 5.96c1.47 0 2.79.5 3.83 1.5l2.87-2.86C16.96 2.98 14.7 2 12 2a10 10 0 0 0-8.93 5.5l3.34 2.58C7.2 7.72 9.4 5.96 12 5.96Z" />
+    </svg>
+  );
+}
 
 export default function RegisterForm() {
   const reduceMotion = useReducedMotion();
@@ -187,16 +199,51 @@ export default function RegisterForm() {
 
     setLoading(true);
     try {
-      // Preview submission — replace with the BetterAuth client call once
-      // the authentication API is connected.
-      await new Promise((resolve) => window.setTimeout(resolve, 850));
+      const response = await fetch("/api/auth/register", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify({
+          name: fullName.trim(),
+          email: email.trim().toLowerCase(),
+          password,
+          role: accountType,
+          phone: phone.trim().replace(/[\s-]/g, ""),
+          district,
+          address: "",
+          farmName: accountType === "operator" ? farmName.trim() : "",
+        }),
+      });
+
+      const result = (await response.json()) as {
+        message?: string;
+        error?: { message?: string };
+      };
+      if (!response.ok) {
+        throw new Error(result.message || result.error?.message || "Unable to create account");
+      }
+
       setLoading(false);
       setCreated(true);
-      showToast("success", t("registerSuccess"), t("registerSuccessPreview"));
-    } catch {
+      showToast("success", t("registerSuccess"), t("registerSuccessReal"));
+    } catch (error) {
       setLoading(false);
-      showToast("error", t("registerError"));
+      showToast(
+        "error",
+        t("registerError"),
+        error instanceof Error ? error.message : t("registerFixErrors"),
+      );
     }
+  };
+
+  const handleGoogle = async () => {
+    if (loading) return;
+    setLoading(true);
+    await authClient.signIn.social({
+      provider: "google",
+      callbackURL: "/batches",
+      errorCallbackURL: "/register?error=oauth",
+    });
   };
 
   const resetForm = () => {
@@ -630,15 +677,21 @@ export default function RegisterForm() {
                 )}
               </button>
 
-              <div className="rounded-2xl border border-amber-300/50 bg-amber-50/70 p-3.5 dark:border-amber-300/15 dark:bg-amber-300/[0.07]">
-                <p className="flex items-center gap-1.5 text-[10px] font-black uppercase tracking-[0.13em] text-amber-800 dark:text-amber-200">
-                  <Info aria-hidden="true" className="size-3.5" />
-                  {t("previewBadge")}
-                </p>
-                <p className="mt-1.5 text-[11.5px] font-medium leading-5 text-amber-900/75 dark:text-amber-100/75">
-                  {t("previewHint")}
-                </p>
+              <div className="flex items-center gap-3 py-1 text-[10px] font-black uppercase tracking-[0.13em] text-stone-400 dark:text-stone-500">
+                <span className="h-px flex-1 bg-[color:var(--kh-line)]" />
+                {t("orContinue")}
+                <span className="h-px flex-1 bg-[color:var(--kh-line)]" />
               </div>
+
+              <button
+                type="button"
+                onClick={handleGoogle}
+                disabled={loading}
+                className="flex min-h-12 w-full cursor-pointer items-center justify-center gap-2.5 rounded-full border border-[color:var(--kh-line)] bg-white px-5 text-sm font-bold text-[#12362b] shadow-sm transition-all hover:-translate-y-0.5 hover:border-emerald-600/30 hover:bg-emerald-50/40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700 disabled:cursor-not-allowed disabled:opacity-70 dark:bg-white/[0.04] dark:text-stone-100 dark:hover:border-lime-300/30 dark:hover:bg-white/[0.07] dark:focus-visible:outline-lime-300"
+              >
+                <GoogleIcon />
+                {t("continueGoogle")}
+              </button>
             </motion.form>
           )}
         </AnimatePresence>
