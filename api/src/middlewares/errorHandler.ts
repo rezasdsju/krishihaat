@@ -17,13 +17,27 @@ export function errorHandler(
   res: Response,
   _next: NextFunction,
 ): void {
+  if (
+    typeof error === "object" &&
+    error !== null &&
+    "type" in error &&
+    error.type === "entity.parse.failed"
+  ) {
+    res.status(400).json({
+      success: false,
+      message: "Invalid JSON body",
+    });
+    return;
+  }
+
   if (isDuplicateKeyError(error)) {
-  res.status(409).json({
-    success: false,
-    message: "A record with these values already exists",
-  });
-  return;
-}
+    res.status(409).json({
+      success: false,
+      message: "A record with these values already exists",
+    });
+    return;
+  }
+
   const message =
     error instanceof Error ? error.message : "Internal server error";
 
