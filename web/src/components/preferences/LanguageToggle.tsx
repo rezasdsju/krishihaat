@@ -39,7 +39,7 @@ export default function LanguageToggle() {
           aria-pressed={locale === item}
           disabled={isPending}
           onClick={() => changeLocale(item)}
-          className={`min-h-8 rounded-full px-2.5 text-[11px] font-black transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700 disabled:opacity-60 ${
+          className={`min-h-8 cursor-pointer rounded-full px-2.5 text-[11px] font-black transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700 disabled:cursor-not-allowed disabled:opacity-60 ${
             locale === item
               ? "bg-[#103c2c] text-white shadow-sm dark:bg-lime-300 dark:text-[#0c2b20]"
               : "text-stone-600 hover:text-[#103c2c] dark:text-stone-300 dark:hover:text-lime-200"

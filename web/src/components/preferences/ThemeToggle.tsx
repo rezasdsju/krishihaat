@@ -15,7 +15,7 @@ export default function ThemeToggle() {
       title={isDark ? t("lightTheme") : t("darkTheme")}
       aria-pressed={isDark}
       onClick={() => setTheme(isDark ? "light" : "dark")}
-      className="group relative flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-full border border-[color:var(--kh-line)] bg-white/80 text-stone-600 transition-all hover:-translate-y-0.5 hover:border-emerald-700/30 hover:text-emerald-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700 dark:bg-white/[0.05] dark:text-lime-200 dark:hover:border-lime-300/40"
+      className="group relative flex size-10 shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-full border border-[color:var(--kh-line)] bg-white/80 text-stone-600 transition-all hover:-translate-y-0.5 hover:border-emerald-700/30 hover:text-emerald-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700 dark:bg-white/[0.05] dark:text-lime-200 dark:hover:border-lime-300/40"
     >
       <Sun
         aria-hidden="true"
