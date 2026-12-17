@@ -5,6 +5,8 @@ import { nextCookies } from "better-auth/next-js";
 import { z } from "zod";
 
 const mongoUri = process.env.MONGODB_URI?.trim();
+const mongoDatabaseName =
+  process.env.MONGODB_DB_NAME?.trim() || "krishihatt";
 
 if (!mongoUri) {
   throw new Error("MONGODB_URI is required for authentication");
@@ -15,7 +17,7 @@ if (!process.env.BETTER_AUTH_SECRET) {
 }
 
 const mongoClient = new MongoClient(mongoUri);
-const database = mongoClient.db('krishihatt');
+const database = mongoClient.db(mongoDatabaseName);
 
 export const auth = betterAuth({
   database: mongodbAdapter(database, {

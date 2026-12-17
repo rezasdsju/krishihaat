@@ -6,7 +6,7 @@ import { createApp } from "./app.js";
 async function startServer(): Promise<void> {
   const env = getServerEnv();
   if (env.mongoUri) {
-    await connectDatabase(env.mongoUri);
+    await connectDatabase(env.mongoUri, env.mongoDbName);
   } else {
     console.warn("MONGODB_URI is not set; starting without a database connection");
   }

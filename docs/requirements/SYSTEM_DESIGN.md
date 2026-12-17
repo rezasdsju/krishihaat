@@ -645,12 +645,14 @@ The Gemini API key never reaches the frontend.
 - Public BetterAuth/client configuration
 - Server API base URL
 - Public application URL
+- Shared MongoDB database name (`MONGODB_DB_NAME`)
 
 Keep frontend keys in `.env.local`.
 
 ### Backend environment
 
 - MongoDB connection string
+- Shared MongoDB database name (`MONGODB_DB_NAME`)
 - BetterAuth secret and MongoDB configuration
 - JWT secret
 - JWT expiry configuration

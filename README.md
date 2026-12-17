@@ -96,7 +96,7 @@ docs/
 ```powershell
 cd api
 npm install
-Set-Content .env "PORT=5000`nMONGODB_URI=<your-mongodb-uri>`nCLIENT_ORIGIN=http://localhost:3000"
+Set-Content .env "PORT=5000`nMONGODB_URI=<your-mongodb-uri>`nMONGODB_DB_NAME=krishihatt`nCLIENT_ORIGIN=http://localhost:3000"
 npm run dev
 ```
 
@@ -108,6 +108,7 @@ API environment variables:
 |---|---:|---|---|
 | `PORT` | No | `5000` | API port |
 | `MONGODB_URI` | No | Not set | MongoDB connection string |
+| `MONGODB_DB_NAME` | No | `krishihatt` | MongoDB database shared by the API and BetterAuth |
 | `CLIENT_ORIGIN` | No | `http://localhost:3000` | Allowed frontend CORS origin |
 | `JWT_SECRET` | Yes | Not set | Shared secret for Express Bearer JWT verification |
 
@@ -133,6 +134,7 @@ Frontend environment variables:
 | `NEXT_PUBLIC_API_URL` | No | Not set | Express API base URL |
 | `NEXT_PUBLIC_SITE_URL` | No | `https://krishihaat.vercel.app` | Canonical and social site URL |
 | `MONGODB_URI` | Yes | Not set | MongoDB database used by BetterAuth |
+| `MONGODB_DB_NAME` | No | `krishihatt` | MongoDB database shared by BetterAuth and the API |
 | `BETTER_AUTH_SECRET` | Yes | Not set | BetterAuth session signing secret |
 | `BETTER_AUTH_URL` | No | Not set | BetterAuth canonical local/production URL |
 | `JWT_SECRET` | Yes | Not set | Shared secret used to issue application JWTs |
