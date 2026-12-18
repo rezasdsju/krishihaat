@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { useTranslations } from "next-intl";
 import {
   Banknote,
   BarChart3,
@@ -12,22 +13,10 @@ import {
 } from "lucide-react";
 import { ApiError, apiFetch } from "@/lib/api";
 import { ApiAuthError, fetchApiToken } from "@/lib/api-auth";
-
-interface CategoryRevenue {
-  category: string;
-  revenue: number;
-}
-
-interface AdminStats {
-  totalUsers: number;
-  totalOperators: number;
-  pendingOperators: number;
-  totalBatches: number;
-  totalRevenue: number;
-  revenueByCategory: CategoryRevenue[];
-}
+import type { AdminStats } from "@/types/dashboard";
 
 export default function AdminDashboardOverviewPage() {
+  const t = useTranslations("AdminOverview");
   const [stats, setStats] = useState<AdminStats | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -54,7 +43,7 @@ export default function AdminDashboardOverviewPage() {
         setError(
           err instanceof ApiAuthError || err instanceof ApiError
             ? err.message
-            : "Could not load platform analytics.",
+            : t("loadError"),
         );
       } finally {
         if (!cancelled) setLoading(false);
@@ -65,7 +54,7 @@ export default function AdminDashboardOverviewPage() {
     return () => {
       cancelled = true;
     };
-  }, [reloadKey]);
+  }, [reloadKey, t]);
 
   const maxRevenue = Math.max(
     1,
@@ -74,27 +63,28 @@ export default function AdminDashboardOverviewPage() {
 
   const cards = [
     {
-      label: "Total Users",
+      key: "totalUsers",
       value: String(stats?.totalUsers ?? 0),
-      hint: "Registered accounts",
+      hintKey: "hintRegisteredAccounts",
       icon: Users,
     },
     {
-      label: "Total Operators",
+      key: "totalOperators",
       value: String(stats?.totalOperators ?? 0),
-      hint: `${stats?.pendingOperators ?? 0} waiting for verification`,
+      hintKey: "hintWaitingVerification",
+      hintParams: { count: stats?.pendingOperators ?? 0 },
       icon: Sprout,
     },
     {
-      label: "Total Batches",
+      key: "totalBatches",
       value: String(stats?.totalBatches ?? 0),
-      hint: "All harvest listings",
+      hintKey: "hintAllHarvestListings",
       icon: Package,
     },
     {
-      label: "Total Revenue",
+      key: "totalRevenue",
       value: `৳${(stats?.totalRevenue ?? 0).toLocaleString()}`,
-      hint: "Validated online payments",
+      hintKey: "hintValidatedPayments",
       icon: Banknote,
     },
   ];
@@ -104,19 +94,19 @@ export default function AdminDashboardOverviewPage() {
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h1 className="kh-display text-2xl font-bold text-[#12362b] dark:text-stone-50 sm:text-3xl">
-            Platform Analytics
+            {t("title")}
           </h1>
           <p className="mt-1 text-sm text-stone-500 dark:text-stone-400">
-            Monitor accounts, operator verifications, harvest volume, and category revenue.
+            {t("subtitle")}
           </p>
         </div>
 
         <div className="flex flex-wrap gap-2">
           <Link href="/dashboard/admin/users" className="kh-btn-secondary text-xs">
-            Verify Operators
+            {t("verifyOperators")}
           </Link>
           <Link href="/dashboard/admin/crops" className="kh-btn-primary text-xs">
-            Manage Crops
+            {t("manageCrops")}
           </Link>
         </div>
       </div>
@@ -148,7 +138,7 @@ export default function AdminDashboardOverviewPage() {
             className="kh-btn-secondary mt-4 text-xs"
           >
             <RotateCcw aria-hidden="true" className="size-3.5" />
-            Try again
+            {t("tryAgain")}
           </button>
         </div>
       ) : (
@@ -157,10 +147,10 @@ export default function AdminDashboardOverviewPage() {
             {cards.map((item) => {
               const Icon = item.icon;
               return (
-                <div key={item.label} className="kh-card rounded-2xl p-5">
+                <div key={item.key} className="kh-card rounded-2xl p-5">
                   <div className="flex items-center justify-between">
                     <p className="text-xs font-bold text-stone-500 dark:text-stone-400">
-                      {item.label}
+                      {t(item.key)}
                     </p>
                     <span className="flex size-9 items-center justify-center rounded-xl bg-emerald-50 text-emerald-800 dark:bg-lime-300/10 dark:text-lime-300">
                       <Icon aria-hidden="true" className="size-4" />
@@ -170,7 +160,7 @@ export default function AdminDashboardOverviewPage() {
                     {item.value}
                   </p>
                   <p className="mt-1 text-[11px] font-medium text-stone-500 dark:text-stone-400">
-                    {item.hint}
+                    {t(item.hintKey, item.hintParams)}
                   </p>
                 </div>
               );
@@ -181,10 +171,10 @@ export default function AdminDashboardOverviewPage() {
             <div className="flex items-center justify-between gap-3">
               <div>
                 <h2 className="text-base font-black text-[#12362b] dark:text-stone-100">
-                  Revenue by Crop Category
+                  {t("revenueByCategory")}
                 </h2>
                 <p className="mt-0.5 text-xs text-stone-500 dark:text-stone-400">
-                  Aggregated from validated transactions across all batches
+                  {t("revenueByCategoryHint")}
                 </p>
               </div>
               <span className="flex size-9 items-center justify-center rounded-xl bg-emerald-50 text-emerald-800 dark:bg-lime-300/10 dark:text-lime-300">
@@ -194,7 +184,7 @@ export default function AdminDashboardOverviewPage() {
 
             {!stats?.revenueByCategory?.length ? (
               <p className="mt-6 text-sm text-stone-500 dark:text-stone-400">
-                No validated revenue records yet.
+                {t("emptyRevenue")}
               </p>
             ) : (
               <div className="mt-6 space-y-4" role="list" aria-label="Revenue by category chart">
