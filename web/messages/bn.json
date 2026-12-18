@@ -365,6 +365,10 @@
     "cancelled": "বাতিল",
     "failed": "ব্যর্থ"
   },
+  "ConfirmModal": {
+    "keepAsIs": "আগের মতোই রাখুন",
+    "closeAriaLabel": "নিশ্চিতকরণ ডায়ালগ বন্ধ করুন"
+  },
   "OperatorBatchOrders": {
     "back": "আমার ব্যাচে ফেরান",
     "title": "কেনারা অর্ডার",

@@ -365,6 +365,10 @@
     "cancelled": "Cancelled",
     "failed": "Failed"
   },
+  "ConfirmModal": {
+    "keepAsIs": "Keep as is",
+    "closeAriaLabel": "Close confirmation dialog"
+  },
   "OperatorBatchOrders": {
     "back": "Back to My Batches",
     "title": "Buyer Orders",
