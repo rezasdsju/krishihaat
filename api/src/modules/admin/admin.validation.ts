@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { BATCH_STATUSES } from "../batch/batch.model.js";
+import { PAYMENT_STATUSES } from "../payment/payment.model.js";
 
 export const userIdSchema = z
   .string()
@@ -23,4 +24,12 @@ export const listAdminBatchesQuerySchema = z.object({
 
 export type ListAdminBatchesQuery = z.infer<
   typeof listAdminBatchesQuerySchema
+>;
+
+export const listAdminPaymentsQuerySchema = z.object({
+  status: z.enum(PAYMENT_STATUSES).optional(),
+});
+
+export type ListAdminPaymentsQuery = z.infer<
+  typeof listAdminPaymentsQuerySchema
 >;

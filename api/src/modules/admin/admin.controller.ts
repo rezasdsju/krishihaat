@@ -1,11 +1,13 @@
 import type { RequestHandler } from "express";
 import {
   listAdminBatches,
+  listAdminPayments,
   listAdminUsers,
   updateOperatorVerification as updateOperatorVerificationService,
 } from "./admin.service.js";
 import {
   listAdminBatchesQuerySchema,
+  listAdminPaymentsQuerySchema,
   listAdminUsersQuerySchema,
   operatorVerificationSchema,
   userIdSchema,
@@ -79,5 +81,26 @@ export const getAdminBatches: RequestHandler = async (req, res) => {
   res.status(200).json({
     success: true,
     data: batches,
+  });
+};
+
+export const getAdminPayments: RequestHandler = async (req, res) => {
+  const result = listAdminPaymentsQuerySchema.safeParse(req.query);
+
+  if (!result.success) {
+    res.status(400).json({
+      success: false,
+      message: "Invalid payment filter",
+      errors: result.error.issues,
+    });
+    return;
+  }
+
+  const data = await listAdminPayments(result.data);
+
+  res.status(200).json({
+    success: true,
+    payments: data.payments,
+    totalValidRevenue: data.totalValidRevenue,
   });
 };
