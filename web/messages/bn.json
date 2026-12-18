@@ -552,5 +552,29 @@
     "myOrders": "আমার অর্ডার",
     "browseHarvests": "ফসল দেখুন",
     "backToBatch": "ব্যাচে ফিরুন"
+  },
+  "DashboardShell": {
+    "navOverview": "ওভারভিউ",
+    "navMyOrders": "আমার অর্ডার",
+    "navPayments": "পেমেন্ট",
+    "navProfile": "প্রোফাইল",
+    "navAddBatch": "নতুন ব্যাচ",
+    "navMyBatches": "আমার ব্যাচ",
+    "navCrops": "ফসল",
+    "navUsers": "ইউজার",
+    "navBatches": "ব্যাচ",
+    "navTransactions": "লেনদেন",
+    "loadingDashboard": "আপনার ড্যাশবোর্ড লোড হচ্ছে...",
+    "expandSidebar": "সাইডবার প্রসারিত করুন",
+    "collapseSidebar": "সাইডবার সংকুচিত করুন",
+    "signingOut": "সাইন আউট হচ্ছে...",
+    "logout": "লগ আউট",
+    "closeSidebar": "সাইডবার বন্ধ করুন",
+    "openSidebar": "সাইডবার খুলুন",
+    "backToHome": "হোমে ফিরুন",
+    "navAriaLabel": "ড্যাশবোর্ড নেভিগেশন",
+    "roleAdmin": "অ্যাডমিন",
+    "roleOperator": "অপারেটর",
+    "roleBuyer": "ক্রেতা"
   }
 }

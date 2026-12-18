@@ -552,5 +552,29 @@
     "myOrders": "My Orders",
     "browseHarvests": "Browse harvests",
     "backToBatch": "Back to batch"
+  },
+  "DashboardShell": {
+    "navOverview": "Overview",
+    "navMyOrders": "My Orders",
+    "navPayments": "Payments",
+    "navProfile": "Profile",
+    "navAddBatch": "Add Batch",
+    "navMyBatches": "My Batches",
+    "navCrops": "Crops",
+    "navUsers": "Users",
+    "navBatches": "Batches",
+    "navTransactions": "Transactions",
+    "loadingDashboard": "Loading your dashboard...",
+    "expandSidebar": "Expand sidebar",
+    "collapseSidebar": "Collapse sidebar",
+    "signingOut": "Signing out...",
+    "logout": "Logout",
+    "closeSidebar": "Close sidebar",
+    "openSidebar": "Open sidebar",
+    "backToHome": "Back to Home",
+    "navAriaLabel": "Dashboard navigation",
+    "roleAdmin": "Admin",
+    "roleOperator": "Operator",
+    "roleBuyer": "Buyer"
   }
 }
