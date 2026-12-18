@@ -2,18 +2,28 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useMemo, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type FormEvent,
+} from "react";
 import { motion, useReducedMotion } from "motion/react";
 import {
   ArrowLeft,
   ArrowRight,
   BadgeCheck,
   CalendarDays,
+  ChevronDown,
   CreditCard,
   Leaf,
+  LoaderCircle,
   MapPin,
   Minus,
   PackageCheck,
+  Phone,
   Plus,
   ShieldCheck,
   Sprout,
@@ -22,7 +32,25 @@ import {
   Users,
 } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
+import AuthToast, {
+  type AuthToastState,
+  type AuthToastTone,
+} from "@/components/auth/AuthToast";
+import { BANGLADESH_DISTRICTS } from "@/data/districts";
+import { ApiError, apiFetch } from "@/lib/api";
+import { ApiAuthError, fetchApiToken } from "@/lib/api-auth";
+import { authClient } from "@/lib/auth-client";
 import type { Batch } from "@/types/batch";
+
+const BD_PHONE_PATTERN = /^(?:\+8801|01)[3-9]\d{8}$/;
+
+interface CreateOrderResponse {
+  success: boolean;
+  data: {
+    order: { _id: string; tranId: string; totalAmount: number };
+    gatewayUrl: string;
+  };
+}
 
 interface BatchDetailViewProps {
   batch: Batch;
@@ -33,8 +61,38 @@ export default function BatchDetailView({ batch }: BatchDetailViewProps) {
   const reduceMotion = useReducedMotion();
   const t = useTranslations("BatchDetail");
 
+  const { data: session, isPending: sessionPending } = authClient.useSession();
+  const isLoggedIn = Boolean(session?.user);
+  const isBuyer = session?.user.role === "user";
+
   const [quantityInput, setQuantityInput] = useState(String(batch.minOrderKg));
   const [currentTime, setCurrentTime] = useState(0);
+  const [editedPhone, setEditedPhone] = useState<string | null>(null);
+  const [editedDistrict, setEditedDistrict] = useState<string | null>(null);
+  const [editedAddress, setEditedAddress] = useState<string | null>(null);
+  const [formErrors, setFormErrors] = useState<{
+    buyerPhone?: string;
+    deliveryDistrict?: string;
+    deliveryAddress?: string;
+  }>({});
+  const [submitting, setSubmitting] = useState(false);
+  const [toast, setToast] = useState<AuthToastState | null>(null);
+  const toastId = useRef(1);
+
+  const buyerPhone = editedPhone ?? session?.user.phone ?? "";
+  const deliveryDistrict = editedDistrict ?? session?.user.district ?? "";
+  const deliveryAddress = editedAddress ?? session?.user.address ?? "";
+
+  const showToast = useCallback(
+    (tone: AuthToastTone, title: string, description?: string) => {
+      setToast({ id: toastId.current++, tone, title, description });
+    },
+    [],
+  );
+
+  const dismissToast = useCallback((id: number) => {
+    setToast((current) => (current?.id === id ? null : current));
+  }, []);
   const parsedQuantity = Number(quantityInput);
   const quantityValid =
     Number.isInteger(parsedQuantity) &&
@@ -79,8 +137,89 @@ export default function BatchDetailView({ batch }: BatchDetailViewProps) {
     [batch.operator.en],
   );
 
+  const validateDeliveryForm = () => {
+    const nextErrors: {
+      buyerPhone?: string;
+      deliveryDistrict?: string;
+      deliveryAddress?: string;
+    } = {};
+
+    const cleanPhone = buyerPhone.trim().replace(/[\s-]/g, "");
+    if (!cleanPhone) {
+      nextErrors.buyerPhone = t("phoneRequired");
+    } else if (!BD_PHONE_PATTERN.test(cleanPhone)) {
+      nextErrors.buyerPhone = t("phoneInvalid");
+    }
+
+    if (!deliveryDistrict.trim()) {
+      nextErrors.deliveryDistrict = t("districtRequired");
+    }
+
+    if (!deliveryAddress.trim()) {
+      nextErrors.deliveryAddress = t("addressRequired");
+    }
+
+    setFormErrors(nextErrors);
+    return (
+      !nextErrors.buyerPhone &&
+      !nextErrors.deliveryDistrict &&
+      !nextErrors.deliveryAddress
+    );
+  };
+
+  const handleOrderSubmit = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (submitting || !orderable || !isBuyer) return;
+
+    const deliveryOk = validateDeliveryForm();
+    if (!quantityValid || !deliveryOk) {
+      showToast(
+        "error",
+        t("orderErrorTitle"),
+        !quantityValid
+          ? t("quantityError", { min: batch.minOrderKg, max: batch.stock })
+          : undefined,
+      );
+      return;
+    }
+
+    setSubmitting(true);
+    try {
+      const token = await fetchApiToken();
+      const response = await apiFetch<CreateOrderResponse>("/api/orders", {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({
+          batchId: String(batch.id),
+          quantityKg: parsedQuantity,
+          buyerPhone: buyerPhone.trim().replace(/[\s-]/g, ""),
+          deliveryDistrict: deliveryDistrict.trim(),
+          deliveryAddress: deliveryAddress.trim(),
+        }),
+      });
+
+      const gatewayUrl = response.data?.gatewayUrl;
+      if (!gatewayUrl) {
+        throw new Error("Payment gateway URL was not returned.");
+      }
+
+      showToast("success", t("orderRedirectTitle"), t("redirectingToPayment"));
+      window.location.assign(gatewayUrl);
+    } catch (error) {
+      const message =
+        error instanceof ApiAuthError || error instanceof ApiError
+          ? error.message
+          : "Unable to connect to the order service. Please try again.";
+      showToast("error", t("orderErrorTitle"), message);
+      setSubmitting(false);
+    }
+  };
+
   return (
     <main className="relative overflow-hidden bg-[#f6f4ec] pb-16 pt-6 dark:bg-[#0b1410] sm:pb-20 lg:pb-24">
+      <AuthToast toast={toast} onDismiss={dismissToast} />
       <div
         aria-hidden="true"
         className="pointer-events-none absolute right-[-8%] top-0 size-[28rem] rounded-full bg-lime-300/20 blur-[120px] dark:bg-lime-300/[0.035]"
@@ -410,13 +549,198 @@ export default function BatchDetailView({ batch }: BatchDetailViewProps) {
                       </div>
                     </div>
 
-                    <Link
-                      href={`/login?next=${encodeURIComponent(`/batches/${batch.id}`)}`}
-                      className="kh-btn-primary kh-shine mt-5 min-h-13 w-full text-sm"
-                    >
-                      {t("loginToOrder")}
-                      <ArrowRight aria-hidden="true" className="size-4" />
-                    </Link>
+                    {sessionPending ? (
+                      <div className="mt-5 flex min-h-13 items-center justify-center gap-2 rounded-full border border-[color:var(--kh-line)] bg-stone-50 px-4 text-xs font-bold text-stone-500 dark:bg-white/[0.04] dark:text-stone-300">
+                        <LoaderCircle aria-hidden="true" className="size-4 animate-spin" />
+                        {t("checkingSession")}
+                      </div>
+                    ) : !isLoggedIn ? (
+                      <Link
+                        href={`/login?next=${encodeURIComponent(`/batches/${batch.id}`)}`}
+                        className="kh-btn-primary kh-shine mt-5 min-h-13 w-full text-sm"
+                      >
+                        {t("loginToOrder")}
+                        <ArrowRight aria-hidden="true" className="size-4" />
+                      </Link>
+                    ) : !isBuyer ? (
+                      <div className="mt-5 space-y-3">
+                        <div className="rounded-2xl border border-amber-300/60 bg-amber-50 p-3.5 text-xs leading-5 text-amber-900 dark:border-amber-300/20 dark:bg-amber-300/10 dark:text-amber-100">
+                          {t("onlyBuyers")}
+                        </div>
+                        <button
+                          type="button"
+                          disabled
+                          className="inline-flex min-h-13 w-full cursor-not-allowed items-center justify-center gap-2 rounded-full bg-stone-200 px-6 text-sm font-black text-stone-500 dark:bg-white/10 dark:text-stone-400"
+                        >
+                          {t("preOrder")}
+                        </button>
+                      </div>
+                    ) : (
+                      <form onSubmit={handleOrderSubmit} noValidate className="mt-5 space-y-3.5">
+                        <div className="grid gap-3 sm:grid-cols-2">
+                          <div>
+                            <label
+                              htmlFor="order-buyer-name"
+                              className="text-[11px] font-black uppercase tracking-[0.08em] text-[#12362b] dark:text-stone-300"
+                            >
+                              {t("buyerName")}
+                            </label>
+                            <input
+                              id="order-buyer-name"
+                              type="text"
+                              readOnly
+                              value={session?.user.name ?? ""}
+                              className="mt-1.5 h-11 w-full rounded-xl border border-[color:var(--kh-line)] bg-stone-100/80 px-3 text-xs font-semibold text-stone-600 outline-none dark:bg-white/[0.03] dark:text-stone-300"
+                            />
+                          </div>
+                          <div>
+                            <label
+                              htmlFor="order-buyer-email"
+                              className="text-[11px] font-black uppercase tracking-[0.08em] text-[#12362b] dark:text-stone-300"
+                            >
+                              {t("buyerEmail")}
+                            </label>
+                            <input
+                              id="order-buyer-email"
+                              type="email"
+                              readOnly
+                              value={session?.user.email ?? ""}
+                              className="mt-1.5 h-11 w-full rounded-xl border border-[color:var(--kh-line)] bg-stone-100/80 px-3 text-xs font-semibold text-stone-600 outline-none dark:bg-white/[0.03] dark:text-stone-300"
+                            />
+                          </div>
+                        </div>
+
+                        <div>
+                          <label
+                            htmlFor="order-buyer-phone"
+                            className="text-[11px] font-black uppercase tracking-[0.08em] text-[#12362b] dark:text-stone-300"
+                          >
+                            {t("buyerPhone")}
+                          </label>
+                          <div className="relative mt-1.5">
+                            <Phone
+                              aria-hidden="true"
+                              className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-stone-400"
+                            />
+                            <input
+                              id="order-buyer-phone"
+                              type="tel"
+                              value={buyerPhone}
+                              onChange={(event) => {
+                                setEditedPhone(event.target.value);
+                                if (formErrors.buyerPhone) {
+                                  setFormErrors((prev) => ({ ...prev, buyerPhone: undefined }));
+                                }
+                              }}
+                              placeholder={t("phonePlaceholder")}
+                              aria-invalid={Boolean(formErrors.buyerPhone)}
+                              className="h-11 w-full rounded-xl border border-[color:var(--kh-line)] bg-stone-50 pl-9 pr-3 text-xs font-semibold text-[color:var(--kh-ink)] outline-none transition focus:border-emerald-600/50 focus:ring-4 focus:ring-emerald-600/10 dark:bg-white/[0.04] dark:focus:border-lime-300/40 dark:focus:ring-lime-300/10"
+                            />
+                          </div>
+                          {formErrors.buyerPhone && (
+                            <p className="mt-1 text-[11px] font-medium text-rose-600 dark:text-rose-400">
+                              {formErrors.buyerPhone}
+                            </p>
+                          )}
+                        </div>
+
+                        <div>
+                          <label
+                            htmlFor="order-delivery-district"
+                            className="text-[11px] font-black uppercase tracking-[0.08em] text-[#12362b] dark:text-stone-300"
+                          >
+                            {t("deliveryDistrict")}
+                          </label>
+                          <div className="relative mt-1.5">
+                            <MapPin
+                              aria-hidden="true"
+                              className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-stone-400"
+                            />
+                            <select
+                              id="order-delivery-district"
+                              value={deliveryDistrict}
+                              onChange={(event) => {
+                                setEditedDistrict(event.target.value);
+                                if (formErrors.deliveryDistrict) {
+                                  setFormErrors((prev) => ({
+                                    ...prev,
+                                    deliveryDistrict: undefined,
+                                  }));
+                                }
+                              }}
+                              aria-invalid={Boolean(formErrors.deliveryDistrict)}
+                              className="h-11 w-full appearance-none rounded-xl border border-[color:var(--kh-line)] bg-stone-50 pl-9 pr-8 text-xs font-semibold text-[color:var(--kh-ink)] outline-none transition focus:border-emerald-600/50 focus:ring-4 focus:ring-emerald-600/10 dark:bg-[#112018] dark:focus:border-lime-300/40 dark:focus:ring-lime-300/10"
+                            >
+                              <option value="">{t("districtPlaceholder")}</option>
+                              {BANGLADESH_DISTRICTS.map((districtName) => (
+                                <option key={districtName} value={districtName}>
+                                  {districtName}
+                                </option>
+                              ))}
+                            </select>
+                            <ChevronDown
+                              aria-hidden="true"
+                              className="pointer-events-none absolute right-3 top-1/2 size-4 -translate-y-1/2 text-stone-400"
+                            />
+                          </div>
+                          {formErrors.deliveryDistrict && (
+                            <p className="mt-1 text-[11px] font-medium text-rose-600 dark:text-rose-400">
+                              {formErrors.deliveryDistrict}
+                            </p>
+                          )}
+                        </div>
+
+                        <div>
+                          <label
+                            htmlFor="order-delivery-address"
+                            className="text-[11px] font-black uppercase tracking-[0.08em] text-[#12362b] dark:text-stone-300"
+                          >
+                            {t("deliveryAddress")}
+                          </label>
+                          <textarea
+                            id="order-delivery-address"
+                            rows={2}
+                            maxLength={500}
+                            value={deliveryAddress}
+                            onChange={(event) => {
+                              setEditedAddress(event.target.value);
+                              if (formErrors.deliveryAddress) {
+                                setFormErrors((prev) => ({
+                                  ...prev,
+                                  deliveryAddress: undefined,
+                                }));
+                              }
+                            }}
+                            placeholder={t("addressPlaceholder")}
+                            aria-invalid={Boolean(formErrors.deliveryAddress)}
+                            className="mt-1.5 w-full resize-none rounded-xl border border-[color:var(--kh-line)] bg-stone-50 px-3 py-2.5 text-xs font-semibold text-[color:var(--kh-ink)] outline-none transition focus:border-emerald-600/50 focus:ring-4 focus:ring-emerald-600/10 dark:bg-white/[0.04] dark:focus:border-lime-300/40 dark:focus:ring-lime-300/10"
+                          />
+                          {formErrors.deliveryAddress && (
+                            <p className="mt-1 text-[11px] font-medium text-rose-600 dark:text-rose-400">
+                              {formErrors.deliveryAddress}
+                            </p>
+                          )}
+                        </div>
+
+                        <button
+                          type="submit"
+                          disabled={submitting || !quantityValid}
+                          className="kh-btn-primary kh-shine min-h-13 w-full text-sm disabled:cursor-not-allowed disabled:opacity-60"
+                        >
+                          {submitting ? (
+                            <>
+                              <LoaderCircle aria-hidden="true" className="size-4 animate-spin" />
+                              {t("submittingOrder")}
+                            </>
+                          ) : (
+                            <>
+                              {t("preOrder")}
+                              <ArrowRight aria-hidden="true" className="size-4" />
+                            </>
+                          )}
+                        </button>
+                      </form>
+                    )}
 
                     <div className="mt-4 flex flex-wrap items-center justify-between gap-2 text-[10.5px] font-semibold text-stone-400 dark:text-stone-500">
                       <span className="inline-flex items-center gap-1.5">
