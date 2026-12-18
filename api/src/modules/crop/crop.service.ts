@@ -1,3 +1,4 @@
+import { BatchModel } from "../batch/batch.model.js";
 import { CropModel } from "./crop.model.js";
 import type {
   CreateCropInput,
@@ -26,4 +27,20 @@ export function updateCropStatus(id: string, input: CropStatusInput) {
     returnDocument: "after",
     runValidators: true,
   }).lean();
+}
+
+export async function deleteCrop(id: string) {
+  const usedByBatch = await BatchModel.exists({ cropId: id });
+
+  if (usedByBatch) {
+    return { status: "in_use" as const };
+  }
+
+  const crop = await CropModel.findByIdAndDelete(id).lean();
+
+  if (!crop) {
+    return { status: "not_found" as const };
+  }
+
+  return { status: "deleted" as const, crop };
 }

@@ -1,6 +1,7 @@
 import type { RequestHandler } from "express";
 import {
   createCrop as createCropService,
+  deleteCrop as deleteCropService,
   listActiveCrops,
   updateCrop as updateCropService,
   updateCropStatus as updateCropStatusService,
@@ -93,5 +94,41 @@ export const updateCropStatus: RequestHandler = async (req, res) => {
   res.status(200).json({
     success: true,
     data: crop,
+  });
+};
+
+export const deleteCrop: RequestHandler = async (req, res) => {
+  const idResult = cropIdSchema.safeParse(req.params.id);
+
+  if (!idResult.success) {
+    res.status(400).json({
+      success: false,
+      message: "Invalid crop ID",
+    });
+    return;
+  }
+
+  const result = await deleteCropService(idResult.data);
+
+  if (result.status === "in_use") {
+    res.status(409).json({
+      success: false,
+      message:
+        "Crop is used by a batch and cannot be deleted; deactivate it instead",
+    });
+    return;
+  }
+
+  if (result.status === "not_found") {
+    res.status(404).json({
+      success: false,
+      message: "Crop not found",
+    });
+    return;
+  }
+
+  res.status(200).json({
+    success: true,
+    data: result.crop,
   });
 };

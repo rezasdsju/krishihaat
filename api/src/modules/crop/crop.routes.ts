@@ -1,6 +1,7 @@
 import { Router } from "express";
 import {
   createCrop,
+  deleteCrop,
   getActiveCrops,
   updateCrop,
   updateCropStatus,
@@ -16,4 +17,5 @@ router.get("/", getActiveCrops);
 router.post("/", verifyToken, verifyAdmin, createCrop);
 router.patch("/:id/status", verifyToken, verifyAdmin, updateCropStatus);
 router.patch("/:id", verifyToken, verifyAdmin, updateCrop);
+router.delete("/:id", verifyToken, verifyAdmin, deleteCrop);
 export default router;
