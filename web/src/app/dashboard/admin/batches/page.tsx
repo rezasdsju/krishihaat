@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { useTranslations } from "next-intl";
 import { Package, RotateCcw } from "lucide-react";
 import StatusBadge from "@/components/dashboard/StatusBadge";
 import { ApiError, apiFetch } from "@/lib/api";
@@ -9,11 +10,11 @@ import { ApiAuthError, fetchApiToken } from "@/lib/api-auth";
 import type { AdminBatch } from "@/types/dashboard";
 
 const STATUS_FILTERS = [
-  { value: "", label: "All" },
-  { value: "open", label: "Open" },
-  { value: "dispatched", label: "Dispatched" },
-  { value: "delivered", label: "Delivered" },
-  { value: "cancelled", label: "Cancelled" },
+  { value: "", key: "filterAll" },
+  { value: "open", key: "filterOpen" },
+  { value: "dispatched", key: "filterDispatched" },
+  { value: "delivered", key: "filterDelivered" },
+  { value: "cancelled", key: "filterCancelled" },
 ] as const;
 
 function formatDate(value: string): string {
@@ -28,6 +29,7 @@ function formatDate(value: string): string {
 }
 
 export default function AdminBatchesPage() {
+  const t = useTranslations("AdminBatches");
   const [batches, setBatches] = useState<AdminBatch[]>([]);
   const [statusFilter, setStatusFilter] = useState<string>("");
   const [loading, setLoading] = useState(true);
@@ -58,7 +60,7 @@ export default function AdminBatchesPage() {
         setError(
           err instanceof ApiAuthError || err instanceof ApiError
             ? err.message
-            : "Could not load batches.",
+            : t("loadError"),
         );
       } finally {
         if (!cancelled) setLoading(false);
@@ -69,16 +71,16 @@ export default function AdminBatchesPage() {
     return () => {
       cancelled = true;
     };
-  }, [statusFilter, reloadKey]);
+  }, [statusFilter, reloadKey, t]);
 
   return (
     <div className="space-y-6">
       <div>
         <h1 className="kh-display text-2xl font-bold text-[#12362b] dark:text-stone-50 sm:text-3xl">
-          All Harvest Batches
+          {t("title")}
         </h1>
         <p className="mt-1 text-sm text-stone-500 dark:text-stone-400">
-          Read-only overview of every harvest batch across all farmer groups.
+          {t("subtitle")}
         </p>
       </div>
 
@@ -87,7 +89,7 @@ export default function AdminBatchesPage() {
           const active = statusFilter === filter.value;
           return (
             <button
-              key={filter.label}
+              key={filter.value}
               type="button"
               onClick={() => {
                 setLoading(true);
@@ -99,7 +101,7 @@ export default function AdminBatchesPage() {
                   : "border border-[color:var(--kh-line)] bg-[color:var(--kh-card)] text-stone-600 hover:border-emerald-700/30 dark:text-stone-300"
               }`}
             >
-              {filter.label}
+              {t(filter.key)}
             </button>
           );
         })}
@@ -129,14 +131,14 @@ export default function AdminBatchesPage() {
             className="kh-btn-secondary mt-4 text-xs"
           >
             <RotateCcw aria-hidden="true" className="size-3.5" />
-            Try again
+            {t("tryAgain")}
           </button>
         </div>
       ) : batches.length === 0 ? (
         <div className="kh-card rounded-2xl p-8 text-center">
           <Package aria-hidden="true" className="mx-auto size-10 text-stone-400" />
           <h2 className="mt-3 text-base font-black text-[#12362b] dark:text-stone-100">
-            No batches match this status
+            {t("emptyTitle")}
           </h2>
         </div>
       ) : (
@@ -145,11 +147,11 @@ export default function AdminBatchesPage() {
             <table className="w-full text-left text-xs">
               <thead className="border-b border-[color:var(--kh-line)] bg-stone-50/80 text-[11px] font-black uppercase tracking-[0.08em] text-stone-500 dark:bg-white/[0.03] dark:text-stone-400">
                 <tr>
-                  <th className="px-4 py-3.5">Operator</th>
-                  <th className="px-4 py-3.5">Crop & Batch</th>
-                  <th className="px-4 py-3.5">Harvest Date</th>
-                  <th className="px-4 py-3.5">Sold / Total Kg</th>
-                  <th className="px-4 py-3.5">Status</th>
+                  <th className="px-4 py-3.5">{t("colOperator")}</th>
+                  <th className="px-4 py-3.5">{t("colCropBatch")}</th>
+                  <th className="px-4 py-3.5">{t("colHarvestDate")}</th>
+                  <th className="px-4 py-3.5">{t("colSoldTotal")}</th>
+                  <th className="px-4 py-3.5">{t("colStatus")}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-[color:var(--kh-line)]">
