@@ -1,8 +1,13 @@
 import { Router } from "express";
 import { verifyAdmin, verifyToken } from "../../middlewares/auth.js";
-import { setOperatorVerification } from "./admin.controller.js";
+import {
+  getAdminUsers,
+  setOperatorVerification,
+} from "./admin.controller.js";
 
 const router = Router();
+
+router.get("/users", verifyToken, verifyAdmin, getAdminUsers);
 
 router.patch(
   "/users/:id/verify",
