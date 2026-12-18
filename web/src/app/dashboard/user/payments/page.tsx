@@ -6,18 +6,7 @@ import { CreditCard, RotateCcw } from "lucide-react";
 import StatusBadge from "@/components/dashboard/StatusBadge";
 import { ApiError, apiFetch } from "@/lib/api";
 import { ApiAuthError, fetchApiToken } from "@/lib/api-auth";
-
-interface BuyerPayment {
-  _id: string;
-  batchId: string;
-  tranId: string;
-  amount: number;
-  currency: string;
-  status: string;
-  cardType: string;
-  cropName: string;
-  createdAt: string;
-}
+import type { BuyerPayment } from "@/types/dashboard";
 
 function formatDateTime(value: string): string {
   const date = new Date(value);

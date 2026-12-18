@@ -6,21 +6,7 @@ import { ArrowRight, RotateCcw, ShoppingBag } from "lucide-react";
 import StatusBadge from "@/components/dashboard/StatusBadge";
 import { ApiError, apiFetch } from "@/lib/api";
 import { ApiAuthError, fetchApiToken } from "@/lib/api-auth";
-
-interface BuyerOrder {
-  _id: string;
-  batchId: string;
-  batchTitle: string;
-  cropName: string;
-  image: string;
-  harvestDate: string;
-  farmName: string;
-  quantityKg: number;
-  totalAmount: number;
-  status: string;
-  paymentStatus: string;
-  tranId: string;
-}
+import type { BuyerOrder } from "@/types/dashboard";
 
 const STATUS_FILTERS = [
   { value: "all", label: "All" },

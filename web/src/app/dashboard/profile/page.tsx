@@ -17,19 +17,7 @@ import { BANGLADESH_DISTRICTS } from "@/data/districts";
 import { ApiError, apiFetch } from "@/lib/api";
 import { ApiAuthError, fetchApiToken } from "@/lib/api-auth";
 import { authClient } from "@/lib/auth-client";
-
-interface UserProfile {
-  _id: string;
-  name: string;
-  email: string;
-  image: string;
-  role: "user" | "operator" | "admin";
-  phone: string;
-  district: string;
-  address: string;
-  farmName: string;
-  isVerified: boolean;
-}
+import type { UserProfile } from "@/types/dashboard";
 
 export default function DashboardProfilePage() {
   const router = useRouter();

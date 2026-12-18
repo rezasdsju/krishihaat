@@ -13,18 +13,7 @@ import {
 import StatusBadge from "@/components/dashboard/StatusBadge";
 import { ApiError, apiFetch } from "@/lib/api";
 import { ApiAuthError, fetchApiToken } from "@/lib/api-auth";
-
-interface BuyerOrder {
-  _id: string;
-  batchTitle: string;
-  cropName: string;
-  farmName: string;
-  quantityKg: number;
-  totalAmount: number;
-  status: string;
-  paymentStatus: string;
-  createdAt: string;
-}
+import type { BuyerOrder } from "@/types/dashboard";
 
 export default function UserDashboardOverviewPage() {
   const [orders, setOrders] = useState<BuyerOrder[]>([]);

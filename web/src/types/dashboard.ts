@@ -10,3 +10,44 @@ export interface AdminBatch {
   availableKg: number;
   status: string;
 }
+
+export interface BuyerOrder {
+  _id: string;
+  batchId: string;
+  batchTitle: string;
+  cropName: string;
+  image: string;
+  harvestDate: string;
+  farmName: string;
+  quantityKg: number;
+  totalAmount: number;
+  status: string;
+  paymentStatus: string;
+  tranId: string;
+  createdAt: string;
+}
+
+export interface BuyerPayment {
+  _id: string;
+  batchId: string;
+  tranId: string;
+  amount: number;
+  currency: string;
+  status: string;
+  cardType: string;
+  cropName: string;
+  createdAt: string;
+}
+
+export interface UserProfile {
+  _id: string;
+  name: string;
+  email: string;
+  image: string;
+  role: "user" | "operator" | "admin";
+  phone: string;
+  district: string;
+  address: string;
+  farmName: string;
+  isVerified: boolean;
+}
