@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
+import { useTranslations } from "next-intl";
 import {
   CreditCard,
   Home,
@@ -27,30 +28,30 @@ import { getDashboardHomePath, type AppRole } from "@/lib/roles";
 
 interface NavItem {
   href: string;
-  label: string;
+  labelKey: string;
   icon: typeof LayoutDashboard;
 }
 
 const ROLE_NAV: Record<AppRole, NavItem[]> = {
   user: [
-    { href: "/dashboard/user", label: "Overview", icon: LayoutDashboard },
-    { href: "/dashboard/user/orders", label: "My Orders", icon: ShoppingBag },
-    { href: "/dashboard/user/payments", label: "Payments", icon: CreditCard },
-    { href: "/dashboard/profile", label: "Profile", icon: UserRound },
+    { href: "/dashboard/user", labelKey: "navOverview", icon: LayoutDashboard },
+    { href: "/dashboard/user/orders", labelKey: "navMyOrders", icon: ShoppingBag },
+    { href: "/dashboard/user/payments", labelKey: "navPayments", icon: CreditCard },
+    { href: "/dashboard/profile", labelKey: "navProfile", icon: UserRound },
   ],
   operator: [
-    { href: "/dashboard/operator", label: "Overview", icon: LayoutDashboard },
-    { href: "/dashboard/operator/add-batch", label: "Add Batch", icon: PlusCircle },
-    { href: "/dashboard/operator/my-batches", label: "My Batches", icon: Package },
-    { href: "/dashboard/profile", label: "Profile", icon: UserRound },
+    { href: "/dashboard/operator", labelKey: "navOverview", icon: LayoutDashboard },
+    { href: "/dashboard/operator/add-batch", labelKey: "navAddBatch", icon: PlusCircle },
+    { href: "/dashboard/operator/my-batches", labelKey: "navMyBatches", icon: Package },
+    { href: "/dashboard/profile", labelKey: "navProfile", icon: UserRound },
   ],
   admin: [
-    { href: "/dashboard/admin", label: "Overview", icon: LayoutDashboard },
-    { href: "/dashboard/admin/crops", label: "Crops", icon: Sprout },
-    { href: "/dashboard/admin/users", label: "Users", icon: Users },
-    { href: "/dashboard/admin/batches", label: "Batches", icon: Package },
-    { href: "/dashboard/admin/transactions", label: "Transactions", icon: CreditCard },
-    { href: "/dashboard/profile", label: "Profile", icon: UserRound },
+    { href: "/dashboard/admin", labelKey: "navOverview", icon: LayoutDashboard },
+    { href: "/dashboard/admin/crops", labelKey: "navCrops", icon: Sprout },
+    { href: "/dashboard/admin/users", labelKey: "navUsers", icon: Users },
+    { href: "/dashboard/admin/batches", labelKey: "navBatches", icon: Package },
+    { href: "/dashboard/admin/transactions", labelKey: "navTransactions", icon: CreditCard },
+    { href: "/dashboard/profile", labelKey: "navProfile", icon: UserRound },
   ],
 };
 
@@ -70,6 +71,7 @@ export default function DashboardShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
   const { data: session, isPending } = authClient.useSession();
+  const t = useTranslations("DashboardShell");
 
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -96,7 +98,7 @@ export default function DashboardShell({ children }: { children: ReactNode }) {
       <div className="flex min-h-screen items-center justify-center bg-[#f6f4ec] px-6 dark:bg-[#0b1410]">
         <div className="flex items-center gap-3 rounded-2xl border border-[color:var(--kh-line)] bg-[color:var(--kh-card)] px-6 py-4 text-sm font-bold text-[#12362b] dark:text-stone-100">
           <LoaderCircle aria-hidden="true" className="size-5 animate-spin text-emerald-700 dark:text-lime-300" />
-          Loading your dashboard...
+          {t("loadingDashboard")}
         </div>
       </div>
     );
@@ -106,7 +108,11 @@ export default function DashboardShell({ children }: { children: ReactNode }) {
   const displayName = user.name?.trim() || user.email;
   const initials = displayName.charAt(0).toUpperCase();
   const roleLabel =
-    role === "admin" ? "Admin" : role === "operator" ? "Operator" : "Buyer";
+    role === "admin"
+      ? t("roleAdmin")
+      : role === "operator"
+        ? t("roleOperator")
+        : t("roleBuyer");
 
   const handleSignOut = async () => {
     setSigningOut(true);
@@ -120,7 +126,7 @@ export default function DashboardShell({ children }: { children: ReactNode }) {
   };
 
   const renderNavLinks = (isCollapsed: boolean) => (
-    <nav aria-label="Dashboard navigation" className="flex-1 space-y-1.5 px-3 py-4">
+    <nav aria-label={t("navAriaLabel")} className="flex-1 space-y-1.5 px-3 py-4">
       {navItems.map((item) => {
         const Icon = item.icon;
         const isRootDashboard =
@@ -135,7 +141,7 @@ export default function DashboardShell({ children }: { children: ReactNode }) {
             key={item.href}
             href={item.href}
             onClick={() => setMobileOpen(false)}
-            title={isCollapsed ? item.label : undefined}
+            title={isCollapsed ? t(item.labelKey) : undefined}
             className={`flex items-center gap-3 rounded-2xl px-3.5 py-2.5 text-xs font-bold transition ${
               active
                 ? "bg-[#103c2c] text-white shadow-sm dark:bg-lime-300 dark:text-[#0c2b20]"
@@ -143,7 +149,7 @@ export default function DashboardShell({ children }: { children: ReactNode }) {
             } ${isCollapsed ? "justify-center px-2" : ""}`}
           >
             <Icon aria-hidden="true" className="size-4 shrink-0" />
-            {!isCollapsed && <span>{item.label}</span>}
+            {!isCollapsed && <span>{t(item.labelKey)}</span>}
           </Link>
         );
       })}
@@ -171,7 +177,7 @@ export default function DashboardShell({ children }: { children: ReactNode }) {
           <button
             type="button"
             onClick={() => setCollapsed((prev) => !prev)}
-            aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+            aria-label={collapsed ? t("expandSidebar") : t("collapseSidebar")}
             className="flex size-8 items-center justify-center rounded-xl text-stone-500 transition hover:bg-stone-100 hover:text-[#12362b] dark:text-stone-400 dark:hover:bg-white/10 dark:hover:text-white"
           >
             {collapsed ? (
@@ -194,7 +200,7 @@ export default function DashboardShell({ children }: { children: ReactNode }) {
             }`}
           >
             <LogOut aria-hidden="true" className="size-4 shrink-0" />
-            {!collapsed && <span>{signingOut ? "Signing out..." : "Logout"}</span>}
+            {!collapsed && <span>{signingOut ? t("signingOut") : t("logout")}</span>}
           </button>
         </div>
       </aside>
@@ -208,7 +214,7 @@ export default function DashboardShell({ children }: { children: ReactNode }) {
           <aside className="relative z-10 flex w-68 max-w-[80vw] flex-col border-r border-[color:var(--kh-line)] bg-[color:var(--kh-card)]">
             <div className="flex h-16 items-center justify-between border-b border-[color:var(--kh-line)] px-4">
               <Link href="/" className="flex items-center gap-2.5">
-                <span className="flex size-9 items-center justify-center rounded-xl bg-[#103c2c] text-lime-300 dark:bg-lime-300 dark:text-[#0c2b20]">
+                <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-[#103c2c] text-lime-300 dark:bg-lime-300 dark:text-[#0c2b20]">
                   <Leaf aria-hidden="true" className="size-4.5" />
                 </span>
                 <span className="kh-display text-lg font-bold text-[#12362b] dark:text-stone-50">
@@ -218,7 +224,7 @@ export default function DashboardShell({ children }: { children: ReactNode }) {
               <button
                 type="button"
                 onClick={() => setMobileOpen(false)}
-                aria-label="Close sidebar"
+                aria-label={t("closeSidebar")}
                 className="flex size-8 items-center justify-center rounded-xl text-stone-500 hover:bg-stone-100 dark:hover:bg-white/10"
               >
                 <X aria-hidden="true" className="size-4" />
@@ -235,7 +241,7 @@ export default function DashboardShell({ children }: { children: ReactNode }) {
             <button
               type="button"
               onClick={() => setMobileOpen(true)}
-              aria-label="Open sidebar"
+              aria-label={t("openSidebar")}
               className="flex size-9 items-center justify-center rounded-xl border border-[color:var(--kh-line)] text-stone-600 lg:hidden dark:text-stone-300"
             >
               <Menu aria-hidden="true" className="size-4" />
@@ -245,7 +251,7 @@ export default function DashboardShell({ children }: { children: ReactNode }) {
               className="inline-flex items-center gap-1.5 rounded-full border border-[color:var(--kh-line)] px-3 py-1.5 text-xs font-bold text-stone-600 transition hover:border-emerald-700/30 hover:text-emerald-800 dark:text-stone-300 dark:hover:text-lime-200"
             >
               <Home aria-hidden="true" className="size-3.5" />
-              <span className="hidden sm:inline">Back to Home</span>
+              <span className="hidden sm:inline">{t("backToHome")}</span>
             </Link>
           </div>
 
