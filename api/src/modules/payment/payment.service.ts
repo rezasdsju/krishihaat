@@ -235,3 +235,9 @@ export async function handlePaymentFailure(
     ? { status: "failed" as const, tranId: order.tranId }
     : { status: "cancelled" as const, tranId: order.tranId };
 }
+
+export function listBuyerPayments(buyerEmail: string) {
+  return PaymentModel.find({ buyerEmail })
+    .sort({ createdAt: -1, _id: -1 })
+    .lean();
+}

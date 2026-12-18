@@ -3,6 +3,7 @@ import { getServerEnv } from "../../config/env.js";
 import {
   handlePaymentFailure,
   handlePaymentSuccess,
+  listBuyerPayments as listBuyerPaymentsService,
 } from "./payment.service.js";
 import {
   paymentFailureCallbackSchema,
@@ -111,4 +112,23 @@ export const paymentCancelCallback: RequestHandler = async (req, res) => {
 
   const paymentResult = await handlePaymentFailure(result.data, "CANCELLED");
   redirectByPaymentResult(res, clientOrigin, paymentResult, "cancel");
+};
+
+export const getMyPayments: RequestHandler = async (req, res) => {
+  const buyer = req.user;
+
+  if (!buyer) {
+    res.status(401).json({
+      success: false,
+      message: "Authentication is required",
+    });
+    return;
+  }
+
+  const payments = await listBuyerPaymentsService(buyer.email);
+
+  res.status(200).json({
+    success: true,
+    payments,
+  });
 };
