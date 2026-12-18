@@ -3,54 +3,20 @@
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useEffect, useState } from "react";
+import { useTranslations } from "next-intl";
 import { ArrowLeft, LoaderCircle, RotateCcw, ShoppingBag } from "lucide-react";
 import StatusBadge from "@/components/dashboard/StatusBadge";
+import type { OperatorBatchOrder, OperatorBatchSummary } from "@/types/dashboard";
 import { ApiError, apiFetch } from "@/lib/api";
 import { ApiAuthError, fetchApiToken } from "@/lib/api-auth";
-
-interface BatchOrder {
-  _id: string;
-  batchId: string;
-  batchTitle: string;
-  cropName: string;
-  image: string;
-  harvestDate: string;
-  farmName: string;
-  buyerName: string;
-  buyerEmail: string;
-  buyerPhone: string;
-  deliveryAddress: string;
-  deliveryDistrict: string;
-  quantityKg: number;
-  pricePerKg: number;
-  deliveryCharge: number;
-  totalAmount: number;
-  status: string;
-  paymentStatus: string;
-  tranId: string;
-  createdAt: string;
-}
-
-interface BatchSummary {
-  _id: string;
-  title: string;
-  cropName: string;
-  image: string;
-  district: string;
-  harvestDate: string;
-  totalKg: number;
-  availableKg: number;
-  status: string;
-  farmName: string;
-  operatorName: string;
-}
 
 const money = (value: number) => `৳${value.toLocaleString()}`;
 
 export default function OperatorBatchOrdersPage() {
   const { id } = useParams<{ id: string }>();
-  const [batch, setBatch] = useState<BatchSummary | null>(null);
-  const [orders, setOrders] = useState<BatchOrder[]>([]);
+  const t = useTranslations("OperatorBatchOrders");
+  const [batch, setBatch] = useState<OperatorBatchSummary | null>(null);
+  const [orders, setOrders] = useState<OperatorBatchOrder[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [reloadKey, setReloadKey] = useState(0);
@@ -68,11 +34,11 @@ export default function OperatorBatchOrdersPage() {
         const token = await fetchApiToken();
 
         const [batchResponse, ordersResponse] = await Promise.all([
-          apiFetch<{ success: boolean; data: BatchSummary }>(
+          apiFetch<{ success: boolean; data: OperatorBatchSummary }>(
             `/api/batches/${id}`,
             { cache: "no-store" },
           ),
-          apiFetch<{ success: boolean; orders: BatchOrder[] }>(
+          apiFetch<{ success: boolean; orders: OperatorBatchOrder[] }>(
             `/api/batches/${id}/orders`,
             {
               headers: { Authorization: `Bearer ${token}` },
@@ -90,7 +56,7 @@ export default function OperatorBatchOrdersPage() {
         setError(
           err instanceof ApiAuthError || err instanceof ApiError
             ? err.message
-            : "Could not load buyer orders.",
+            : t("errorTitle"),
         );
       } finally {
         if (!cancelled) setLoading(false);
@@ -100,7 +66,7 @@ export default function OperatorBatchOrdersPage() {
     return () => {
       cancelled = true;
     };
-  }, [id, reloadKey]);
+  }, [id, reloadKey, t]);
 
   const paidOrders = orders.filter((order) => order.paymentStatus === "paid");
   const kgSold = paidOrders.reduce((sum, order) => sum + order.quantityKg, 0);
@@ -108,10 +74,10 @@ export default function OperatorBatchOrdersPage() {
   const kgLeft = batch ? Math.max(0, batch.availableKg) : 0;
 
   const stats = [
-    { label: "Total Orders", value: String(orders.length) },
-    { label: "Kg Sold", value: `${kgSold} kg` },
-    { label: "Kg Left", value: `${kgLeft} kg` },
-    { label: "Revenue", value: money(revenue) },
+    { key: "statTotalOrders", value: String(orders.length) },
+    { key: "statKgSold", value: `${kgSold} kg` },
+    { key: "statKgLeft", value: `${kgLeft} kg` },
+    { key: "statRevenue", value: money(revenue) },
   ];
 
   return (
@@ -123,10 +89,10 @@ export default function OperatorBatchOrdersPage() {
             className="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-800 hover:underline dark:text-lime-300"
           >
             <ArrowLeft aria-hidden="true" className="size-3.5" />
-            Back to My Batches
+            {t("back")}
           </Link>
           <h1 className="kh-display mt-2 text-2xl font-bold text-[#12362b] dark:text-stone-50 sm:text-3xl">
-            Buyer Orders
+            {t("title")}
           </h1>
           {batch && (
             <p className="mt-1 text-sm text-stone-500 dark:text-stone-400">
@@ -143,12 +109,12 @@ export default function OperatorBatchOrdersPage() {
           {loading ? (
             <>
               <LoaderCircle aria-hidden="true" className="size-3.5 animate-spin" />
-              Refreshing...
+              {t("refreshing")}
             </>
           ) : (
             <>
               <RotateCcw aria-hidden="true" className="size-3.5" />
-              Refresh
+              {t("refresh")}
             </>
           )}
         </button>
@@ -174,16 +140,16 @@ export default function OperatorBatchOrdersPage() {
             className="kh-btn-secondary mt-4 text-xs"
           >
             <RotateCcw aria-hidden="true" className="size-3.5" />
-            Try again
+            {t("tryAgain")}
           </button>
         </div>
       ) : (
         <>
           <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
             {stats.map((stat) => (
-              <div key={stat.label} className="kh-card rounded-2xl p-5">
+              <div key={stat.key} className="kh-card rounded-2xl p-5">
                 <p className="text-xs font-bold text-stone-500 dark:text-stone-400">
-                  {stat.label}
+                  {t(stat.key)}
                 </p>
                 <p className="kh-display mt-3 text-2xl font-bold text-[#12362b] dark:text-stone-50">
                   {stat.value}
@@ -195,11 +161,10 @@ export default function OperatorBatchOrdersPage() {
           <div className="kh-card overflow-hidden rounded-2xl">
             <div className="border-b border-[color:var(--kh-line)] px-5 py-4">
               <h2 className="text-base font-black text-[#12362b] dark:text-stone-100">
-                Buyer Pre-Orders
+                {t("sectionTitle")}
               </h2>
               <p className="mt-0.5 text-xs text-stone-500 dark:text-stone-400">
-                {orders.length} {orders.length === 1 ? "order" : "orders"} for this
-                harvest
+                {t("ordersCount", { count: orders.length })}
               </p>
             </div>
 
@@ -210,10 +175,10 @@ export default function OperatorBatchOrdersPage() {
                   className="mx-auto size-10 text-stone-400"
                 />
                 <h3 className="mt-3 text-base font-black text-[#12362b] dark:text-stone-100">
-                  No pre-orders yet
+                  {t("emptyTitle")}
                 </h3>
                 <p className="mt-1 text-xs text-stone-500 dark:text-stone-400">
-                  Buyers who pre-order this harvest will appear here.
+                  {t("emptyText")}
                 </p>
               </div>
             ) : (
@@ -246,13 +211,13 @@ export default function OperatorBatchOrdersPage() {
                       <div className="mt-3 space-y-1.5 border-t border-[color:var(--kh-line)] pt-3 text-xs text-stone-500 dark:text-stone-400">
                         <p>
                           <span className="font-semibold text-stone-600 dark:text-stone-300">
-                            District:
+                            {t("labelDistrict")}
                           </span>{" "}
                           {order.deliveryDistrict || "—"}
                         </p>
                         <p className="break-words">
                           <span className="font-semibold text-stone-600 dark:text-stone-300">
-                            Address:
+                            {t("labelAddress")}
                           </span>{" "}
                           {order.deliveryAddress || "—"}
                         </p>
@@ -269,14 +234,14 @@ export default function OperatorBatchOrdersPage() {
                   <table className="w-full text-left text-xs">
                     <thead className="border-b border-[color:var(--kh-line)] bg-stone-50/80 text-[11px] font-black uppercase tracking-[0.08em] text-stone-500 dark:bg-white/[0.03] dark:text-stone-400">
                       <tr>
-                        <th className="px-4 py-3.5">Buyer</th>
-                        <th className="px-4 py-3.5">Phone</th>
-                        <th className="px-4 py-3.5">District</th>
-                        <th className="px-4 py-3.5">Address</th>
-                        <th className="px-4 py-3.5">Qty</th>
-                        <th className="px-4 py-3.5">Amount</th>
-                        <th className="px-4 py-3.5">Order</th>
-                        <th className="px-4 py-3.5">Payment</th>
+                        <th className="px-4 py-3.5">{t("colBuyer")}</th>
+                        <th className="px-4 py-3.5">{t("colPhone")}</th>
+                        <th className="px-4 py-3.5">{t("colDistrict")}</th>
+                        <th className="px-4 py-3.5">{t("colAddress")}</th>
+                        <th className="px-4 py-3.5">{t("colQty")}</th>
+                        <th className="px-4 py-3.5">{t("colAmount")}</th>
+                        <th className="px-4 py-3.5">{t("colOrder")}</th>
+                        <th className="px-4 py-3.5">{t("colPayment")}</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-[color:var(--kh-line)]">
