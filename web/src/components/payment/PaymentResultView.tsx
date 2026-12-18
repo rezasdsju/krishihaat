@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
+import { useTranslations } from "next-intl";
 import {
   AlertTriangle,
   ArrowLeft,
@@ -15,31 +16,16 @@ import {
 import { apiFetch } from "@/lib/api";
 import { fetchApiToken } from "@/lib/api-auth";
 import { authClient } from "@/lib/auth-client";
+import type { BuyerOrder } from "@/types/dashboard";
 
 export type PaymentResultVariant = "success" | "fail" | "cancel";
-
-interface BuyerOrderSummary {
-  _id: string;
-  batchId: string;
-  batchTitle: string;
-  cropName: string;
-  quantityKg: number;
-  totalAmount: number;
-  status: string;
-  paymentStatus: string;
-  tranId: string;
-}
-
-interface MyOrdersResponse {
-  success: boolean;
-  orders: BuyerOrderSummary[];
-}
 
 export default function PaymentResultView({
   variant,
 }: {
   variant: PaymentResultVariant;
 }) {
+  const t = useTranslations("PaymentResult");
   const searchParams = useSearchParams();
   const tranId = searchParams.get("tranId")?.trim() || null;
   const queryStatus = searchParams.get("status")?.trim() || null;
@@ -51,7 +37,7 @@ export default function PaymentResultView({
 
   const [orderLookup, setOrderLookup] = useState<{
     tranId: string | null;
-    order: BuyerOrderSummary | null;
+    order: BuyerOrder | null;
     failed: boolean;
   }>({ tranId: null, order: null, failed: false });
 
@@ -66,10 +52,13 @@ export default function PaymentResultView({
     const loadOrder = async () => {
       try {
         const token = await fetchApiToken();
-        const data = await apiFetch<MyOrdersResponse>("/api/orders/my", {
-          headers: { Authorization: `Bearer ${token}` },
-          cache: "no-store",
-        });
+        const data = await apiFetch<{ success: boolean; orders: BuyerOrder[] }>(
+          "/api/orders/my",
+          {
+            headers: { Authorization: `Bearer ${token}` },
+            cache: "no-store",
+          },
+        );
 
         if (cancelled) return;
         const matched =
@@ -102,38 +91,34 @@ export default function PaymentResultView({
     variant === "success"
       ? isRefundPending
         ? {
-            badge: "Sold out · Refund pending",
-            title: "Batch sold out while paying",
-            subtitle:
-              "Your payment was received, but the remaining harvest stock sold out just before confirmation. Your order has been marked cancelled with refund pending.",
+            badge: t("badgeSoldOutRefund"),
+            title: t("titleSoldOutRefund"),
+            subtitle: t("subtitleSoldOutRefund"),
             icon: AlertTriangle,
             iconClass:
               "bg-amber-100 text-amber-800 dark:bg-amber-300/15 dark:text-amber-200",
           }
         : {
-            badge: "Payment confirmed",
-            title: "Your harvest pre-order is confirmed!",
-            subtitle:
-              "Thank you for supporting direct farm trade. Your order is locked in and the farmer group will prepare it for dispatch.",
+            badge: t("badgeConfirmed"),
+            title: t("titleConfirmed"),
+            subtitle: t("subtitleConfirmed"),
             icon: CheckCircle2,
             iconClass:
               "bg-emerald-100 text-emerald-800 dark:bg-lime-300/15 dark:text-lime-200",
           }
       : variant === "cancel"
         ? {
-            badge: "Payment cancelled",
-            title: "Checkout was cancelled",
-            subtitle:
-              "You cancelled the payment before completion. Nothing was charged to your account.",
+            badge: t("badgeCancelled"),
+            title: t("titleCancelled"),
+            subtitle: t("subtitleCancelled"),
             icon: Ban,
             iconClass:
               "bg-amber-100 text-amber-800 dark:bg-amber-300/15 dark:text-amber-200",
           }
         : {
-            badge: "Payment failed",
-            title: "We could not complete your payment",
-            subtitle:
-              "The payment did not go through. Nothing was charged to your account, and you can return to the batch to try again.",
+            badge: t("badgeFailed"),
+            title: t("titleFailed"),
+            subtitle: t("subtitleFailed"),
             icon: XCircle,
             iconClass:
               "bg-rose-100 text-rose-700 dark:bg-rose-400/15 dark:text-rose-200",
@@ -167,7 +152,7 @@ export default function PaymentResultView({
 
           {reason && variant !== "success" && (
             <p className="mt-3 rounded-xl border border-[color:var(--kh-line)] bg-stone-50 px-3.5 py-2.5 text-xs font-semibold text-stone-500 dark:bg-white/[0.03] dark:text-stone-400">
-              Reference reason: {reason.replaceAll("_", " ")}
+              {t("referenceReason")} {reason.replaceAll("_", " ")}
             </p>
           )}
 
@@ -176,13 +161,13 @@ export default function PaymentResultView({
               {sessionPending || loadingOrder ? (
                 <div className="flex items-center gap-2 text-xs font-semibold text-stone-500 dark:text-stone-400">
                   <LoaderCircle aria-hidden="true" className="size-4 animate-spin" />
-                  Loading order details...
+                  {t("loadingOrder")}
                 </div>
               ) : order ? (
                 <dl className="grid gap-3 text-xs sm:grid-cols-2">
                   <div>
                     <dt className="text-[10px] font-black uppercase tracking-[0.12em] text-stone-400">
-                      Harvest batch
+                      {t("dlHarvestBatch")}
                     </dt>
                     <dd className="mt-1 font-bold text-[#12362b] dark:text-stone-100">
                       {order.batchTitle} ({order.cropName})
@@ -190,7 +175,7 @@ export default function PaymentResultView({
                   </div>
                   <div>
                     <dt className="text-[10px] font-black uppercase tracking-[0.12em] text-stone-400">
-                      Quantity
+                      {t("dlQuantity")}
                     </dt>
                     <dd className="mt-1 font-bold text-[#12362b] dark:text-stone-100">
                       {order.quantityKg} kg
@@ -198,7 +183,7 @@ export default function PaymentResultView({
                   </div>
                   <div>
                     <dt className="text-[10px] font-black uppercase tracking-[0.12em] text-stone-400">
-                      Amount
+                      {t("dlAmount")}
                     </dt>
                     <dd className="mt-1 font-bold text-emerald-800 dark:text-lime-300">
                       ৳{order.totalAmount} BDT
@@ -206,7 +191,7 @@ export default function PaymentResultView({
                   </div>
                   <div>
                     <dt className="text-[10px] font-black uppercase tracking-[0.12em] text-stone-400">
-                      Transaction ID
+                      {t("dlTransactionId")}
                     </dt>
                     <dd className="mt-1 break-all font-mono font-bold text-[#12362b] dark:text-stone-100">
                       {order.tranId}
@@ -216,7 +201,7 @@ export default function PaymentResultView({
               ) : (
                 <div className="space-y-2 text-xs">
                   <p className="text-[10px] font-black uppercase tracking-[0.12em] text-stone-400">
-                    Transaction ID
+                    {t("dlTransactionId")}
                   </p>
                   <p className="break-all font-mono font-bold text-[#12362b] dark:text-stone-100">
                     {tranId}
@@ -227,9 +212,9 @@ export default function PaymentResultView({
                         href={`/login?next=${encodeURIComponent(currentPath)}`}
                         className="font-bold text-emerald-800 underline dark:text-lime-300"
                       >
-                        Log in
+                        {t("login")}
                       </Link>{" "}
-                      with your buyer account to view full order details.
+                      {t("loginPrompt")}
                     </p>
                   )}
                 </div>
@@ -241,21 +226,21 @@ export default function PaymentResultView({
             {variant === "success" ? (
               <>
                 <Link href="/dashboard/user/orders" className="kh-btn-primary">
-                  My Orders
+                  {t("myOrders")}
                   <ArrowRight aria-hidden="true" className="size-4" />
                 </Link>
                 <Link href="/batches" className="kh-btn-secondary">
-                  Browse harvests
+                  {t("browseHarvests")}
                 </Link>
               </>
             ) : (
               <>
                 <Link href={backToBatchHref} className="kh-btn-primary">
                   <ArrowLeft aria-hidden="true" className="size-4" />
-                  {order?.batchId ? "Back to batch" : "Browse harvests"}
+                  {order?.batchId ? t("backToBatch") : t("browseHarvests")}
                 </Link>
                 <Link href="/dashboard/user/orders" className="kh-btn-secondary">
-                  My Orders
+                  {t("myOrders")}
                 </Link>
               </>
             )}
