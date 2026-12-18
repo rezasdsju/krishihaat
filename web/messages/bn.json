@@ -351,5 +351,31 @@
     "toggleTheme": "থিম পরিবর্তন করুন",
     "lightTheme": "লাইট থিম",
     "darkTheme": "ডার্ক থিম"
+  },
+  "OperatorBatchOrders": {
+    "back": "আমার ব্যাচে ফেরান",
+    "title": "কেনারা অর্ডার",
+    "refreshing": "রিফ্রেশ হচ্ছে...",
+    "refresh": "রিফ্রেশ",
+    "statTotalOrders": "মোট অর্ডার",
+    "statKgSold": "বিক্রিত কেজি",
+    "statKgLeft": "বাকি কেজি",
+    "statRevenue": "আয়",
+    "sectionTitle": "কেনারা প্রি-অর্ডার",
+    "ordersCount": "{count} {count, plural, one {অর্ডার} other {অর্ডার}} এই ফসলের জন্য",
+    "emptyTitle": "এখনো কোনো প্রি-অর্ডার নেই",
+    "emptyText": "এই ফসলে প্রি-অর্ডার করা কেনারা এখানে দেখা যাবে।",
+    "errorTitle": "কেনারা অর্ডার লোড করা যায়নি।",
+    "tryAgain": "আবার চেষ্টা করুন",
+    "colBuyer": "কেনারা",
+    "colPhone": "ফোন",
+    "colDistrict": "জেলা",
+    "colAddress": "ঠিকানা",
+    "colQty": "পরিমাণ",
+    "colAmount": "পরিমাণ (টাকা)",
+    "colOrder": "অর্ডার",
+    "colPayment": "পেমেন্ট",
+    "labelDistrict": "জেলা:",
+    "labelAddress": "ঠিকানা:"
   }
 }

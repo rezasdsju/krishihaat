@@ -351,5 +351,31 @@
     "toggleTheme": "Toggle theme",
     "lightTheme": "Light theme",
     "darkTheme": "Dark theme"
+  },
+  "OperatorBatchOrders": {
+    "back": "Back to My Batches",
+    "title": "Buyer Orders",
+    "refreshing": "Refreshing...",
+    "refresh": "Refresh",
+    "statTotalOrders": "Total Orders",
+    "statKgSold": "Kg Sold",
+    "statKgLeft": "Kg Left",
+    "statRevenue": "Revenue",
+    "sectionTitle": "Buyer Pre-Orders",
+    "ordersCount": "{count} {count, plural, one {order} other {orders}} for this harvest",
+    "emptyTitle": "No pre-orders yet",
+    "emptyText": "Buyers who pre-order this harvest will appear here.",
+    "errorTitle": "Could not load buyer orders.",
+    "tryAgain": "Try again",
+    "colBuyer": "Buyer",
+    "colPhone": "Phone",
+    "colDistrict": "District",
+    "colAddress": "Address",
+    "colQty": "Qty",
+    "colAmount": "Amount",
+    "colOrder": "Order",
+    "colPayment": "Payment",
+    "labelDistrict": "District:",
+    "labelAddress": "Address:"
   }
 }
