@@ -82,3 +82,48 @@ export async function initSslCommerzPayment(
 
   return data.GatewayPageURL;
 }
+
+export interface SslCommerzValidationResponse {
+  status?: string;
+  tran_id?: string;
+  val_id?: string;
+  amount?: string | number;
+  currency?: string;
+  card_type?: string;
+  failedreason?: string;
+}
+
+export async function validateSslCommerzPayment(
+  valId: string,
+): Promise<SslCommerzValidationResponse> {
+  const env = getServerEnv();
+
+  if (!env.sslCommerzStoreId || !env.sslCommerzStorePass) {
+    throw new Error("SSLCommerz credentials are not configured");
+  }
+
+  const baseUrl = env.sslCommerzIsLive
+    ? SSLCOMMERZ_LIVE_BASE_URL
+    : SSLCOMMERZ_SANDBOX_BASE_URL;
+
+  const query = new URLSearchParams({
+    val_id: valId,
+    store_id: env.sslCommerzStoreId,
+    store_passwd: env.sslCommerzStorePass,
+    format: "json",
+    v: "1",
+  });
+
+  const response = await fetch(
+    `${baseUrl}/validator/api/validationserverAPI.php?${query.toString()}`,
+    { method: "GET" },
+  );
+
+  if (!response.ok) {
+    throw new Error(
+      `SSLCommerz validation failed with status ${response.status}`,
+    );
+  }
+
+  return (await response.json()) as SslCommerzValidationResponse;
+}
