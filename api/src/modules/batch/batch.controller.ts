@@ -3,11 +3,13 @@ import {
   createBatch as createBatchService,
   getBatchById as getBatchByIdService,
   listBatches as listBatchesService,
+  updateBatch as updateBatchService,
 } from "./batch.service.js";
 import {
   batchIdSchema,
   createBatchSchema,
   listBatchesQuerySchema,
+  updateBatchSchema,
 } from "./batch.validation.js";
 
 export const getBatchById: RequestHandler = async (req, res) => {
@@ -111,5 +113,89 @@ export const createBatch: RequestHandler = async (req, res) => {
   res.status(201).json({
     success: true,
     data: batch,
+  });
+};
+
+export const updateBatch: RequestHandler = async (req, res) => {
+  const idResult = batchIdSchema.safeParse(req.params.id);
+
+  if (!idResult.success) {
+    res.status(400).json({
+      success: false,
+      message: "Invalid batch ID",
+    });
+    return;
+  }
+
+  const bodyResult = updateBatchSchema.safeParse(req.body);
+
+  if (!bodyResult.success) {
+    res.status(400).json({
+      success: false,
+      message: "Invalid batch data",
+      errors: bodyResult.error.issues,
+    });
+    return;
+  }
+
+  const operator = req.user;
+
+  if (!operator) {
+    res.status(401).json({
+      success: false,
+      message: "Authentication is required",
+    });
+    return;
+  }
+
+  const result = await updateBatchService(
+    idResult.data,
+    operator.email,
+    bodyResult.data,
+  );
+
+  if (result.status === "not_found") {
+    res.status(404).json({
+      success: false,
+      message: "Batch not found",
+    });
+    return;
+  }
+
+  if (result.status === "not_open") {
+    res.status(409).json({
+      success: false,
+      message: "Only open batches can be edited",
+    });
+    return;
+  }
+
+  if (result.status === "below_sold") {
+    res.status(409).json({
+      success: false,
+      message: `Total quantity cannot be less than already sold quantity (${result.soldKg} kg)`,
+    });
+    return;
+  }
+
+  if (result.status === "invalid_min_order") {
+    res.status(400).json({
+      success: false,
+      message: "Minimum order cannot exceed total batch quantity",
+    });
+    return;
+  }
+
+  if (result.status === "crop_not_found") {
+    res.status(404).json({
+      success: false,
+      message: "Active crop not found",
+    });
+    return;
+  }
+
+  res.status(200).json({
+    success: true,
+    data: result.batch,
   });
 };

@@ -1,8 +1,10 @@
+import type { UpdateQuery } from "mongoose";
 import { CropModel } from "../crop/crop.model.js";
 import { BatchModel, type Batch } from "./batch.model.js";
 import type {
   CreateBatchInput,
   ListBatchesQuery,
+  UpdateBatchInput,
 } from "./batch.validation.js";
 
 export interface BatchOperatorContext {
@@ -100,4 +102,76 @@ export async function listBatches(input: ListBatchesQuery) {
 
 export function getBatchById(id: string) {
   return BatchModel.findById(id).lean();
+}
+
+export async function updateBatch(
+  id: string,
+  operatorEmail: string,
+  input: UpdateBatchInput,
+) {
+  const existing = await BatchModel.findOne({ _id: id, operatorEmail }).lean();
+
+  if (!existing) {
+    return { status: "not_found" as const };
+  }
+
+  if (existing.status !== "open") {
+    return { status: "not_open" as const };
+  }
+
+  const soldKg = Math.max(0, existing.totalKg - existing.availableKg);
+  const nextTotalKg = input.totalKg ?? existing.totalKg;
+  const nextMinOrderKg = input.minOrderKg ?? existing.minOrderKg;
+
+  if (nextTotalKg < soldKg) {
+    return { status: "below_sold" as const, soldKg };
+  }
+
+  if (nextMinOrderKg > nextTotalKg) {
+    return { status: "invalid_min_order" as const };
+  }
+
+  const cropFields: Partial<
+    Pick<Batch, "cropId" | "cropName" | "category">
+  > = {};
+
+  if (input.cropId) {
+    const crop = await CropModel.findOne({
+      _id: input.cropId,
+      isActive: true,
+    })
+      .select("_id name category")
+      .lean();
+
+    if (!crop) {
+      return { status: "crop_not_found" as const };
+    }
+
+    cropFields.cropId = crop._id;
+    cropFields.cropName = crop.name;
+    cropFields.category = crop.category;
+  }
+
+  const fields: Partial<UpdateBatchInput> = { ...input };
+  delete fields.cropId;
+
+  const update: UpdateQuery<Batch> = {
+    $set: { ...fields, ...cropFields },
+  };
+
+  if (input.totalKg !== undefined) {
+    update.$inc = { availableKg: input.totalKg - existing.totalKg };
+  }
+
+  const batch = await BatchModel.findOneAndUpdate(
+    { _id: id, operatorEmail, status: "open" },
+    update,
+    { returnDocument: "after", runValidators: true },
+  ).lean();
+
+  if (!batch) {
+    return { status: "not_found" as const };
+  }
+
+  return { status: "updated" as const, batch };
 }
