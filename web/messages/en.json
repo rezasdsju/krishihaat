@@ -377,5 +377,19 @@
     "colPayment": "Payment",
     "labelDistrict": "District:",
     "labelAddress": "Address:"
+  },
+  "OperatorOverview": {
+    "title": "Operator Overview",
+    "subtitle": "{farmName} · Live harvest capacity, sales, and revenue summary.",
+    "myBatches": "My Batches",
+    "addBatch": "Add Batch",
+    "verificationTitle": "Your account is waiting for admin verification. You can create batches after you are verified.",
+    "overviewError": "Could not load operator overview.",
+    "tryAgain": "Try again",
+    "farmFallback": "Your farm",
+    "statTotalBatches": "Total Batches",
+    "statOpenBatches": "Open Batches",
+    "statTotalKgSold": "Total Kg Sold",
+    "statTotalRevenue": "Total Revenue"
   }
 }

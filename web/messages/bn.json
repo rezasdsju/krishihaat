@@ -377,5 +377,19 @@
     "colPayment": "পেমেন্ট",
     "labelDistrict": "জেলা:",
     "labelAddress": "ঠিকানা:"
+  },
+  "OperatorOverview": {
+    "title": "অপারেটর ওভারভিউ",
+    "subtitle": "{farmName} · লাইভ ফসল সক্ষমতা, বিক্রয় ও আয়ের সারসংক্ষেপ।",
+    "myBatches": "আমার ব্যাচ",
+    "addBatch": "নতুন ব্যাচ",
+    "verificationTitle": "আপনার অ্যাকাউন্ট অ্যাডমিন যাচাইয়ের জন্য অপেক্ষমাণ। যাচাই হওয়ার পরেই ব্যাচ তৈরি করতে পারবেন।",
+    "overviewError": "অপারেটর ওভারভিউ লোড করা যায়নি।",
+    "tryAgain": "আবার চেষ্টা করুন",
+    "farmFallback": "আপনার খামার",
+    "statTotalBatches": "মোট ব্যাচ",
+    "statOpenBatches": "খোলা ব্যাচ",
+    "statTotalKgSold": "মোট বিক্রিত কেজি",
+    "statTotalRevenue": "মোট আয়"
   }
 }
