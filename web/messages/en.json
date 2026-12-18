@@ -168,6 +168,7 @@
     "loginToOrder": "Log in to pre-order",
     "soldOut": "Sold out",
     "soldOutNote": "This batch has no stock left. Explore other open harvests.",
+    "openNow": "Open batch",
     "orderClosed": "Ordering closed",
     "orderClosedNote": "This harvest is no longer open for pre-orders.",
     "secureNote": "You will be redirected to SSLCommerz sandbox checkout.",

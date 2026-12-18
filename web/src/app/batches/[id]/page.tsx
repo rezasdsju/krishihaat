@@ -1,20 +1,21 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { cache, Suspense } from "react";
 import BatchDetailView from "@/components/batches/BatchDetailView";
-import { getBatchById, MOCK_BATCHES } from "@/data/mockBatches";
+import { fetchBatchById } from "@/lib/batches";
 import { absoluteUrl } from "@/lib/site";
 
 type BatchPageProps = {
   params: Promise<{ id: string }>;
 };
 
-export function generateStaticParams() {
-  return MOCK_BATCHES.map((batch) => ({ id: String(batch.id) }));
-}
+const getBatch = cache((id: string) => fetchBatchById(id));
 
-export async function generateMetadata({ params }: BatchPageProps): Promise<Metadata> {
+export async function generateMetadata({
+  params,
+}: BatchPageProps): Promise<Metadata> {
   const { id } = await params;
-  const batch = getBatchById(id);
+  const batch = await getBatch(id);
 
   if (!batch) {
     return {
@@ -23,15 +24,16 @@ export async function generateMetadata({ params }: BatchPageProps): Promise<Meta
     };
   }
 
+  const title = batch.title.en;
   const description = batch.description.en;
   const url = `/batches/${batch.id}`;
 
   return {
-    title: `${batch.title.en} — ${batch.district.en}`,
+    title: `${title} — ${batch.district.en}`,
     description,
     alternates: { canonical: url },
     openGraph: {
-      title: `${batch.title.en} | KrishiHaat`,
+      title: `${title} | KrishiHaat`,
       description,
       url,
       type: "website",
@@ -40,22 +42,22 @@ export async function generateMetadata({ params }: BatchPageProps): Promise<Meta
           url: batch.image,
           width: 1200,
           height: 800,
-          alt: batch.title.en,
+          alt: title,
         },
       ],
     },
     twitter: {
       card: "summary_large_image",
-      title: `${batch.title.en} | KrishiHaat`,
+      title: `${title} | KrishiHaat`,
       description,
       images: [batch.image],
     },
   };
 }
 
-export default async function BatchDetailPage({ params }: BatchPageProps) {
+async function BatchDetailContent({ params }: BatchPageProps) {
   const { id } = await params;
-  const batch = getBatchById(id);
+  const batch = await getBatch(id);
 
   if (!batch) {
     notFound();
@@ -75,7 +77,7 @@ export default async function BatchDetailPage({ params }: BatchPageProps) {
       priceCurrency: "BDT",
       price: batch.price,
       availability:
-        batch.stock > 0
+        batch.status === "open" && batch.stock > 0
           ? "https://schema.org/InStock"
           : "https://schema.org/SoldOut",
       seller: {
@@ -93,5 +95,39 @@ export default async function BatchDetailPage({ params }: BatchPageProps) {
       />
       <BatchDetailView batch={batch} />
     </>
+  );
+}
+
+function BatchDetailFallback() {
+  return (
+    <main
+      aria-busy="true"
+      aria-label="Loading harvest details"
+      className="relative overflow-hidden bg-[#f6f4ec] pb-16 pt-6 dark:bg-[#0b1410] sm:pb-20 lg:pb-24"
+    >
+      <div className="kh-shell">
+        <div className="h-9 w-36 animate-pulse rounded-full bg-stone-200/70 dark:bg-white/[0.06]" />
+        <div className="mt-6 grid gap-8 lg:grid-cols-[1.12fr_0.88fr] xl:gap-12">
+          <div>
+            <div className="aspect-[16/10] animate-pulse rounded-[2rem] bg-stone-200/70 dark:bg-white/[0.06]" />
+            <div className="mt-7 space-y-4">
+              <div className="h-3 w-28 animate-pulse rounded-full bg-stone-200/60 dark:bg-white/[0.04]" />
+              <div className="h-12 w-4/5 animate-pulse rounded-2xl bg-stone-200/70 dark:bg-white/[0.06]" />
+              <div className="h-4 w-1/2 animate-pulse rounded-full bg-stone-200/60 dark:bg-white/[0.04]" />
+              <div className="h-4 w-full animate-pulse rounded-full bg-stone-200/50 dark:bg-white/[0.04]" />
+            </div>
+          </div>
+          <div className="kh-card h-[30rem] animate-pulse rounded-[2rem]" />
+        </div>
+      </div>
+    </main>
+  );
+}
+
+export default function BatchDetailPage({ params }: BatchPageProps) {
+  return (
+    <Suspense fallback={<BatchDetailFallback />}>
+      <BatchDetailContent params={params} />
+    </Suspense>
   );
 }

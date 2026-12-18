@@ -1,4 +1,4 @@
-import { apiFetch } from "@/lib/api";
+import { ApiError, apiFetch } from "@/lib/api";
 import type { Batch, BatchStatus, LocalizedString } from "@/types/batch";
 
 export interface ApiBatch {
@@ -32,6 +32,11 @@ interface ApiBatchListResponse {
   totalPages: number;
 }
 
+interface ApiBatchDetailResponse {
+  success: boolean;
+  data: ApiBatch;
+}
+
 export interface BatchListParams {
   search?: string;
   category?: string;
@@ -54,12 +59,12 @@ function toLocalized(value: string): LocalizedString {
 
 function formatHarvestDate(value: string): {
   date: LocalizedString;
-  isoDate: string;
+  timestamp: string;
 } {
   const parsed = new Date(value);
 
   if (Number.isNaN(parsed.getTime())) {
-    return { date: toLocalized(value), isoDate: value };
+    return { date: toLocalized(value), timestamp: value };
   }
 
   const options: Intl.DateTimeFormatOptions = {
@@ -74,12 +79,12 @@ function formatHarvestDate(value: string): {
       en: new Intl.DateTimeFormat("en-GB", options).format(parsed),
       bn: new Intl.DateTimeFormat("bn-BD", options).format(parsed),
     },
-    isoDate: parsed.toISOString().slice(0, 10),
+    timestamp: parsed.toISOString(),
   };
 }
 
 export function mapApiBatchToBatch(apiBatch: ApiBatch): Batch {
-  const { date, isoDate } = formatHarvestDate(apiBatch.harvestDate);
+  const { date, timestamp } = formatHarvestDate(apiBatch.harvestDate);
 
   return {
     id: apiBatch._id,
@@ -89,7 +94,7 @@ export function mapApiBatchToBatch(apiBatch: ApiBatch): Batch {
     description: toLocalized(apiBatch.description),
     district: toLocalized(apiBatch.district),
     date,
-    harvestDate: isoDate,
+    harvestDate: timestamp,
     farm: toLocalized(apiBatch.farmName),
     operator: toLocalized(apiBatch.operatorName),
     price: apiBatch.pricePerKg,
@@ -126,4 +131,28 @@ export async function fetchBatches(
     page: response.page,
     totalPages: response.totalPages,
   };
+}
+
+export async function fetchBatchById(id: string): Promise<Batch | null> {
+  if (!/^[0-9a-fA-F]{24}$/.test(id)) {
+    return null;
+  }
+
+  try {
+    const response = await apiFetch<ApiBatchDetailResponse>(
+      `/api/batches/${encodeURIComponent(id)}`,
+      { cache: "no-store" },
+    );
+
+    return mapApiBatchToBatch(response.data);
+  } catch (error) {
+    if (
+      error instanceof ApiError &&
+      (error.status === 400 || error.status === 404)
+    ) {
+      return null;
+    }
+
+    throw error;
+  }
 }

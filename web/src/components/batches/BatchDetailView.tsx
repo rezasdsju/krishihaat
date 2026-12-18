@@ -52,8 +52,7 @@ export default function BatchDetailView({ batch }: BatchDetailViewProps) {
   }, []);
 
   const harvestPassed =
-    currentTime > 0 &&
-    new Date(`${batch.harvestDate}T23:59:59`).getTime() < currentTime;
+    currentTime > 0 && new Date(batch.harvestDate).getTime() <= currentTime;
   const soldOut = batch.stock <= 0;
   const orderable =
     batch.status === "open" && !harvestPassed && batch.stock >= batch.minOrderKg;
@@ -131,10 +130,14 @@ export default function BatchDetailView({ batch }: BatchDetailViewProps) {
                   <span className="rounded-full bg-rose-600 px-3.5 py-1.5 text-[11px] font-black uppercase tracking-[0.08em] text-white shadow-lg">
                     {t("soldOut")}
                   </span>
-                ) : (
+                ) : orderable ? (
                   <span className="inline-flex items-center gap-1.5 rounded-full border border-lime-300/30 bg-lime-300/20 px-3.5 py-1.5 text-[11px] font-bold text-white backdrop-blur-md">
                     <span className="size-1.5 rounded-full bg-lime-300" />
-                    Open batch
+                    {t("openNow")}
+                  </span>
+                ) : (
+                  <span className="rounded-full border border-amber-300/30 bg-amber-300/20 px-3.5 py-1.5 text-[11px] font-bold text-white backdrop-blur-md">
+                    {t("orderClosed")}
                   </span>
                 )}
               </div>
