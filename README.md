@@ -12,7 +12,7 @@ KrishiHaat is a full-stack, role-based platform where verified farmer groups and
 
 ## Demo credentials
 
-These accounts are created by the idempotent seed script (`npm run seed` in `api/`). They are for local testing and assignment demonstration only. Override them with `SEED_*` environment variables for any shared deployment.
+These accounts are created by the idempotent seed script (`npm run seed` in `api/`). They are for local testing and demos only. Override them with `SEED_*` environment variables for any shared deployment.
 
 | Role | Name | Email | Password | Notes |
 |---|---|---|---|---|
@@ -58,7 +58,7 @@ The backend API is implemented and verified against a temporary MongoDB database
 
 ### Frontend work still pending
 
-The following UI parts are not yet wired to the real API or do not exist yet. Until they are complete, the live project is a work in progress and should not be treated as a finished assignment submission.
+The following UI parts are not yet wired to the real API or do not exist yet. Until they are complete, the live project is a work in progress.
 
 - Homepage "Latest Harvests" section and homepage JSON-LD still use mock data (`web/src/data/mockBatches.ts`)
 - `/ai` chat UI (`AiGuideChat`) still uses local demo replies and calls the old `/api/ai/harvest-guide` path without a buyer Bearer token; it needs wiring to `POST /api/ai/harvest-assistant`
@@ -71,7 +71,7 @@ The following UI parts are not yet wired to the real API or do not exist yet. Un
 - Password recovery/reset is not implemented
 - No automated test suite or CI pipeline is configured yet; backend verification has been done with manual/API and temporary-database checks plus mocked-fetch tests for SSLCommerz and Gemini
 
-## Key features (assignment scope)
+## Key features
 
 1. **Role-based authentication and authorization** — Buyer (`user`), Operator and Admin roles; BetterAuth sessions with MongoDB; application JWT issued by Next.js and verified on Express.
 2. **Harvest batch marketplace** — Public open-batch browsing with search/filter/sort/pagination; operator-owned batch management with status lifecycle and safety guards.
@@ -397,4 +397,3 @@ Notes:
 - [Requirements analysis](docs/requirements/INITIAL_ANALYSIS.md)
 - [Requirements review](docs/requirements/REQUIREMENTS_REVIEW.md)
 - [System architecture and technical design](docs/requirements/SYSTEM_DESIGN.md)
-- Assignment specification: [assignment/assignment-10-requirements.pdf](assignment/assignment-10-requirements.pdf)
