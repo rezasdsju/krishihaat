@@ -100,3 +100,18 @@ export interface OperatorProfile {
   isVerified: boolean;
   farmName: string;
 }
+
+export interface AdminPayment {
+  _id: string;
+  orderId: string;
+  batchId: string;
+  tranId: string;
+  amount: number;
+  currency: string;
+  status: "VALID" | "FAILED" | "CANCELLED";
+  cardType: string;
+  buyerEmail: string;
+  operatorEmail: string;
+  cropName: string;
+  createdAt: string;
+}
