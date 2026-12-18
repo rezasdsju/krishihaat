@@ -2,6 +2,7 @@ import { Router } from "express";
 import { requireVerifiedOperator, verifyToken } from "../../middlewares/auth.js";
 import {
   createBatch,
+  deleteBatch,
   getBatchById,
   listBatches,
   updateBatch,
@@ -12,6 +13,7 @@ const router = Router();
 router.get("/", listBatches);
 router.get("/:id", getBatchById);
 router.patch("/:id", verifyToken, requireVerifiedOperator, updateBatch);
+router.delete("/:id", verifyToken, requireVerifiedOperator, deleteBatch);
 router.post("/", verifyToken, requireVerifiedOperator, createBatch);
 
 export default router;

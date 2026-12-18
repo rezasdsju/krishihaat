@@ -1,5 +1,6 @@
 import type { UpdateQuery } from "mongoose";
 import { CropModel } from "../crop/crop.model.js";
+import { OrderModel } from "../order/order.model.js";
 import { BatchModel, type Batch } from "./batch.model.js";
 import type {
   CreateBatchInput,
@@ -174,4 +175,35 @@ export async function updateBatch(
   }
 
   return { status: "updated" as const, batch };
+}
+
+export async function deleteBatch(id: string, operatorEmail: string) {
+  const existing = await BatchModel.findOne({
+    _id: id,
+    operatorEmail,
+  }).lean();
+
+  if (!existing) {
+    return { status: "not_found" as const };
+  }
+
+  const hasConfirmedOrders = await OrderModel.exists({
+    batchId: id,
+    status: { $in: ["confirmed", "dispatched", "delivered"] },
+  });
+
+  if (hasConfirmedOrders) {
+    return { status: "has_orders" as const };
+  }
+
+  const batch = await BatchModel.findOneAndDelete({
+    _id: id,
+    operatorEmail,
+  }).lean();
+
+  if (!batch) {
+    return { status: "not_found" as const };
+  }
+
+  return { status: "deleted" as const, batch };
 }
