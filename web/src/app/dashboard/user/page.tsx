@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { useTranslations } from "next-intl";
 import {
   ArrowRight,
   Banknote,
@@ -16,6 +17,7 @@ import { ApiAuthError, fetchApiToken } from "@/lib/api-auth";
 import type { BuyerOrder } from "@/types/dashboard";
 
 export default function UserDashboardOverviewPage() {
+  const t = useTranslations("UserOverview");
   const [orders, setOrders] = useState<BuyerOrder[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -42,7 +44,7 @@ export default function UserDashboardOverviewPage() {
         setError(
           err instanceof ApiAuthError || err instanceof ApiError
             ? err.message
-            : "Could not load your dashboard overview.",
+            : t("overviewError"),
         );
       } finally {
         if (!cancelled) setLoading(false);
@@ -53,7 +55,7 @@ export default function UserDashboardOverviewPage() {
     return () => {
       cancelled = true;
     };
-  }, [reloadKey]);
+  }, [reloadKey, t]);
 
   const paidOrders = orders.filter((order) => order.paymentStatus === "paid");
   const totalOrders = orders.length;
@@ -70,15 +72,15 @@ export default function UserDashboardOverviewPage() {
   );
 
   const stats = [
-    { label: "Total Orders", value: String(totalOrders), icon: ShoppingBag },
-    { label: "Active Orders", value: String(activeOrders), icon: PackageCheck },
+    { key: "statTotalOrders", value: String(totalOrders), icon: ShoppingBag },
+    { key: "statActiveOrders", value: String(activeOrders), icon: PackageCheck },
     {
-      label: "Total Kg Purchased",
+      key: "statTotalKgPurchased",
       value: `${totalKgPurchased} kg`,
       icon: Weight,
     },
     {
-      label: "Total Spent",
+      key: "statTotalSpent",
       value: `৳${totalSpent.toLocaleString()}`,
       icon: Banknote,
     },
@@ -89,14 +91,14 @@ export default function UserDashboardOverviewPage() {
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h1 className="kh-display text-2xl font-bold text-[#12362b] dark:text-stone-50 sm:text-3xl">
-            Buyer Overview
+            {t("title")}
           </h1>
           <p className="mt-1 text-sm text-stone-500 dark:text-stone-400">
-            Track your pre-orders, active harvests, and spending in one place.
+            {t("subtitle")}
           </p>
         </div>
         <Link href="/batches" className="kh-btn-primary w-fit text-xs">
-          Browse Harvests
+          {t("browseHarvests")}
           <ArrowRight aria-hidden="true" className="size-4" />
         </Link>
       </div>
@@ -125,7 +127,7 @@ export default function UserDashboardOverviewPage() {
             className="kh-btn-secondary mt-4 text-xs"
           >
             <RotateCcw aria-hidden="true" className="size-3.5" />
-            Try again
+            {t("tryAgain")}
           </button>
         </div>
       ) : (
@@ -134,10 +136,10 @@ export default function UserDashboardOverviewPage() {
             {stats.map((item) => {
               const Icon = item.icon;
               return (
-                <div key={item.label} className="kh-card rounded-2xl p-5">
+                <div key={item.key} className="kh-card rounded-2xl p-5">
                   <div className="flex items-center justify-between">
                     <p className="text-xs font-bold text-stone-500 dark:text-stone-400">
-                      {item.label}
+                      {t(item.key)}
                     </p>
                     <span className="flex size-9 items-center justify-center rounded-xl bg-emerald-50 text-emerald-800 dark:bg-lime-300/10 dark:text-lime-300">
                       <Icon aria-hidden="true" className="size-4" />
@@ -154,19 +156,19 @@ export default function UserDashboardOverviewPage() {
           <section className="kh-card rounded-2xl p-5 sm:p-6">
             <div className="flex items-center justify-between gap-3">
               <h2 className="text-base font-black text-[#12362b] dark:text-stone-100">
-                Recent Orders
+                {t("recentOrders")}
               </h2>
               <Link
                 href="/dashboard/user/orders"
                 className="text-xs font-bold text-emerald-800 hover:underline dark:text-lime-300"
               >
-                View all orders
+                {t("viewAllOrders")}
               </Link>
             </div>
 
             {orders.length === 0 ? (
               <p className="mt-4 text-sm text-stone-500 dark:text-stone-400">
-                You have not placed any pre-orders yet.
+                {t("emptyOrders")}
               </p>
             ) : (
               <ul className="mt-4 divide-y divide-[color:var(--kh-line)]">
