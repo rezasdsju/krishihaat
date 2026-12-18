@@ -1,6 +1,35 @@
 import type { RequestHandler } from "express";
-import { createBatch as createBatchService } from "./batch.service.js";
-import { createBatchSchema } from "./batch.validation.js";
+import {
+  createBatch as createBatchService,
+  listBatches as listBatchesService,
+} from "./batch.service.js";
+import {
+  createBatchSchema,
+  listBatchesQuerySchema,
+} from "./batch.validation.js";
+
+export const listBatches: RequestHandler = async (req, res) => {
+  const result = listBatchesQuerySchema.safeParse(req.query);
+
+  if (!result.success) {
+    res.status(400).json({
+      success: false,
+      message: "Invalid batch filters",
+      errors: result.error.issues,
+    });
+    return;
+  }
+
+  const data = await listBatchesService(result.data);
+
+  res.status(200).json({
+    success: true,
+    batches: data.batches,
+    total: data.total,
+    page: data.page,
+    totalPages: data.totalPages,
+  });
+};
 
 export const createBatch: RequestHandler = async (req, res) => {
   const result = createBatchSchema.safeParse(req.body);

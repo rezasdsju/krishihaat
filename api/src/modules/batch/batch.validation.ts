@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { cropIdSchema } from "../crop/crop.validation.js";
+import { CROP_CATEGORIES } from "../crop/crop.model.js";
 
 export const createBatchSchema = z
   .object({
@@ -20,3 +21,14 @@ export const createBatchSchema = z
   });
 
 export type CreateBatchInput = z.infer<typeof createBatchSchema>;
+
+export const listBatchesQuerySchema = z.object({
+  search: z.string().trim().max(100).optional(),
+  category: z.enum(CROP_CATEGORIES).optional(),
+  district: z.string().trim().max(100).optional(),
+  sort: z.enum(["price-asc", "price-desc", "harvest-asc"]).optional(),
+  page: z.coerce.number().int().min(1).catch(1),
+  limit: z.coerce.number().int().min(1).max(50).catch(9),
+});
+
+export type ListBatchesQuery = z.infer<typeof listBatchesQuerySchema>;
