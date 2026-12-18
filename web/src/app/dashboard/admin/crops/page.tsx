@@ -7,6 +7,7 @@ import {
   useState,
   type FormEvent,
 } from "react";
+import { useTranslations } from "next-intl";
 import {
   LoaderCircle,
   Pencil,
@@ -45,6 +46,7 @@ interface AdminCrop {
 }
 
 export default function AdminCropsPage() {
+  const t = useTranslations("AdminCrops");
   const [crops, setCrops] = useState<AdminCrop[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -98,7 +100,7 @@ export default function AdminCropsPage() {
         setError(
           err instanceof ApiAuthError || err instanceof ApiError
             ? err.message
-            : "Could not load crops.",
+            : t("loadError"),
         );
       } finally {
         if (!cancelled) setLoading(false);
@@ -109,7 +111,7 @@ export default function AdminCropsPage() {
     return () => {
       cancelled = true;
     };
-  }, [reloadKey]);
+  }, [reloadKey, t]);
 
   const openAddModal = () => {
     setEditingCrop(null);
@@ -136,7 +138,7 @@ export default function AdminCropsPage() {
     if (saving) return;
 
     if (!name.trim()) {
-      showToast("error", "Crop name required", "Enter a unique crop name.");
+      showToast("error", t("cropNameRequired"), t("cropNameRequiredDesc"));
       return;
     }
 
@@ -165,7 +167,11 @@ export default function AdminCropsPage() {
             item._id === editingCrop._id ? response.data : item,
           ),
         );
-        showToast("success", "Crop updated", `${response.data.name} has been saved.`);
+        showToast(
+          "success",
+          t("cropUpdated"),
+          t("cropUpdatedDesc", { name: response.data.name }),
+        );
       } else {
         const response = await apiFetch<{ success: boolean; data: AdminCrop }>(
           "/api/crops",
@@ -178,17 +184,21 @@ export default function AdminCropsPage() {
         setCrops((prev) =>
           [...prev, response.data].sort((a, b) => a.name.localeCompare(b.name)),
         );
-        showToast("success", "Crop added", `${response.data.name} is now active.`);
+        showToast(
+          "success",
+          t("cropAdded"),
+          t("cropAddedDesc", { name: response.data.name }),
+        );
       }
 
       setFormOpen(false);
     } catch (err) {
       showToast(
         "error",
-        editingCrop ? "Update failed" : "Create failed",
+        editingCrop ? t("updateFailed") : t("createFailed"),
         err instanceof ApiAuthError || err instanceof ApiError
           ? err.message
-          : "Could not save crop.",
+          : t("saveError"),
       );
     } finally {
       setSaving(false);
@@ -212,16 +222,16 @@ export default function AdminCropsPage() {
       );
       showToast(
         "success",
-        response.data.isActive ? "Crop activated" : "Crop deactivated",
-        `${response.data.name} status updated.`,
+        response.data.isActive ? t("cropActivated") : t("cropDeactivated"),
+        t("statusUpdatedDesc", { name: response.data.name }),
       );
     } catch (err) {
       showToast(
         "error",
-        "Status update failed",
+        t("statusUpdateFailed"),
         err instanceof ApiAuthError || err instanceof ApiError
           ? err.message
-          : "Could not update crop status.",
+          : t("statusUpdateError"),
       );
     } finally {
       setBusyId(null);
@@ -238,15 +248,19 @@ export default function AdminCropsPage() {
       });
       setCrops((prev) => prev.filter((item) => item._id !== crop._id));
       setDeletingCrop(null);
-      showToast("success", "Crop deleted", `${crop.name} has been removed.`);
+      showToast(
+        "success",
+        t("cropDeleted"),
+        t("cropDeletedDesc", { name: crop.name }),
+      );
     } catch (err) {
       setDeletingCrop(null);
       showToast(
         "error",
-        "Cannot delete crop",
+        t("deleteFailed"),
         err instanceof ApiAuthError || err instanceof ApiError
           ? err.message
-          : "Could not delete crop.",
+          : t("deleteError"),
       );
     } finally {
       setBusyId(null);
@@ -260,15 +274,15 @@ export default function AdminCropsPage() {
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h1 className="kh-display text-2xl font-bold text-[#12362b] dark:text-stone-50 sm:text-3xl">
-            Crop Catalog
+            {t("title")}
           </h1>
           <p className="mt-1 text-sm text-stone-500 dark:text-stone-400">
-            Manage master crops used by verified operators when publishing harvest batches.
+            {t("subtitle")}
           </p>
         </div>
         <button type="button" onClick={openAddModal} className="kh-btn-primary w-fit text-xs">
           <PlusCircle aria-hidden="true" className="size-4" />
-          Add Crop
+          {t("addCrop")}
         </button>
       </div>
 
@@ -296,17 +310,17 @@ export default function AdminCropsPage() {
             className="kh-btn-secondary mt-4 text-xs"
           >
             <RotateCcw aria-hidden="true" className="size-3.5" />
-            Try again
+            {t("tryAgain")}
           </button>
         </div>
       ) : crops.length === 0 ? (
         <div className="kh-card rounded-2xl p-8 text-center">
           <Sprout aria-hidden="true" className="mx-auto size-10 text-stone-400" />
           <h2 className="mt-3 text-base font-black text-[#12362b] dark:text-stone-100">
-            No crops configured yet
+            {t("emptyTitle")}
           </h2>
           <p className="mt-1 text-xs text-stone-500 dark:text-stone-400">
-            Add your first crop so verified operators can create harvest batches.
+            {t("emptyText")}
           </p>
         </div>
       ) : (
@@ -315,11 +329,11 @@ export default function AdminCropsPage() {
             <table className="w-full text-left text-xs">
               <thead className="border-b border-[color:var(--kh-line)] bg-stone-50/80 text-[11px] font-black uppercase tracking-[0.08em] text-stone-500 dark:bg-white/[0.03] dark:text-stone-400">
                 <tr>
-                  <th className="px-4 py-3.5">Crop</th>
-                  <th className="px-4 py-3.5">Category</th>
-                  <th className="px-4 py-3.5">Season</th>
-                  <th className="px-4 py-3.5">Status</th>
-                  <th className="px-4 py-3.5">Actions</th>
+                  <th className="px-4 py-3.5">{t("colCrop")}</th>
+                  <th className="px-4 py-3.5">{t("colCategory")}</th>
+                  <th className="px-4 py-3.5">{t("colSeason")}</th>
+                  <th className="px-4 py-3.5">{t("colStatus")}</th>
+                  <th className="px-4 py-3.5">{t("colActions")}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-[color:var(--kh-line)]">
@@ -360,7 +374,7 @@ export default function AdminCropsPage() {
                               : "bg-stone-200 text-stone-700 dark:bg-white/10 dark:text-stone-300"
                           }`}
                         >
-                          {crop.isActive ? "Active" : "Inactive"}
+                          {crop.isActive ? t("active") : t("inactive")}
                         </span>
                       </td>
                       <td className="px-4 py-3">
@@ -372,7 +386,7 @@ export default function AdminCropsPage() {
                             className="inline-flex items-center gap-1 rounded-lg border border-[color:var(--kh-line)] px-2.5 py-1.5 font-bold hover:bg-stone-100 disabled:opacity-50 dark:hover:bg-white/10"
                           >
                             <Pencil aria-hidden="true" className="size-3.5" />
-                            Edit
+                            {t("edit")}
                           </button>
                           <button
                             type="button"
@@ -381,7 +395,7 @@ export default function AdminCropsPage() {
                             className="inline-flex items-center gap-1 rounded-lg border border-[color:var(--kh-line)] px-2.5 py-1.5 font-bold hover:bg-emerald-50 disabled:opacity-50 dark:hover:bg-white/10"
                           >
                             <Power aria-hidden="true" className="size-3.5" />
-                            {crop.isActive ? "Deactivate" : "Activate"}
+                            {crop.isActive ? t("deactivate") : t("activate")}
                           </button>
                           <button
                             type="button"
@@ -390,7 +404,7 @@ export default function AdminCropsPage() {
                             className="inline-flex items-center gap-1 rounded-lg bg-rose-600 px-2.5 py-1.5 font-bold text-white hover:bg-rose-700 disabled:opacity-50"
                           >
                             <Trash2 aria-hidden="true" className="size-3.5" />
-                            Delete
+                            {t("delete")}
                           </button>
                         </div>
                       </td>
@@ -407,7 +421,7 @@ export default function AdminCropsPage() {
         <div
           role="dialog"
           aria-modal="true"
-          aria-label={editingCrop ? "Edit crop" : "Add crop"}
+          aria-label={editingCrop ? t("editCropAria") : t("addCropAria")}
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 p-4 backdrop-blur-xs"
         >
           <form
@@ -416,12 +430,12 @@ export default function AdminCropsPage() {
           >
             <div className="flex items-center justify-between">
               <h2 className="kh-display text-xl font-bold text-[#12362b] dark:text-stone-50">
-                {editingCrop ? "Edit Crop" : "Add Crop"}
+                {editingCrop ? t("editCropTitle") : t("addCropTitle")}
               </h2>
               <button
                 type="button"
                 onClick={() => setFormOpen(false)}
-                aria-label="Close crop dialog"
+                aria-label={t("closeDialogAria")}
                 className="flex size-8 items-center justify-center rounded-lg text-stone-400 hover:bg-stone-100 dark:hover:bg-white/10"
               >
                 <X aria-hidden="true" className="size-4" />
@@ -430,18 +444,18 @@ export default function AdminCropsPage() {
 
             <div className="grid gap-3 sm:grid-cols-2">
               <div>
-                <label className="text-xs font-bold">Crop Name</label>
+                <label className="text-xs font-bold">{t("cropNameLabel")}</label>
                 <input
                   type="text"
                   required
                   value={name}
                   onChange={(e) => setName(e.target.value)}
-                  placeholder="e.g. Himsagar Mango"
+                  placeholder={t("cropNamePlaceholder")}
                   className="mt-1 h-10 w-full rounded-xl border border-[color:var(--kh-line)] bg-stone-50 px-3 text-xs font-semibold outline-none dark:bg-white/[0.04]"
                 />
               </div>
               <div>
-                <label className="text-xs font-bold">Category</label>
+                <label className="text-xs font-bold">{t("categoryLabel")}</label>
                 <select
                   value={category}
                   onChange={(e) =>
@@ -460,17 +474,17 @@ export default function AdminCropsPage() {
 
             <div className="grid gap-3 sm:grid-cols-2">
               <div>
-                <label className="text-xs font-bold">Season</label>
+                <label className="text-xs font-bold">{t("seasonLabel")}</label>
                 <input
                   type="text"
                   value={season}
                   onChange={(e) => setSeason(e.target.value)}
-                  placeholder="e.g. May to July"
+                  placeholder={t("seasonPlaceholder")}
                   className="mt-1 h-10 w-full rounded-xl border border-[color:var(--kh-line)] bg-stone-50 px-3 text-xs font-semibold outline-none dark:bg-white/[0.04]"
                 />
               </div>
               <div>
-                <label className="text-xs font-bold">Image URL</label>
+                <label className="text-xs font-bold">{t("imageUrlLabel")}</label>
                 <input
                   type="url"
                   value={image}
@@ -482,12 +496,12 @@ export default function AdminCropsPage() {
             </div>
 
             <div>
-              <label className="text-xs font-bold">Description</label>
+              <label className="text-xs font-bold">{t("descriptionLabel")}</label>
               <textarea
                 rows={3}
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
-                placeholder="Short crop description..."
+                placeholder={t("descriptionPlaceholder")}
                 className="mt-1 w-full rounded-xl border border-[color:var(--kh-line)] bg-stone-50 px-3 py-2 text-xs font-semibold outline-none dark:bg-white/[0.04]"
               />
             </div>
@@ -498,7 +512,7 @@ export default function AdminCropsPage() {
                 onClick={() => setFormOpen(false)}
                 className="kh-btn-secondary text-xs"
               >
-                Cancel
+                {t("cancel")}
               </button>
               <button
                 type="submit"
@@ -506,7 +520,7 @@ export default function AdminCropsPage() {
                 className="kh-btn-primary text-xs disabled:opacity-60"
               >
                 {saving && <LoaderCircle aria-hidden="true" className="size-3.5 animate-spin" />}
-                {editingCrop ? "Save Crop" : "Create Crop"}
+                {editingCrop ? t("saveCrop") : t("createCrop")}
               </button>
             </div>
           </form>
@@ -516,9 +530,9 @@ export default function AdminCropsPage() {
       <ConfirmModal
         open={Boolean(deletingCrop)}
         tone="danger"
-        title="Delete this crop?"
-        description={`Are you sure you want to delete "${deletingCrop?.name ?? ""}"? Crops used by any batch cannot be deleted.`}
-        confirmLabel="Delete Crop"
+        title={t("deleteTitle")}
+        description={t("deleteDescription", { name: deletingCrop?.name ?? "" })}
+        confirmLabel={t("deleteConfirm")}
         loading={Boolean(deletingCrop && busyId === deletingCrop._id)}
         onCancel={() => setDeletingCrop(null)}
         onConfirm={() => {
