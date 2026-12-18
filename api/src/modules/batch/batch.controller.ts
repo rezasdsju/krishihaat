@@ -5,9 +5,11 @@ import {
   getBatchById as getBatchByIdService,
   listBatches as listBatchesService,
   updateBatch as updateBatchService,
+  updateBatchStatus as updateBatchStatusService,
 } from "./batch.service.js";
 import {
   batchIdSchema,
+  batchStatusSchema,
   createBatchSchema,
   listBatchesQuerySchema,
   updateBatchSchema,
@@ -236,6 +238,74 @@ export const deleteBatch: RequestHandler = async (req, res) => {
     res.status(409).json({
       success: false,
       message: "Batch has confirmed orders and cannot be deleted",
+    });
+    return;
+  }
+
+  res.status(200).json({
+    success: true,
+    data: result.batch,
+  });
+};
+
+export const updateBatchStatus: RequestHandler = async (req, res) => {
+  const idResult = batchIdSchema.safeParse(req.params.id);
+
+  if (!idResult.success) {
+    res.status(400).json({
+      success: false,
+      message: "Invalid batch ID",
+    });
+    return;
+  }
+
+  const bodyResult = batchStatusSchema.safeParse(req.body);
+
+  if (!bodyResult.success) {
+    res.status(400).json({
+      success: false,
+      message: "Invalid batch status",
+      errors: bodyResult.error.issues,
+    });
+    return;
+  }
+
+  const operator = req.user;
+
+  if (!operator) {
+    res.status(401).json({
+      success: false,
+      message: "Authentication is required",
+    });
+    return;
+  }
+
+  const result = await updateBatchStatusService(
+    idResult.data,
+    operator.email,
+    bodyResult.data.status,
+  );
+
+  if (result.status === "not_found") {
+    res.status(404).json({
+      success: false,
+      message: "Batch not found",
+    });
+    return;
+  }
+
+  if (result.status === "invalid_transition") {
+    res.status(409).json({
+      success: false,
+      message: `Cannot change batch status from ${result.currentStatus} to ${bodyResult.data.status}`,
+    });
+    return;
+  }
+
+  if (result.status === "conflict") {
+    res.status(409).json({
+      success: false,
+      message: "Batch status changed, please refresh and try again",
     });
     return;
   }

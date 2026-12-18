@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { cropIdSchema } from "../crop/crop.validation.js";
 import { CROP_CATEGORIES } from "../crop/crop.model.js";
+import { BATCH_STATUSES } from "./batch.model.js";
 
 const batchFieldsSchema = z.object({
   cropId: cropIdSchema,
@@ -59,3 +60,9 @@ export type ListBatchesQuery = z.infer<typeof listBatchesQuerySchema>;
 export const batchIdSchema = z
   .string()
   .regex(/^[0-9a-fA-F]{24}$/, "Invalid batch ID");
+
+export const batchStatusSchema = z.object({
+  status: z.enum(BATCH_STATUSES),
+});
+
+export type BatchStatusInput = z.infer<typeof batchStatusSchema>;

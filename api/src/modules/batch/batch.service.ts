@@ -207,3 +207,69 @@ export async function deleteBatch(id: string, operatorEmail: string) {
 
   return { status: "deleted" as const, batch };
 }
+
+const BATCH_STATUS_TRANSITIONS: Partial<
+  Record<Batch["status"], Batch["status"][]>
+> = {
+  open: ["dispatched", "cancelled"],
+  dispatched: ["delivered"],
+};
+
+export async function updateBatchStatus(
+  id: string,
+  operatorEmail: string,
+  nextStatus: Batch["status"],
+) {
+  const existing = await BatchModel.findOne({
+    _id: id,
+    operatorEmail,
+  }).lean();
+
+  if (!existing) {
+    return { status: "not_found" as const };
+  }
+
+  const currentStatus = existing.status as Batch["status"];
+  const allowedStatuses = BATCH_STATUS_TRANSITIONS[currentStatus] ?? [];
+
+  if (!allowedStatuses.includes(nextStatus)) {
+    return {
+      status: "invalid_transition" as const,
+      currentStatus,
+    };
+  }
+
+  const batch = await BatchModel.findOneAndUpdate(
+    { _id: id, operatorEmail, status: currentStatus },
+    { $set: { status: nextStatus } },
+    { returnDocument: "after", runValidators: true },
+  ).lean();
+
+  if (!batch) {
+    return { status: "conflict" as const };
+  }
+
+  if (currentStatus === "open" && nextStatus === "dispatched") {
+    await OrderModel.updateMany(
+      { batchId: id, status: "confirmed" },
+      { $set: { status: "dispatched" } },
+    );
+  } else if (currentStatus === "dispatched" && nextStatus === "delivered") {
+    await OrderModel.updateMany(
+      { batchId: id, status: "dispatched" },
+      { $set: { status: "delivered" } },
+    );
+  } else if (currentStatus === "open" && nextStatus === "cancelled") {
+    await OrderModel.updateMany(
+      { batchId: id, status: "confirmed" },
+      {
+        $set: {
+          status: "cancelled",
+          paymentStatus: "refund_pending",
+        },
+      },
+    );
+  }
+
+  return { status: "updated" as const, batch };
+}
