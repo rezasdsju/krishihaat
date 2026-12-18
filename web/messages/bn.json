@@ -426,5 +426,20 @@
     "statActiveOrders": "সক্রিয় অর্ডার",
     "statTotalKgPurchased": "মোট কেজি কিনেছেন",
     "statTotalSpent": "মোট খরচ"
+  },
+  "UserPayments": {
+    "title": "পেমেন্ট ইতিহাস",
+    "subtitle": "আপনার সব অনলাইন লেনদেন, পেমেন্ট পদ্ধতি ও স্থিতি এক নজরে দেখুন।",
+    "loadError": "আপনার পেমেন্ট ইতিহাস লোড করা যায়নি।",
+    "tryAgain": "আবার চেষ্টা করুন",
+    "emptyTitle": "এখনো কোনো পেমেন্ট নেই",
+    "emptyText": "আপনার পেমেন্ট রেকর্ড প্রি-অর্ডার দেওয়ার পরে এখানে দেখা যাবে।",
+    "colCropBatch": "ফসল / ব্যাচ",
+    "colTransactionId": "লেনদেন আইডি",
+    "colAmount": "পরিমাণ",
+    "colMethod": "পদ্ধতি",
+    "colStatus": "স্থিতি",
+    "colDate": "তারিখ",
+    "methodDefault": "SSLCommerz"
   }
 }

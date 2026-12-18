@@ -426,5 +426,20 @@
     "statActiveOrders": "Active Orders",
     "statTotalKgPurchased": "Total Kg Purchased",
     "statTotalSpent": "Total Spent"
+  },
+  "UserPayments": {
+    "title": "Payment History",
+    "subtitle": "Review all your online transactions, payment methods, and statuses.",
+    "loadError": "Could not load your payment history.",
+    "tryAgain": "Try again",
+    "emptyTitle": "No payments yet",
+    "emptyText": "Your payment records will appear here after you place a pre-order.",
+    "colCropBatch": "Crop / Batch",
+    "colTransactionId": "Transaction ID",
+    "colAmount": "Amount",
+    "colMethod": "Method",
+    "colStatus": "Status",
+    "colDate": "Date",
+    "methodDefault": "SSLCommerz"
   }
 }
