@@ -1,5 +1,6 @@
 import type { RequestHandler } from "express";
 import {
+  getAdminStats as getAdminStatsService,
   listAdminBatches,
   listAdminPayments,
   listAdminUsers,
@@ -102,5 +103,14 @@ export const getAdminPayments: RequestHandler = async (req, res) => {
     success: true,
     payments: data.payments,
     totalValidRevenue: data.totalValidRevenue,
+  });
+};
+
+export const getAdminStats: RequestHandler = async (_req, res) => {
+  const stats = await getAdminStatsService();
+
+  res.status(200).json({
+    success: true,
+    data: stats,
   });
 };
