@@ -115,3 +115,17 @@ export interface AdminPayment {
   cropName: string;
   createdAt: string;
 }
+
+export interface CategoryRevenue {
+  category: string;
+  revenue: number;
+}
+
+export interface AdminStats {
+  totalUsers: number;
+  totalOperators: number;
+  pendingOperators: number;
+  totalBatches: number;
+  totalRevenue: number;
+  revenueByCategory: CategoryRevenue[];
+}
