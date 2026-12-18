@@ -51,3 +51,40 @@ export interface UserProfile {
   farmName: string;
   isVerified: boolean;
 }
+
+export interface OperatorBatchOrder {
+  _id: string;
+  batchId: string;
+  batchTitle: string;
+  cropName: string;
+  image: string;
+  harvestDate: string;
+  farmName: string;
+  buyerName: string;
+  buyerEmail: string;
+  buyerPhone: string;
+  deliveryAddress: string;
+  deliveryDistrict: string;
+  quantityKg: number;
+  pricePerKg: number;
+  deliveryCharge: number;
+  totalAmount: number;
+  status: string;
+  paymentStatus: string;
+  tranId: string;
+  createdAt: string;
+}
+
+export interface OperatorBatchSummary {
+  _id: string;
+  title: string;
+  cropName: string;
+  image: string;
+  district: string;
+  harvestDate: string;
+  totalKg: number;
+  availableKg: number;
+  status: string;
+  farmName: string;
+  operatorName: string;
+}
