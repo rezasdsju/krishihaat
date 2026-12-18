@@ -1,5 +1,9 @@
+import { BatchModel } from "../batch/batch.model.js";
 import { UserModel } from "../user/user.model.js";
-import type { ListAdminUsersQuery } from "./admin.validation.js";
+import type {
+  ListAdminBatchesQuery,
+  ListAdminUsersQuery,
+} from "./admin.validation.js";
 
 export function updateOperatorVerification(
   userId: string,
@@ -20,5 +24,16 @@ export function listAdminUsers(query: ListAdminUsersQuery) {
   return UserModel.find(filter)
     .select("_id name email role isVerified farmName createdAt")
     .sort({ createdAt: -1 })
+    .lean();
+}
+
+export function listAdminBatches(query: ListAdminBatchesQuery) {
+  const filter = query.status ? { status: query.status } : {};
+
+  return BatchModel.find(filter)
+    .select(
+      "_id cropName title operatorName operatorEmail farmName harvestDate totalKg availableKg status createdAt",
+    )
+    .sort({ createdAt: -1, _id: -1 })
     .lean();
 }

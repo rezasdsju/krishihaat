@@ -1,9 +1,11 @@
 import type { RequestHandler } from "express";
 import {
+  listAdminBatches,
   listAdminUsers,
   updateOperatorVerification as updateOperatorVerificationService,
 } from "./admin.service.js";
 import {
+  listAdminBatchesQuerySchema,
   listAdminUsersQuerySchema,
   operatorVerificationSchema,
   userIdSchema,
@@ -57,5 +59,25 @@ export const getAdminUsers: RequestHandler = async (req, res) => {
   res.status(200).json({
     success: true,
     data: users,
+  });
+};
+
+export const getAdminBatches: RequestHandler = async (req, res) => {
+  const result = listAdminBatchesQuerySchema.safeParse(req.query);
+
+  if (!result.success) {
+    res.status(400).json({
+      success: false,
+      message: "Invalid batch filter",
+      errors: result.error.issues,
+    });
+    return;
+  }
+
+  const batches = await listAdminBatches(result.data);
+
+  res.status(200).json({
+    success: true,
+    data: batches,
   });
 };

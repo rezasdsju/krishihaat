@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { BATCH_STATUSES } from "../batch/batch.model.js";
 
 export const userIdSchema = z
   .string()
@@ -14,4 +15,12 @@ export const listAdminUsersQuerySchema = z.object({
 
 export type ListAdminUsersQuery = z.infer<
   typeof listAdminUsersQuerySchema
+>;
+
+export const listAdminBatchesQuerySchema = z.object({
+  status: z.enum(BATCH_STATUSES).optional(),
+});
+
+export type ListAdminBatchesQuery = z.infer<
+  typeof listAdminBatchesQuerySchema
 >;
