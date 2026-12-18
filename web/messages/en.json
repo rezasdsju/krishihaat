@@ -527,5 +527,30 @@
     "pending": "Pending",
     "verify": "Verify",
     "unverify": "Unverify"
+  },
+  "PaymentResult": {
+    "badgeSoldOutRefund": "Sold out · Refund pending",
+    "titleSoldOutRefund": "Batch sold out while paying",
+    "subtitleSoldOutRefund": "Your payment was received, but the remaining harvest stock sold out just before confirmation. Your order has been marked cancelled with refund pending.",
+    "badgeConfirmed": "Payment confirmed",
+    "titleConfirmed": "Your harvest pre-order is confirmed!",
+    "subtitleConfirmed": "Thank you for supporting direct farm trade. Your order is locked in and the farmer group will prepare it for dispatch.",
+    "badgeCancelled": "Payment cancelled",
+    "titleCancelled": "Checkout was cancelled",
+    "subtitleCancelled": "You cancelled the payment before completion. Nothing was charged to your account.",
+    "badgeFailed": "Payment failed",
+    "titleFailed": "We could not complete your payment",
+    "subtitleFailed": "The payment did not go through. Nothing was charged to your account, and you can return to the batch to try again.",
+    "referenceReason": "Reference reason:",
+    "loadingOrder": "Loading order details...",
+    "dlHarvestBatch": "Harvest batch",
+    "dlQuantity": "Quantity",
+    "dlAmount": "Amount",
+    "dlTransactionId": "Transaction ID",
+    "login": "Log in",
+    "loginPrompt": "with your buyer account to view full order details.",
+    "myOrders": "My Orders",
+    "browseHarvests": "Browse harvests",
+    "backToBatch": "Back to batch"
   }
 }
