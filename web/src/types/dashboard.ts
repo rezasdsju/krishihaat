@@ -129,3 +129,15 @@ export interface AdminStats {
   totalRevenue: number;
   revenueByCategory: CategoryRevenue[];
 }
+
+export interface AdminUser {
+  _id: string;
+  name: string;
+  email: string;
+  image?: string;
+  role: "user" | "operator" | "admin";
+  district?: string;
+  farmName?: string;
+  isVerified?: boolean;
+  createdAt?: string;
+}
