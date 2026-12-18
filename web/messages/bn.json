@@ -441,5 +441,29 @@
     "colStatus": "স্থিতি",
     "colDate": "তারিখ",
     "methodDefault": "SSLCommerz"
+  },
+  "UserOrders": {
+    "title": "আমার প্রি-অর্ডার",
+    "subtitle": "অর্ডারের স্থিতি, সংগ্রহের তারিখ ও পেমেন্ট স্থিতি ট্র্যাক করুন।",
+    "browseHarvests": "ফসল দেখুন",
+    "loadError": "আপনার অর্ডার লোড করা যায়নি।",
+    "tryAgain": "আবার চেষ্টা করুন",
+    "emptyTitle": "কোনো মিলছে না",
+    "emptyTextFirst": "মার্কেটপ্লেস থেকে প্রথম ফসল প্রি-অর্ডার দিন।",
+    "emptyTextFiltered": "অন্য স্ট্যাটাস ফিল্টার দেখে আপনার বাকি অর্ডার দেখুন।",
+    "labelHarvest": "সংগ্রহ:",
+    "filterAll": "সব",
+    "filterConfirmed": "নিশ্চিত",
+    "filterDispatched": "পাঠানো হয়েছে",
+    "filterDelivered": "সম্পন্ন",
+    "filterCancelled": "বাতিল",
+    "filterFailed": "ব্যর্থ",
+    "colHarvestBatch": "সংগ্রহের ব্যাচ",
+    "colFarm": "খামার",
+    "colQty": "পরিমাণ",
+    "colTotal": "মোট",
+    "colHarvestDate": "সংগ্রহের তারিখ",
+    "colOrderStatus": "অর্ডার স্থিতি",
+    "colPayment": "পেমেন্ট"
   }
 }

@@ -441,5 +441,29 @@
     "colStatus": "Status",
     "colDate": "Date",
     "methodDefault": "SSLCommerz"
+  },
+  "UserOrders": {
+    "title": "My Pre-Orders",
+    "subtitle": "Track order status, harvest dates, and payment status.",
+    "browseHarvests": "Browse Harvests",
+    "loadError": "Could not load your orders.",
+    "tryAgain": "Try again",
+    "emptyTitle": "No matching orders",
+    "emptyTextFirst": "Place your first harvest pre-order from the marketplace.",
+    "emptyTextFiltered": "Try another status filter to see your other orders.",
+    "labelHarvest": "Harvest:",
+    "filterAll": "All",
+    "filterConfirmed": "Confirmed",
+    "filterDispatched": "Dispatched",
+    "filterDelivered": "Delivered",
+    "filterCancelled": "Cancelled",
+    "filterFailed": "Failed",
+    "colHarvestBatch": "Harvest Batch",
+    "colFarm": "Farm",
+    "colQty": "Qty",
+    "colTotal": "Total",
+    "colHarvestDate": "Harvest Date",
+    "colOrderStatus": "Order Status",
+    "colPayment": "Payment"
   }
 }
