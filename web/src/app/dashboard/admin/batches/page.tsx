@@ -6,19 +6,7 @@ import { Package, RotateCcw } from "lucide-react";
 import StatusBadge from "@/components/dashboard/StatusBadge";
 import { ApiError, apiFetch } from "@/lib/api";
 import { ApiAuthError, fetchApiToken } from "@/lib/api-auth";
-
-interface AdminBatch {
-  _id: string;
-  title: string;
-  cropName: string;
-  operatorName: string;
-  operatorEmail: string;
-  farmName: string;
-  harvestDate: string;
-  totalKg: number;
-  availableKg: number;
-  status: string;
-}
+import type { AdminBatch } from "@/types/dashboard";
 
 const STATUS_FILTERS = [
   { value: "", label: "All" },
