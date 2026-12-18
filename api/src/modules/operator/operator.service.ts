@@ -45,3 +45,9 @@ export async function getOperatorStats(operatorEmail: string) {
     totalRevenue: paymentStats?.totalRevenue ?? 0,
   };
 }
+
+export function listOperatorBatches(operatorEmail: string) {
+  return BatchModel.find({ operatorEmail })
+    .sort({ createdAt: -1, _id: -1 })
+    .lean();
+}
