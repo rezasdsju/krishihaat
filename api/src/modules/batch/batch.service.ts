@@ -97,3 +97,7 @@ export async function listBatches(input: ListBatchesQuery) {
     totalPages: Math.ceil(total / input.limit),
   };
 }
+
+export function getBatchById(id: string) {
+  return BatchModel.findById(id).lean();
+}

@@ -1,12 +1,41 @@
 import type { RequestHandler } from "express";
 import {
   createBatch as createBatchService,
+  getBatchById as getBatchByIdService,
   listBatches as listBatchesService,
 } from "./batch.service.js";
 import {
+  batchIdSchema,
   createBatchSchema,
   listBatchesQuerySchema,
 } from "./batch.validation.js";
+
+export const getBatchById: RequestHandler = async (req, res) => {
+  const idResult = batchIdSchema.safeParse(req.params.id);
+
+  if (!idResult.success) {
+    res.status(400).json({
+      success: false,
+      message: "Invalid batch ID",
+    });
+    return;
+  }
+
+  const batch = await getBatchByIdService(idResult.data);
+
+  if (!batch) {
+    res.status(404).json({
+      success: false,
+      message: "Batch not found",
+    });
+    return;
+  }
+
+  res.status(200).json({
+    success: true,
+    data: batch,
+  });
+};
 
 export const listBatches: RequestHandler = async (req, res) => {
   const result = listBatchesQuerySchema.safeParse(req.query);

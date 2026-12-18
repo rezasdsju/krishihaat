@@ -32,3 +32,7 @@ export const listBatchesQuerySchema = z.object({
 });
 
 export type ListBatchesQuery = z.infer<typeof listBatchesQuerySchema>;
+
+export const batchIdSchema = z
+  .string()
+  .regex(/^[0-9a-fA-F]{24}$/, "Invalid batch ID");
