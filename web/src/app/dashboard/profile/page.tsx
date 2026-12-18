@@ -8,6 +8,7 @@ import {
   useState,
   type FormEvent,
 } from "react";
+import { useTranslations } from "next-intl";
 import { LoaderCircle, RotateCcw, Save } from "lucide-react";
 import AuthToast, {
   type AuthToastState,
@@ -20,6 +21,7 @@ import { authClient } from "@/lib/auth-client";
 import type { UserProfile } from "@/types/dashboard";
 
 export default function DashboardProfilePage() {
+  const t = useTranslations("DashboardProfile");
   const router = useRouter();
   const { refetch } = authClient.useSession();
 
@@ -77,7 +79,7 @@ export default function DashboardProfilePage() {
         setError(
           err instanceof ApiAuthError || err instanceof ApiError
             ? err.message
-            : "Could not load your profile.",
+            : t("loadError"),
         );
       } finally {
         if (!cancelled) setLoading(false);
@@ -88,7 +90,7 @@ export default function DashboardProfilePage() {
     return () => {
       cancelled = true;
     };
-  }, [reloadKey]);
+  }, [reloadKey, t]);
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -97,7 +99,7 @@ export default function DashboardProfilePage() {
     const trimmedName = name.trim();
     const trimmedImage = image.trim();
     if (trimmedName.length < 2) {
-      showToast("error", "Invalid name", "Name must be at least 2 characters.");
+      showToast("error", t("nameInvalidTitle"), t("nameInvalidDesc"));
       return;
     }
 
@@ -105,7 +107,7 @@ export default function DashboardProfilePage() {
       try {
         new URL(trimmedImage);
       } catch {
-        showToast("error", "Invalid photo URL", "Enter a valid image URL or leave it empty.");
+        showToast("error", t("photoUrlInvalidTitle"), t("photoUrlInvalidDesc"));
         return;
       }
     }
@@ -137,14 +139,14 @@ export default function DashboardProfilePage() {
       setProfile(response.data);
       await refetch();
       router.refresh();
-      showToast("success", "Profile updated", "Your changes are now live.");
+      showToast("success", t("profileUpdated"), t("profileUpdatedDesc"));
     } catch (err) {
       showToast(
         "error",
-        "Update failed",
+        t("updateFailed"),
         err instanceof ApiAuthError || err instanceof ApiError
           ? err.message
-          : "Could not save your profile changes.",
+          : t("saveError"),
       );
     } finally {
       setSaving(false);
@@ -164,7 +166,7 @@ export default function DashboardProfilePage() {
     return (
       <div className="kh-card mx-auto max-w-xl rounded-2xl p-6 text-center">
         <p className="text-sm font-semibold text-rose-700 dark:text-rose-300">
-          {error ?? "Profile not found."}
+          {error ?? t("profileNotFound")}
         </p>
         <button
           type="button"
@@ -176,7 +178,7 @@ export default function DashboardProfilePage() {
           className="kh-btn-secondary mt-4 text-xs"
         >
           <RotateCcw aria-hidden="true" className="size-3.5" />
-          Try again
+          {t("tryAgain")}
         </button>
       </div>
     );
@@ -190,10 +192,10 @@ export default function DashboardProfilePage() {
 
       <div>
         <h1 className="kh-display text-2xl font-bold text-[#12362b] dark:text-stone-50 sm:text-3xl">
-          My Profile
+          {t("title")}
         </h1>
         <p className="mt-1 text-sm text-stone-500 dark:text-stone-400">
-          Update your contact details and profile photo. Email and role are fixed.
+          {t("subtitle")}
         </p>
       </div>
 
@@ -221,10 +223,10 @@ export default function DashboardProfilePage() {
             </p>
             <span className="mt-1.5 inline-block rounded-full bg-emerald-100 px-2.5 py-0.5 text-[10px] font-black uppercase tracking-[0.08em] text-emerald-800 dark:bg-lime-300/15 dark:text-lime-200">
               {profile.role === "admin"
-                ? "Admin"
+                ? t("roleAdmin")
                 : profile.role === "operator"
-                  ? "Operator"
-                  : "Buyer"}
+                  ? t("roleOperator")
+                  : t("roleBuyer")}
             </span>
           </div>
         </div>
@@ -235,7 +237,7 @@ export default function DashboardProfilePage() {
               htmlFor="profile-email"
               className="text-xs font-bold text-stone-600 dark:text-stone-300"
             >
-              Email (read-only)
+              {t("emailReadOnly")}
             </label>
             <input
               id="profile-email"
@@ -250,7 +252,7 @@ export default function DashboardProfilePage() {
               htmlFor="profile-role"
               className="text-xs font-bold text-stone-600 dark:text-stone-300"
             >
-              Role (read-only)
+              {t("roleReadOnly")}
             </label>
             <input
               id="profile-role"
@@ -268,7 +270,7 @@ export default function DashboardProfilePage() {
               htmlFor="profile-name"
               className="text-xs font-bold text-[#12362b] dark:text-stone-200"
             >
-              Full name
+              {t("fullName")}
             </label>
             <input
               id="profile-name"
@@ -286,7 +288,7 @@ export default function DashboardProfilePage() {
               htmlFor="profile-phone"
               className="text-xs font-bold text-[#12362b] dark:text-stone-200"
             >
-              Phone
+              {t("phone")}
             </label>
             <input
               id="profile-phone"
@@ -304,7 +306,7 @@ export default function DashboardProfilePage() {
             htmlFor="profile-image"
             className="text-xs font-bold text-[#12362b] dark:text-stone-200"
           >
-            Photo URL (ImgBB or image link)
+            {t("photoUrlLabel")}
           </label>
           <input
             id="profile-image"
@@ -323,7 +325,7 @@ export default function DashboardProfilePage() {
               htmlFor="profile-district"
               className="text-xs font-bold text-[#12362b] dark:text-stone-200"
             >
-              District
+              {t("district")}
             </label>
             <select
               id="profile-district"
@@ -331,7 +333,7 @@ export default function DashboardProfilePage() {
               onChange={(event) => setDistrict(event.target.value)}
               className="mt-1.5 h-11 w-full rounded-xl border border-[color:var(--kh-line)] bg-stone-50 px-3 text-xs font-semibold outline-none focus:border-emerald-600/50 dark:bg-[#112018]"
             >
-              <option value="">Select district</option>
+              <option value="">{t("districtPlaceholder")}</option>
               {BANGLADESH_DISTRICTS.map((item) => (
                 <option key={item} value={item}>
                   {item}
@@ -346,7 +348,7 @@ export default function DashboardProfilePage() {
                 htmlFor="profile-farm"
                 className="text-xs font-bold text-[#12362b] dark:text-stone-200"
               >
-                Farm / Group Name
+                {t("farmName")}
               </label>
               <input
                 id="profile-farm"
@@ -365,7 +367,7 @@ export default function DashboardProfilePage() {
             htmlFor="profile-address"
             className="text-xs font-bold text-[#12362b] dark:text-stone-200"
           >
-            Address
+            {t("address")}
           </label>
           <textarea
             id="profile-address"
@@ -385,12 +387,12 @@ export default function DashboardProfilePage() {
           {saving ? (
             <>
               <LoaderCircle aria-hidden="true" className="size-4 animate-spin" />
-              Saving changes...
+              {t("saving")}
             </>
           ) : (
             <>
               <Save aria-hidden="true" className="size-4" />
-              Save profile
+              {t("saveProfile")}
             </>
           )}
         </button>
