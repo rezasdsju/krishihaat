@@ -1,5 +1,8 @@
 import type { RequestHandler } from "express";
-import { createOrder as createOrderService } from "./order.service.js";
+import {
+  createOrder as createOrderService,
+  listBuyerOrders as listBuyerOrdersService,
+} from "./order.service.js";
 import { createOrderSchema } from "./order.validation.js";
 
 export const createOrder: RequestHandler = async (req, res) => {
@@ -95,5 +98,24 @@ export const createOrder: RequestHandler = async (req, res) => {
       order: orderResult.order,
       gatewayUrl: orderResult.gatewayUrl,
     },
+  });
+};
+
+export const getMyOrders: RequestHandler = async (req, res) => {
+  const buyer = req.user;
+
+  if (!buyer) {
+    res.status(401).json({
+      success: false,
+      message: "Authentication is required",
+    });
+    return;
+  }
+
+  const orders = await listBuyerOrdersService(buyer.email);
+
+  res.status(200).json({
+    success: true,
+    orders,
   });
 };

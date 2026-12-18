@@ -111,3 +111,9 @@ export async function createOrder(
     return { status: "gateway_error" as const };
   }
 }
+
+export function listBuyerOrders(buyerEmail: string) {
+  return OrderModel.find({ buyerEmail })
+    .sort({ createdAt: -1, _id: -1 })
+    .lean();
+}
