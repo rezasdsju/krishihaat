@@ -1,7 +1,13 @@
-import type { RequestHandler } from "express";
+import type { RequestHandler, Response } from "express";
 import { getServerEnv } from "../../config/env.js";
-import { handlePaymentSuccess } from "./payment.service.js";
-import { paymentSuccessCallbackSchema } from "./payment.validation.js";
+import {
+  handlePaymentFailure,
+  handlePaymentSuccess,
+} from "./payment.service.js";
+import {
+  paymentFailureCallbackSchema,
+  paymentSuccessCallbackSchema,
+} from "./payment.validation.js";
 
 export const paymentSuccessCallback: RequestHandler = async (req, res) => {
   const clientOrigin = getServerEnv().clientOrigin.replace(/\/+$/, "");
@@ -35,4 +41,74 @@ export const paymentSuccessCallback: RequestHandler = async (req, res) => {
     302,
     `${clientOrigin}/payment/fail?reason=${encodeURIComponent(paymentResult.status)}`,
   );
+};
+
+type PaymentResult =
+  | { status: "order_not_found" }
+  | {
+      status: "confirmed" | "refund_pending" | "failed" | "cancelled";
+      tranId: string;
+    };
+
+function redirectByPaymentResult(
+  res: Response,
+  clientOrigin: string,
+  result: PaymentResult,
+  fallbackPage: "fail" | "cancel",
+) {
+  if (result.status === "order_not_found") {
+    res.redirect(
+      302,
+      `${clientOrigin}/payment/${fallbackPage}?reason=order_not_found`,
+    );
+    return;
+  }
+
+  const tranId = encodeURIComponent(result.tranId);
+
+  if (result.status === "confirmed") {
+    res.redirect(302, `${clientOrigin}/payment/success?tranId=${tranId}`);
+    return;
+  }
+
+  if (result.status === "refund_pending") {
+    res.redirect(
+      302,
+      `${clientOrigin}/payment/success?tranId=${tranId}&status=refund_pending`,
+    );
+    return;
+  }
+
+  if (result.status === "failed") {
+    res.redirect(302, `${clientOrigin}/payment/fail?tranId=${tranId}`);
+    return;
+  }
+
+  res.redirect(302, `${clientOrigin}/payment/cancel?tranId=${tranId}`);
+}
+
+export const paymentFailCallback: RequestHandler = async (req, res) => {
+  const clientOrigin = getServerEnv().clientOrigin.replace(/\/+$/, "");
+  const result = paymentFailureCallbackSchema.safeParse(req.body);
+
+  if (!result.success) {
+    res.redirect(302, `${clientOrigin}/payment/fail?reason=invalid_callback`);
+    return;
+  }
+
+  const paymentResult = await handlePaymentFailure(result.data, "FAILED");
+  redirectByPaymentResult(res, clientOrigin, paymentResult, "fail");
+};
+
+export const paymentCancelCallback: RequestHandler = async (req, res) => {
+  const clientOrigin = getServerEnv().clientOrigin.replace(/\/+$/, "");
+  const result = paymentFailureCallbackSchema.safeParse(req.body);
+
+  if (!result.success) {
+    res.redirect(302, `${clientOrigin}/payment/cancel?reason=invalid_callback`);
+    return;
+  }
+
+  const paymentResult = await handlePaymentFailure(result.data, "CANCELLED");
+  redirectByPaymentResult(res, clientOrigin, paymentResult, "cancel");
 };
