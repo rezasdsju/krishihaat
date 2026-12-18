@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { AlertTriangle, LoaderCircle, X } from "lucide-react";
 
 interface ConfirmModalProps {
@@ -23,6 +24,8 @@ export default function ConfirmModal({
   onConfirm,
   onCancel,
 }: ConfirmModalProps) {
+  const t = useTranslations("ConfirmModal");
+
   if (!open) return null;
 
   return (
@@ -47,7 +50,7 @@ export default function ConfirmModal({
             type="button"
             disabled={loading}
             onClick={onCancel}
-            aria-label="Close confirmation dialog"
+            aria-label={t("closeAriaLabel")}
             className="flex size-8 items-center justify-center rounded-lg text-stone-400 hover:bg-stone-100 dark:hover:bg-white/10"
           >
             <X aria-hidden="true" className="size-4" />
@@ -71,7 +74,7 @@ export default function ConfirmModal({
             onClick={onCancel}
             className="kh-btn-secondary text-xs disabled:opacity-60"
           >
-            Keep as is
+            {t("keepAsIs")}
           </button>
           <button
             type="button"
