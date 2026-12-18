@@ -1,13 +1,31 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { motion, useReducedMotion } from "motion/react";
-import { ArrowRight, Sparkles, Sprout } from "lucide-react";
+import {
+  ArrowRight,
+  PackageOpen,
+  RotateCcw,
+  Sparkles,
+  Sprout,
+} from "lucide-react";
 import { useTranslations } from "next-intl";
 import BatchCard from "@/components/batches/BatchCard";
-import { LATEST_BATCHES } from "@/data/mockBatches";
+import type { Batch } from "@/types/batch";
 
-export default function LatestBatchesSection() {
+interface LatestBatchesSectionProps {
+  batches: Batch[];
+  total: number;
+  error?: boolean;
+}
+
+export default function LatestBatchesSection({
+  batches,
+  total,
+  error = false,
+}: LatestBatchesSectionProps) {
+  const router = useRouter();
   const reduceMotion = useReducedMotion();
   const t = useTranslations("HomepageSections");
 
@@ -36,13 +54,15 @@ export default function LatestBatchesSection() {
           <div className="max-w-2xl">
             <div className="mb-4 flex flex-wrap items-center gap-3">
               <p className="kh-eyebrow">{t("freshDrops")}</p>
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-950/10 bg-white/70 px-3 py-1.5 text-[10.5px] font-bold text-emerald-800 shadow-sm backdrop-blur dark:border-white/10 dark:bg-white/5 dark:text-lime-200">
-                <span className="relative flex size-1.5">
-                  <span className="absolute inline-flex size-full animate-ping rounded-full bg-emerald-500 opacity-60" />
-                  <span className="relative inline-flex size-1.5 rounded-full bg-emerald-500" />
+              {!error && (
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-950/10 bg-white/70 px-3 py-1.5 text-[10.5px] font-bold text-emerald-800 shadow-sm backdrop-blur dark:border-white/10 dark:bg-white/5 dark:text-lime-200">
+                  <span className="relative flex size-1.5">
+                    <span className="absolute inline-flex size-full animate-ping rounded-full bg-emerald-500 opacity-60" />
+                    <span className="relative inline-flex size-1.5 rounded-full bg-emerald-500" />
+                  </span>
+                  {t("harvestsCount", { count: total })}
                 </span>
-                {t("harvestsCount", { count: LATEST_BATCHES.length })}
-              </span>
+              )}
             </div>
             <h2 className="kh-display text-[clamp(2.1rem,4.5vw,3.5rem)] font-bold text-[#12362b] dark:text-stone-50">
               {t("latestTitle")}
@@ -73,19 +93,68 @@ export default function LatestBatchesSection() {
         <div className="mb-7 flex items-center gap-3">
           <span className="flex items-center gap-2 rounded-full border border-amber-600/15 bg-amber-100/60 px-3 py-1.5 text-[10.5px] font-black uppercase tracking-[0.1em] text-amber-800 dark:border-amber-300/15 dark:bg-amber-300/10 dark:text-amber-200">
             <Sparkles aria-hidden="true" className="size-3.5" />
-            Verified farms only
+            {t("verifiedOnly")}
           </span>
           <span className="h-px flex-1 bg-linear-to-r from-[color:var(--kh-line)] to-transparent" />
           <span className="hidden text-[10.5px] font-bold uppercase tracking-[0.14em] text-stone-400 sm:block dark:text-stone-500">
-            Harvested to order
+            {t("harvestedToOrder")}
           </span>
         </div>
 
-        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 lg:gap-6">
-          {LATEST_BATCHES.map((batch, index) => (
-            <BatchCard key={batch.id} batch={batch} index={index} />
-          ))}
-        </div>
+        {error ? (
+          <motion.div
+            role="alert"
+            initial={reduceMotion ? false : { opacity: 0, y: 18 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.2 }}
+            className="kh-card flex flex-col items-center rounded-[2rem] px-6 py-14 text-center"
+          >
+            <div className="relative mb-5 flex size-20 items-center justify-center rounded-[1.5rem] bg-rose-50 text-rose-700 dark:bg-rose-400/10 dark:text-rose-300">
+              <PackageOpen aria-hidden="true" className="size-9" />
+            </div>
+            <h3 className="kh-display text-2xl font-bold text-[color:var(--kh-ink)]">
+              {t("errorTitle")}
+            </h3>
+            <p className="mt-2 max-w-md text-sm leading-6 text-stone-500 dark:text-stone-400">
+              {t("errorText")}
+            </p>
+            <button
+              type="button"
+              onClick={() => router.refresh()}
+              className="kh-btn-primary mt-6"
+            >
+              <RotateCcw aria-hidden="true" className="size-4" />
+              {t("retry")}
+            </button>
+          </motion.div>
+        ) : batches.length === 0 ? (
+          <motion.div
+            initial={reduceMotion ? false : { opacity: 0, y: 18 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.2 }}
+            className="kh-card flex flex-col items-center rounded-[2rem] px-6 py-14 text-center"
+          >
+            <div className="relative mb-5 flex size-20 items-center justify-center rounded-[1.5rem] bg-emerald-50 text-emerald-800 dark:bg-lime-300/10 dark:text-lime-300">
+              <PackageOpen aria-hidden="true" className="size-9" />
+            </div>
+            <h3 className="kh-display text-2xl font-bold text-[color:var(--kh-ink)]">
+              {t("emptyTitle")}
+            </h3>
+            <p className="mt-2 max-w-md text-sm leading-6 text-stone-500 dark:text-stone-400">
+              {t("emptyText")}
+            </p>
+            <Link href="/batches" className="kh-btn-primary mt-6">
+              {t("viewAll")}
+              <ArrowRight aria-hidden="true" className="size-4" />
+            </Link>
+          </motion.div>
+        ) : (
+          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 lg:gap-6">
+            {batches.map((batch, index) => (
+              <BatchCard key={batch.id} batch={batch} index={index} />
+            ))}
+          </div>
+        )}
       </div>
     </section>
   );
