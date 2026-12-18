@@ -465,5 +465,22 @@
     "colHarvestDate": "Harvest Date",
     "colOrderStatus": "Order Status",
     "colPayment": "Payment"
+  },
+  "AdminBatches": {
+    "title": "All Harvest Batches",
+    "subtitle": "Read-only overview of every harvest batch across all farmer groups.",
+    "loadError": "Could not load batches.",
+    "tryAgain": "Try again",
+    "emptyTitle": "No batches match this status",
+    "colOperator": "Operator",
+    "colCropBatch": "Crop & Batch",
+    "colHarvestDate": "Harvest Date",
+    "colSoldTotal": "Sold / Total Kg",
+    "colStatus": "Status",
+    "filterAll": "All",
+    "filterOpen": "Open",
+    "filterDispatched": "Dispatched",
+    "filterDelivered": "Delivered",
+    "filterCancelled": "Cancelled"
   }
 }

@@ -465,5 +465,22 @@
     "colHarvestDate": "সংগ্রহের তারিখ",
     "colOrderStatus": "অর্ডার স্থিতি",
     "colPayment": "পেমেন্ট"
+  },
+  "AdminBatches": {
+    "title": "সব হার্ভেস্ট ব্যাচ",
+    "subtitle": "সব ফার্ম গ্রুপের প্রতিটি হার্ভেস্ট ব্যাচের পড়ার-শুধু ওভারভিউ।",
+    "loadError": "ব্যাচ লোড করা যায়নি।",
+    "tryAgain": "আবার চেষ্টা করুন",
+    "emptyTitle": "এই স্ট্যাটাসে কোনো ব্যাচ মিলছে না",
+    "colOperator": "অপারেটর",
+    "colCropBatch": "ফসল ও ব্যাচ",
+    "colHarvestDate": "সংগ্রহের তারিখ",
+    "colSoldTotal": "বিক্রি / মোট কেজি",
+    "colStatus": "স্থিতি",
+    "filterAll": "সব",
+    "filterOpen": "খোলা",
+    "filterDispatched": "পাঠানো হয়েছে",
+    "filterDelivered": "সম্পন্ন",
+    "filterCancelled": "বাতিল"
   }
 }
