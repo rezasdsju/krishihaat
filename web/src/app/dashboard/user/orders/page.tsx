@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { useTranslations } from "next-intl";
 import { ArrowRight, RotateCcw, ShoppingBag } from "lucide-react";
 import StatusBadge from "@/components/dashboard/StatusBadge";
 import { ApiError, apiFetch } from "@/lib/api";
@@ -9,12 +10,12 @@ import { ApiAuthError, fetchApiToken } from "@/lib/api-auth";
 import type { BuyerOrder } from "@/types/dashboard";
 
 const STATUS_FILTERS = [
-  { value: "all", label: "All" },
-  { value: "confirmed", label: "Confirmed" },
-  { value: "dispatched", label: "Dispatched" },
-  { value: "delivered", label: "Delivered" },
-  { value: "cancelled", label: "Cancelled" },
-  { value: "failed", label: "Failed" },
+  { value: "all", key: "filterAll" },
+  { value: "confirmed", key: "filterConfirmed" },
+  { value: "dispatched", key: "filterDispatched" },
+  { value: "delivered", key: "filterDelivered" },
+  { value: "cancelled", key: "filterCancelled" },
+  { value: "failed", key: "filterFailed" },
 ] as const;
 
 function formatDate(value: string): string {
@@ -29,6 +30,7 @@ function formatDate(value: string): string {
 }
 
 export default function UserOrdersPage() {
+  const t = useTranslations("UserOrders");
   const [orders, setOrders] = useState<BuyerOrder[]>([]);
   const [statusFilter, setStatusFilter] = useState<string>("all");
   const [loading, setLoading] = useState(true);
@@ -56,7 +58,7 @@ export default function UserOrdersPage() {
         setError(
           err instanceof ApiAuthError || err instanceof ApiError
             ? err.message
-            : "Could not load your orders.",
+            : t("loadError"),
         );
       } finally {
         if (!cancelled) setLoading(false);
@@ -67,7 +69,7 @@ export default function UserOrdersPage() {
     return () => {
       cancelled = true;
     };
-  }, [reloadKey]);
+  }, [reloadKey, t]);
 
   const filteredOrders =
     statusFilter === "all"
@@ -79,14 +81,14 @@ export default function UserOrdersPage() {
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h1 className="kh-display text-2xl font-bold text-[#12362b] dark:text-stone-50 sm:text-3xl">
-            My Pre-Orders
+            {t("title")}
           </h1>
           <p className="mt-1 text-sm text-stone-500 dark:text-stone-400">
-            Track order status, harvest dates, and payment status.
+            {t("subtitle")}
           </p>
         </div>
         <Link href="/batches" className="kh-btn-primary w-fit text-xs">
-          Browse Harvests
+          {t("browseHarvests")}
           <ArrowRight aria-hidden="true" className="size-4" />
         </Link>
       </div>
@@ -105,7 +107,7 @@ export default function UserOrdersPage() {
                   : "border border-[color:var(--kh-line)] bg-[color:var(--kh-card)] text-stone-600 hover:border-emerald-700/30 dark:text-stone-300"
               }`}
             >
-              {filter.label}
+              {t(filter.key)}
             </button>
           );
         })}
@@ -135,7 +137,7 @@ export default function UserOrdersPage() {
             className="kh-btn-secondary mt-4 text-xs"
           >
             <RotateCcw aria-hidden="true" className="size-3.5" />
-            Try again
+            {t("tryAgain")}
           </button>
         </div>
       ) : filteredOrders.length === 0 ? (
@@ -145,12 +147,12 @@ export default function UserOrdersPage() {
             className="mx-auto size-10 text-stone-400"
           />
           <h2 className="mt-3 text-base font-black text-[#12362b] dark:text-stone-100">
-            No matching orders
+            {t("emptyTitle")}
           </h2>
           <p className="mt-1 text-xs text-stone-500 dark:text-stone-400">
             {orders.length === 0
-              ? "Place your first harvest pre-order from the marketplace."
-              : "Try another status filter to see your other orders."}
+              ? t("emptyTextFirst")
+              : t("emptyTextFiltered")}
           </p>
         </div>
       ) : (
@@ -182,7 +184,7 @@ export default function UserOrdersPage() {
                 </div>
                 <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-[color:var(--kh-line)] pt-3 text-xs">
                   <span className="text-stone-500 dark:text-stone-400">
-                    Harvest: {formatDate(order.harvestDate)}
+                    {t("labelHarvest")} {formatDate(order.harvestDate)}
                   </span>
                   <div className="flex items-center gap-1.5">
                     <StatusBadge status={order.status} />
@@ -198,13 +200,13 @@ export default function UserOrdersPage() {
               <table className="w-full text-left text-xs">
                 <thead className="border-b border-[color:var(--kh-line)] bg-stone-50/80 text-[11px] font-black uppercase tracking-[0.08em] text-stone-500 dark:bg-white/[0.03] dark:text-stone-400">
                   <tr>
-                    <th className="px-4 py-3.5">Harvest Batch</th>
-                    <th className="px-4 py-3.5">Farm</th>
-                    <th className="px-4 py-3.5">Qty</th>
-                    <th className="px-4 py-3.5">Total</th>
-                    <th className="px-4 py-3.5">Harvest Date</th>
-                    <th className="px-4 py-3.5">Order Status</th>
-                    <th className="px-4 py-3.5">Payment</th>
+                    <th className="px-4 py-3.5">{t("colHarvestBatch")}</th>
+                    <th className="px-4 py-3.5">{t("colFarm")}</th>
+                    <th className="px-4 py-3.5">{t("colQty")}</th>
+                    <th className="px-4 py-3.5">{t("colTotal")}</th>
+                    <th className="px-4 py-3.5">{t("colHarvestDate")}</th>
+                    <th className="px-4 py-3.5">{t("colOrderStatus")}</th>
+                    <th className="px-4 py-3.5">{t("colPayment")}</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[color:var(--kh-line)]">
