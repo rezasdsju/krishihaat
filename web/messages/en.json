@@ -501,5 +501,31 @@
     "emptyRevenue": "No validated revenue records yet.",
     "loadError": "Could not load platform analytics.",
     "tryAgain": "Try again"
+  },
+  "AdminUsers": {
+    "title": "Users & Operator Verification",
+    "subtitle": "Review registered accounts, filter by role, and verify farmer group operators.",
+    "loadError": "Could not load users.",
+    "tryAgain": "Try again",
+    "emptyTitle": "No users match this role",
+    "filterAll": "All Roles",
+    "filterBuyers": "Buyers",
+    "filterOperators": "Operators",
+    "filterAdmins": "Admins",
+    "verifySuccessVerified": "Operator verified",
+    "verifySuccessUnverified": "Operator unverified",
+    "verifyUpdateFailed": "Verification update failed",
+    "verifyLoadError": "Could not update operator verification.",
+    "colUser": "User",
+    "colEmail": "Email",
+    "colRole": "Role",
+    "colDistrict": "District",
+    "colJoined": "Joined",
+    "colVerification": "Verification",
+    "colAction": "Action",
+    "verified": "Verified",
+    "pending": "Pending",
+    "verify": "Verify",
+    "unverify": "Unverify"
   }
 }

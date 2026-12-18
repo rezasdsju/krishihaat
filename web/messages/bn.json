@@ -501,5 +501,31 @@
     "emptyRevenue": "এখনো কোনো যাচাইকৃত আয় রেকর্ড নেই।",
     "loadError": "প্ল্যাটফর্ম বিশ্লেষণ লোড করা যায়নি।",
     "tryAgain": "আবার চেষ্টা করুন"
+  },
+  "AdminUsers": {
+    "title": "ইউজার ও অপারেটর যাচাই",
+    "subtitle": "নিবন্ধিত অ্যাকাউন্ট রিভিউ করুন, রোল অনুযায়ী ফিল্টার করুন এবং ফার্ম গ্রুপ অপারেটর যাচাই করুন।",
+    "loadError": "ইউজার লোড করা যায়নি।",
+    "tryAgain": "আবার চেষ্টা করুন",
+    "emptyTitle": "এই রোলে কোনো ইউজার মিলছে না",
+    "filterAll": "সব রোল",
+    "filterBuyers": "কেনারা",
+    "filterOperators": "অপারেটর",
+    "filterAdmins": "অ্যাডমিন",
+    "verifySuccessVerified": "অপারেটর যাচাই হয়েছে",
+    "verifySuccessUnverified": "অপারেটর যাচাই বাতিল হয়েছে",
+    "verifyUpdateFailed": "যাচাই আপডেট ব্যর্থ হয়েছে",
+    "verifyLoadError": "অপারেটর যাচাই আপডেট করা যায়নি।",
+    "colUser": "ইউজার",
+    "colEmail": "ইমেইল",
+    "colRole": "রোল",
+    "colDistrict": "জেলা",
+    "colJoined": "যোগ দেওয়া",
+    "colVerification": "যাচাই",
+    "colAction": "কাজ",
+    "verified": "যাচাই হয়েছে",
+    "pending": "পেন্ডিং",
+    "verify": "যাচাই করুন",
+    "unverify": "যাচাই বাতিল"
   }
 }
