@@ -352,6 +352,19 @@
     "lightTheme": "লাইট থিম",
     "darkTheme": "ডার্ক থিম"
   },
+  "StatusBadge": {
+    "open": "খোলা",
+    "confirmed": "নিশ্চিত",
+    "paid": "পরিশোধিত",
+    "valid": "বৈধ",
+    "dispatched": "পাঠানো হয়েছে",
+    "delivered": "সম্পন্ন",
+    "pending": "পেন্ডিং",
+    "unpaid": "অপরিশোধিত",
+    "refundPending": "রিফান্ড পেন্ডিং",
+    "cancelled": "বাতিল",
+    "failed": "ব্যর্থ"
+  },
   "OperatorBatchOrders": {
     "back": "আমার ব্যাচে ফেরান",
     "title": "কেনারা অর্ডার",

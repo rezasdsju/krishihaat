@@ -352,6 +352,19 @@
     "lightTheme": "Light theme",
     "darkTheme": "Dark theme"
   },
+  "StatusBadge": {
+    "open": "Open",
+    "confirmed": "Confirmed",
+    "paid": "Paid",
+    "valid": "Valid",
+    "dispatched": "Dispatched",
+    "delivered": "Delivered",
+    "pending": "Pending",
+    "unpaid": "Unpaid",
+    "refundPending": "Refund Pending",
+    "cancelled": "Cancelled",
+    "failed": "Failed"
+  },
   "OperatorBatchOrders": {
     "back": "Back to My Batches",
     "title": "Buyer Orders",
