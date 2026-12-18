@@ -5,10 +5,8 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import {
-  ArrowLeft,
   ArrowRight,
   CheckCircle2,
-  Info,
   LoaderCircle,
   Mail,
   ShieldCheck,
@@ -22,6 +20,7 @@ import AuthToast, {
 } from "@/components/auth/AuthToast";
 import PasswordInput from "@/components/auth/PasswordInput";
 import { authClient } from "@/lib/auth-client";
+import { getDashboardHomePath } from "@/lib/roles";
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
@@ -68,6 +67,13 @@ export default function LoginForm() {
   const [signedIn, setSignedIn] = useState(false);
   const [toast, setToast] = useState<AuthToastState | null>(null);
   const toastId = useRef(1);
+  const { data: session } = authClient.useSession();
+
+  useEffect(() => {
+    if (session?.user && !signedIn) {
+      router.replace(safeNext ?? getDashboardHomePath(session.user.role));
+    }
+  }, [session, signedIn, safeNext, router]);
 
   const showToast = useCallback(
     (tone: AuthToastTone, title: string, description?: string) => {
@@ -149,15 +155,16 @@ export default function LoginForm() {
         throw new Error("Unable to create the API session");
       }
 
+      const tokenPayload = (await tokenResponse.json().catch(() => null)) as {
+        user?: { role?: string };
+      } | null;
+      const targetPath =
+        safeNext ?? getDashboardHomePath(tokenPayload?.user?.role);
+
       setLoading(false);
       setSignedIn(true);
       showToast("success", t("loginSuccess"), t("loginSuccessReal"));
-
-      if (safeNext) {
-        window.setTimeout(() => router.push(safeNext), 1200);
-      } else {
-        window.setTimeout(() => router.push("/batches"), 1200);
-      }
+      window.setTimeout(() => router.push(targetPath), 900);
     } catch (error) {
       setLoading(false);
       showToast(
@@ -173,7 +180,7 @@ export default function LoginForm() {
     setLoading(true);
     await authClient.signIn.social({
       provider: "google",
-      callbackURL: safeNext ?? "/batches",
+      callbackURL: safeNext ?? "/dashboard/user",
       errorCallbackURL: "/login?error=oauth",
     });
   };
@@ -220,30 +227,12 @@ export default function LoginForm() {
                 {t("loginSuccess")}
               </h2>
               <p className="mt-2 text-sm leading-7 text-stone-600 dark:text-stone-400">
-                {t("loginSuccessPreview")}
+                {t("loginSuccessReal")}
               </p>
 
-              {safeNext ? (
-                <p className="mt-5 inline-flex items-center gap-2 rounded-full border border-emerald-700/15 bg-white/70 px-4 py-2.5 text-xs font-bold text-emerald-800 dark:border-lime-300/15 dark:bg-white/[0.04] dark:text-lime-200">
-                  <LoaderCircle aria-hidden="true" className="size-4 animate-spin" />
-                  {t("redirecting")}
-                </p>
-              ) : (
-                <div className="mt-6 flex flex-col gap-2.5 sm:flex-row">
-                  <Link href="/batches" className="kh-btn-primary min-h-12 flex-1 text-sm">
-                    {t("successExplore")}
-                    <ArrowRight aria-hidden="true" className="size-4" />
-                  </Link>
-                  <Link href="/" className="kh-btn-secondary min-h-12 flex-1 text-sm">
-                    <ArrowLeft aria-hidden="true" className="size-4" />
-                    {t("backHome")}
-                  </Link>
-                </div>
-              )}
-
-              <p className="mt-5 flex items-start gap-2 border-t border-emerald-700/10 pt-4 text-[11px] font-medium leading-5 text-stone-500 dark:border-lime-300/10 dark:text-stone-400">
-                <Info aria-hidden="true" className="mt-0.5 size-3.5 shrink-0" />
-                {t("previewDetailNote")}
+              <p className="mt-5 inline-flex items-center gap-2 rounded-full border border-emerald-700/15 bg-white/70 px-4 py-2.5 text-xs font-bold text-emerald-800 dark:border-lime-300/15 dark:bg-white/[0.04] dark:text-lime-200">
+                <LoaderCircle aria-hidden="true" className="size-4 animate-spin" />
+                {t("redirecting")}
               </p>
             </motion.div>
           ) : (
