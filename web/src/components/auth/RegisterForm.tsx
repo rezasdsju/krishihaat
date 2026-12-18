@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useRef, useState, type FormEvent } from "react";
+import { useRouter } from "next/navigation";
+import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import {
   ArrowRight,
@@ -28,6 +29,7 @@ import AuthToast, {
 import PasswordInput from "@/components/auth/PasswordInput";
 import { BANGLADESH_DISTRICTS } from "@/data/districts";
 import { authClient } from "@/lib/auth-client";
+import { getDashboardHomePath } from "@/lib/roles";
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const BD_PHONE_PATTERN = /^(?:\+8801|01)[3-9]\d{8}$/;
@@ -75,8 +77,10 @@ function GoogleIcon() {
 }
 
 export default function RegisterForm() {
+  const router = useRouter();
   const reduceMotion = useReducedMotion();
   const t = useTranslations("Auth");
+  const { data: session } = authClient.useSession();
 
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
@@ -90,6 +94,12 @@ export default function RegisterForm() {
   const [created, setCreated] = useState(false);
   const [toast, setToast] = useState<AuthToastState | null>(null);
   const toastId = useRef(1);
+
+  useEffect(() => {
+    if (session?.user && !created) {
+      router.replace(getDashboardHomePath(session.user.role));
+    }
+  }, [session, created, router]);
 
   const showToast = useCallback(
     (tone: AuthToastTone, title: string, description?: string) => {
@@ -223,9 +233,17 @@ export default function RegisterForm() {
         throw new Error(result.message || result.error?.message || "Unable to create account");
       }
 
+      const targetPath = getDashboardHomePath(
+        accountType === "operator" ? "operator" : "user",
+      );
+
       setLoading(false);
       setCreated(true);
       showToast("success", t("registerSuccess"), t("registerSuccessReal"));
+      window.setTimeout(() => {
+        router.push(targetPath);
+        router.refresh();
+      }, 900);
     } catch (error) {
       setLoading(false);
       showToast(
@@ -241,22 +259,9 @@ export default function RegisterForm() {
     setLoading(true);
     await authClient.signIn.social({
       provider: "google",
-      callbackURL: "/batches",
+      callbackURL: "/dashboard/user",
       errorCallbackURL: "/register?error=oauth",
     });
-  };
-
-  const resetForm = () => {
-    setFullName("");
-    setEmail("");
-    setPassword("");
-    setPhone("");
-    setDistrict("");
-    setAccountType("buyer");
-    setFarmName("");
-    setErrors({});
-    setLoading(false);
-    setCreated(false);
   };
 
   return (
@@ -305,28 +310,9 @@ export default function RegisterForm() {
                   : t("successBuyerText")}
               </p>
 
-              <div className="mt-6 flex flex-col gap-2.5">
-                <Link href="/batches" className="kh-btn-primary min-h-12 text-sm">
-                  {t("successExplore")}
-                  <ArrowRight aria-hidden="true" className="size-4" />
-                </Link>
-                <div className="grid gap-2.5 sm:grid-cols-2">
-                  <Link href="/login" className="kh-btn-secondary min-h-12 text-sm">
-                    {t("successSignIn")}
-                  </Link>
-                  <button
-                    type="button"
-                    onClick={resetForm}
-                    className="kh-btn-secondary min-h-12 text-sm"
-                  >
-                    {t("successCreateAnother")}
-                  </button>
-                </div>
-              </div>
-
-              <p className="mt-5 flex items-start gap-2 border-t border-emerald-700/10 pt-4 text-[11px] font-medium leading-5 text-stone-500 dark:border-lime-300/10 dark:text-stone-400">
-                <Info aria-hidden="true" className="mt-0.5 size-3.5 shrink-0" />
-                {t("previewDetailNote")}
+              <p className="mt-5 inline-flex items-center gap-2 rounded-full border border-emerald-700/15 bg-white/70 px-4 py-2.5 text-xs font-bold text-emerald-800 dark:border-lime-300/15 dark:bg-white/[0.04] dark:text-lime-200">
+                <LoaderCircle aria-hidden="true" className="size-4 animate-spin" />
+                {t("redirecting")}
               </p>
             </motion.div>
           ) : (
