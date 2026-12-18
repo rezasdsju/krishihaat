@@ -11,6 +11,7 @@
     "about": "About us",
     "login": "Log in",
     "register": "Join KrishiHaat",
+    "dashboard": "Dashboard",
     "logout": "Sign out",
     "accountPreview": "Open account menu for {name}",
     "accountTooltip": "View account details",

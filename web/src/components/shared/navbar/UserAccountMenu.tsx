@@ -1,10 +1,12 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
   BadgeCheck,
   ChevronDown,
+  LayoutDashboard,
   LogOut,
   Mail,
   MapPin,
@@ -15,6 +17,7 @@ import {
 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { authClient } from "@/lib/auth-client";
+import { getDashboardHomePath } from "@/lib/roles";
 
 type AuthSession = typeof authClient.$Infer.Session;
 
@@ -41,6 +44,7 @@ export default function UserAccountMenu({
       : user.role === "admin"
         ? "roleAdmin"
         : "roleBuyer";
+  const dashboardHref = getDashboardHomePath(user.role);
 
   useEffect(() => {
     if (!open) return;
@@ -205,6 +209,15 @@ export default function UserAccountMenu({
                 {t("signOutError")}
               </p>
             )}
+
+            <Link
+              href={dashboardHref}
+              onClick={() => setOpen(false)}
+              className="flex min-h-10 w-full items-center justify-center gap-2 rounded-2xl border border-[color:var(--kh-line)] bg-stone-50/80 px-4 text-xs font-black text-[#12362b] transition hover:border-emerald-700/30 hover:bg-emerald-50/70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700 dark:bg-white/[0.04] dark:text-stone-100 dark:hover:border-lime-300/30 dark:hover:bg-white/[0.08]"
+            >
+              <LayoutDashboard aria-hidden="true" className="size-3.5" />
+              {t("dashboard")}
+            </Link>
 
             <button
               type="button"
