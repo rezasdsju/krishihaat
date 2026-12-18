@@ -412,5 +412,19 @@
     "colMethod": "Method",
     "colStatus": "Status",
     "colDate": "Date"
+  },
+  "UserOverview": {
+    "title": "Buyer Overview",
+    "subtitle": "Track your pre-orders, active harvests, and spending in one place.",
+    "browseHarvests": "Browse Harvests",
+    "recentOrders": "Recent Orders",
+    "viewAllOrders": "View all orders",
+    "emptyOrders": "You have not placed any pre-orders yet.",
+    "overviewError": "Could not load your dashboard overview.",
+    "tryAgain": "Try again",
+    "statTotalOrders": "Total Orders",
+    "statActiveOrders": "Active Orders",
+    "statTotalKgPurchased": "Total Kg Purchased",
+    "statTotalSpent": "Total Spent"
   }
 }

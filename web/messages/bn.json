@@ -412,5 +412,19 @@
     "colMethod": "পদ্ধতি",
     "colStatus": "স্থিতি",
     "colDate": "তারিখ"
+  },
+  "UserOverview": {
+    "title": "ক্রেতা ওভারভিউ",
+    "subtitle": "আপনার প্রি-অর্ডার, চলমান ফসল ও ব্যয় এক জায়গায় দেখুন।",
+    "browseHarvests": "ফসল দেখুন",
+    "recentOrders": "সাম্প্রতিক অর্ডার",
+    "viewAllOrders": "সব অর্ডার দেখুন",
+    "emptyOrders": "এখনো কোনো প্রি-অর্ডার আপনি দেননি।",
+    "overviewError": "আপনার ড্যাশবোর্ড ওভারভিউ লোড করা যায়নি।",
+    "tryAgain": "আবার চেষ্টা করুন",
+    "statTotalOrders": "মোট অর্ডার",
+    "statActiveOrders": "সক্রিয় অর্ডার",
+    "statTotalKgPurchased": "মোট কেজি কিনেছেন",
+    "statTotalSpent": "মোট খরচ"
   }
 }
