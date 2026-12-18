@@ -9,6 +9,7 @@ import orderRouter from "./modules/order/order.routes.js";
 import paymentRouter from "./modules/payment/payment.routes.js";
 import paymentsRouter from "./modules/payment/payments.routes.js";
 import aiRouter from "./modules/ai/ai.routes.js";
+import userRouter from "./modules/user/user.routes.js";
 import adminRouter from "./modules/admin/admin.routes.js";
 import operatorRouter from "./modules/operator/operator.routes.js";
 export function createApp(clientOrigin: string): Express {
@@ -31,6 +32,7 @@ export function createApp(clientOrigin: string): Express {
   app.use("/api/payment", paymentRouter);
   app.use("/api/payments", paymentsRouter);
   app.use("/api/ai", aiRouter);
+  app.use("/api/users", userRouter);
   app.use("/api/operator", operatorRouter);
   app.use("/api/admin", adminRouter);
 
