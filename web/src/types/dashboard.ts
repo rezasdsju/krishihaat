@@ -88,3 +88,15 @@ export interface OperatorBatchSummary {
   farmName: string;
   operatorName: string;
 }
+
+export interface OperatorStats {
+  totalBatches: number;
+  openBatches: number;
+  totalKgSold: number;
+  totalRevenue: number;
+}
+
+export interface OperatorProfile {
+  isVerified: boolean;
+  farmName: string;
+}
