@@ -9,5 +9,8 @@ export function getServerEnv() {
     sslCommerzStorePass: process.env.SSLCOMMERZ_STORE_PASS?.trim(),
     sslCommerzIsLive:
       process.env.SSLCOMMERZ_STORE_IS_LIVE?.trim().toLowerCase() === "true",
+    geminiApiKey: process.env.GEMINI_API_KEY?.trim(),
+    geminiModel:
+      process.env.GEMINI_AI_MODEL?.trim() || "gemini-2.0-flash",
   };
 }
