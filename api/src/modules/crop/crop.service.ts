@@ -11,6 +11,10 @@ export function listActiveCrops() {
     .lean();
 }
 
+export function listAllCrops() {
+  return CropModel.find().sort({ name: 1 }).lean();
+}
+
 export function createCrop(input: CreateCropInput) {
   return CropModel.create(input);
 }

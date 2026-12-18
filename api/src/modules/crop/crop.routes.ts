@@ -3,6 +3,7 @@ import {
   createCrop,
   deleteCrop,
   getActiveCrops,
+  getAllCrops,
   updateCrop,
   updateCropStatus,
 } from "./crop.controller.js";
@@ -14,6 +15,7 @@ import {
 const router = Router();
 
 router.get("/", getActiveCrops);
+router.get("/all", verifyToken, verifyAdmin, getAllCrops);
 router.post("/", verifyToken, verifyAdmin, createCrop);
 router.patch("/:id/status", verifyToken, verifyAdmin, updateCropStatus);
 router.patch("/:id", verifyToken, verifyAdmin, updateCrop);

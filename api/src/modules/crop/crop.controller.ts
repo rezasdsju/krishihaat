@@ -3,6 +3,7 @@ import {
   createCrop as createCropService,
   deleteCrop as deleteCropService,
   listActiveCrops,
+  listAllCrops,
   updateCrop as updateCropService,
   updateCropStatus as updateCropStatusService,
 } from "./crop.service.js";
@@ -14,6 +15,15 @@ import {
 } from "./crop.validation.js";
 export const getActiveCrops: RequestHandler = async (_req, res) => {
   const crops = await listActiveCrops();
+
+  res.status(200).json({
+    success: true,
+    data: crops,
+  });
+};
+
+export const getAllCrops: RequestHandler = async (_req, res) => {
+  const crops = await listAllCrops();
 
   res.status(200).json({
     success: true,
