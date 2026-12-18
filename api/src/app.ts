@@ -5,10 +5,12 @@ import healthRouter from "./modules/health/health.routes.js";
 import authRouter from "./modules/auth/auth.routes.js";
 import cropRouter from "./modules/crop/crop.routes.js";
 import batchRouter from "./modules/batch/batch.routes.js";
+import orderRouter from "./modules/order/order.routes.js";
 import adminRouter from "./modules/admin/admin.routes.js";
 import operatorRouter from "./modules/operator/operator.routes.js";
 export function createApp(clientOrigin: string): Express {
   const app = express();
+  app.set("trust proxy", 1);
 
   app.use(
     cors({
@@ -16,11 +18,13 @@ export function createApp(clientOrigin: string): Express {
     }),
   );
   app.use(express.json());
+  app.use(express.urlencoded({ extended: true }));
 
   app.use("/health", healthRouter);
   app.use("/api/auth", authRouter);
   app.use("/api/crops", cropRouter);
   app.use("/api/batches", batchRouter);
+  app.use("/api/orders", orderRouter);
   app.use("/api/operator", operatorRouter);
   app.use("/api/admin", adminRouter);
 
