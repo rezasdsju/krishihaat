@@ -391,5 +391,26 @@
     "statOpenBatches": "Open Batches",
     "statTotalKgSold": "Total Kg Sold",
     "statTotalRevenue": "Total Revenue"
+  },
+  "AdminTransactions": {
+    "title": "Transactions",
+    "subtitle": "Read-only overview of every SSLCommerz payment across the platform.",
+    "totalValidRevenue": "Total Valid Revenue",
+    "paymentRecords": "Payment Records",
+    "filterAll": "All",
+    "filterValid": "Valid",
+    "filterFailed": "Failed",
+    "filterCancelled": "Cancelled",
+    "emptyTitle": "No payments match this status",
+    "errorTitle": "Could not load payments.",
+    "tryAgain": "Try again",
+    "colTransactionId": "Transaction ID",
+    "colBuyer": "Buyer",
+    "colOperator": "Operator",
+    "colCrop": "Crop",
+    "colAmount": "Amount",
+    "colMethod": "Method",
+    "colStatus": "Status",
+    "colDate": "Date"
   }
 }

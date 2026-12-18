@@ -391,5 +391,26 @@
     "statOpenBatches": "খোলা ব্যাচ",
     "statTotalKgSold": "মোট বিক্রিত কেজি",
     "statTotalRevenue": "মোট আয়"
+  },
+  "AdminTransactions": {
+    "title": "লেনদেন",
+    "subtitle": "প্ল্যাটফর্মের প্রতিটি SSLCommerz পেমেন্টের পড়ার-শুধু ওভারভিউ।",
+    "totalValidRevenue": "সক্রিয় বৈধ আয়",
+    "paymentRecords": "পেমেন্ট রেকর্ড",
+    "filterAll": "সব",
+    "filterValid": "বৈধ",
+    "filterFailed": "ব্যর্থ",
+    "filterCancelled": "বাতিল",
+    "emptyTitle": "এই স্ট্যাটাসে কোনো পেমেন্ট নেই",
+    "errorTitle": "পেমেন্ট লোড করা যায়নি।",
+    "tryAgain": "আবার চেষ্টা করুন",
+    "colTransactionId": "লেনদেন আইডি",
+    "colBuyer": "কেনারা",
+    "colOperator": "অপারেটর",
+    "colCrop": "ফসল",
+    "colAmount": "পরিমাণ",
+    "colMethod": "পদ্ধতি",
+    "colStatus": "স্থিতি",
+    "colDate": "তারিখ"
   }
 }
