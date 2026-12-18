@@ -273,3 +273,25 @@ export async function updateBatchStatus(
 
   return { status: "updated" as const, batch };
 }
+
+export async function listBatchOrders(id: string, operatorEmail: string) {
+  const batch = await BatchModel.findOne({
+    _id: id,
+    operatorEmail,
+  })
+    .select("_id")
+    .lean();
+
+  if (!batch) {
+    return { status: "not_found" as const };
+  }
+
+  const orders = await OrderModel.find({
+    batchId: id,
+    operatorEmail,
+  })
+    .sort({ createdAt: -1, _id: -1 })
+    .lean();
+
+  return { status: "ok" as const, orders };
+}

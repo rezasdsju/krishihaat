@@ -3,6 +3,7 @@ import {
   createBatch as createBatchService,
   deleteBatch as deleteBatchService,
   getBatchById as getBatchByIdService,
+  listBatchOrders as listBatchOrdersService,
   listBatches as listBatchesService,
   updateBatch as updateBatchService,
   updateBatchStatus as updateBatchStatusService,
@@ -313,5 +314,42 @@ export const updateBatchStatus: RequestHandler = async (req, res) => {
   res.status(200).json({
     success: true,
     data: result.batch,
+  });
+};
+
+export const listBatchOrders: RequestHandler = async (req, res) => {
+  const idResult = batchIdSchema.safeParse(req.params.id);
+
+  if (!idResult.success) {
+    res.status(400).json({
+      success: false,
+      message: "Invalid batch ID",
+    });
+    return;
+  }
+
+  const operator = req.user;
+
+  if (!operator) {
+    res.status(401).json({
+      success: false,
+      message: "Authentication is required",
+    });
+    return;
+  }
+
+  const result = await listBatchOrdersService(idResult.data, operator.email);
+
+  if (result.status === "not_found") {
+    res.status(404).json({
+      success: false,
+      message: "Batch not found",
+    });
+    return;
+  }
+
+  res.status(200).json({
+    success: true,
+    orders: result.orders,
   });
 };
