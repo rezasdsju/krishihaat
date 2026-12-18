@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { useTranslations } from "next-intl";
 import { BadgeCheck, RotateCcw, ShieldOff, Users } from "lucide-react";
 import AuthToast, {
   type AuthToastState,
@@ -8,24 +9,13 @@ import AuthToast, {
 } from "@/components/auth/AuthToast";
 import { ApiError, apiFetch } from "@/lib/api";
 import { ApiAuthError, fetchApiToken } from "@/lib/api-auth";
-
-interface AdminUser {
-  _id: string;
-  name: string;
-  email: string;
-  image?: string;
-  role: "user" | "operator" | "admin";
-  district?: string;
-  farmName?: string;
-  isVerified?: boolean;
-  createdAt?: string;
-}
+import type { AdminUser } from "@/types/dashboard";
 
 const ROLE_FILTERS = [
-  { value: "", label: "All Roles" },
-  { value: "user", label: "Buyers" },
-  { value: "operator", label: "Operators" },
-  { value: "admin", label: "Admins" },
+  { value: "", key: "filterAll" },
+  { value: "user", key: "filterBuyers" },
+  { value: "operator", key: "filterOperators" },
+  { value: "admin", key: "filterAdmins" },
 ] as const;
 
 function formatDate(value?: string): string {
@@ -40,6 +30,7 @@ function formatDate(value?: string): string {
 }
 
 export default function AdminUsersPage() {
+  const t = useTranslations("AdminUsers");
   const [users, setUsers] = useState<AdminUser[]>([]);
   const [roleFilter, setRoleFilter] = useState<string>("");
   const [loading, setLoading] = useState(true);
@@ -83,7 +74,7 @@ export default function AdminUsersPage() {
         setError(
           err instanceof ApiAuthError || err instanceof ApiError
             ? err.message
-            : "Could not load users.",
+            : t("loadError"),
         );
       } finally {
         if (!cancelled) setLoading(false);
@@ -94,7 +85,7 @@ export default function AdminUsersPage() {
     return () => {
       cancelled = true;
     };
-  }, [roleFilter, reloadKey]);
+  }, [roleFilter, reloadKey, t]);
 
   const handleToggleVerify = async (user: AdminUser) => {
     if (user.role !== "operator") return;
@@ -121,16 +112,16 @@ export default function AdminUsersPage() {
       );
       showToast(
         "success",
-        nextVerified ? "Operator verified" : "Operator unverified",
+        nextVerified ? t("verifySuccessVerified") : t("verifySuccessUnverified"),
         `${user.name} (${user.farmName || user.email})`,
       );
     } catch (err) {
       showToast(
         "error",
-        "Verification update failed",
+        t("verifyUpdateFailed"),
         err instanceof ApiAuthError || err instanceof ApiError
           ? err.message
-          : "Could not update operator verification.",
+          : t("verifyLoadError"),
       );
     } finally {
       setBusyId(null);
@@ -143,10 +134,10 @@ export default function AdminUsersPage() {
 
       <div>
         <h1 className="kh-display text-2xl font-bold text-[#12362b] dark:text-stone-50 sm:text-3xl">
-          Users & Operator Verification
+          {t("title")}
         </h1>
         <p className="mt-1 text-sm text-stone-500 dark:text-stone-400">
-          Review registered accounts, filter by role, and verify farmer group operators.
+          {t("subtitle")}
         </p>
       </div>
 
@@ -155,7 +146,7 @@ export default function AdminUsersPage() {
           const active = roleFilter === filter.value;
           return (
             <button
-              key={filter.label}
+              key={filter.value}
               type="button"
               onClick={() => {
                 setLoading(true);
@@ -167,7 +158,7 @@ export default function AdminUsersPage() {
                   : "border border-[color:var(--kh-line)] bg-[color:var(--kh-card)] text-stone-600 hover:border-emerald-700/30 dark:text-stone-300"
               }`}
             >
-              {filter.label}
+              {t(filter.key)}
             </button>
           );
         })}
@@ -197,14 +188,14 @@ export default function AdminUsersPage() {
             className="kh-btn-secondary mt-4 text-xs"
           >
             <RotateCcw aria-hidden="true" className="size-3.5" />
-            Try again
+            {t("tryAgain")}
           </button>
         </div>
       ) : users.length === 0 ? (
         <div className="kh-card rounded-2xl p-8 text-center">
           <Users aria-hidden="true" className="mx-auto size-10 text-stone-400" />
           <h2 className="mt-3 text-base font-black text-[#12362b] dark:text-stone-100">
-            No users match this role
+            {t("emptyTitle")}
           </h2>
         </div>
       ) : (
@@ -213,13 +204,13 @@ export default function AdminUsersPage() {
             <table className="w-full text-left text-xs">
               <thead className="border-b border-[color:var(--kh-line)] bg-stone-50/80 text-[11px] font-black uppercase tracking-[0.08em] text-stone-500 dark:bg-white/[0.03] dark:text-stone-400">
                 <tr>
-                  <th className="px-4 py-3.5">User</th>
-                  <th className="px-4 py-3.5">Email</th>
-                  <th className="px-4 py-3.5">Role</th>
-                  <th className="px-4 py-3.5">District</th>
-                  <th className="px-4 py-3.5">Joined</th>
-                  <th className="px-4 py-3.5">Verification</th>
-                  <th className="px-4 py-3.5">Action</th>
+                  <th className="px-4 py-3.5">{t("colUser")}</th>
+                  <th className="px-4 py-3.5">{t("colEmail")}</th>
+                  <th className="px-4 py-3.5">{t("colRole")}</th>
+                  <th className="px-4 py-3.5">{t("colDistrict")}</th>
+                  <th className="px-4 py-3.5">{t("colJoined")}</th>
+                  <th className="px-4 py-3.5">{t("colVerification")}</th>
+                  <th className="px-4 py-3.5">{t("colAction")}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-[color:var(--kh-line)]">
@@ -282,7 +273,7 @@ export default function AdminUsersPage() {
                                 : "bg-amber-100 text-amber-800 dark:bg-amber-300/15 dark:text-amber-200"
                             }`}
                           >
-                            {user.isVerified ? "Verified" : "Pending"}
+                            {user.isVerified ? t("verified") : t("pending")}
                           </span>
                         ) : (
                           <span className="text-stone-400">—</span>
@@ -303,12 +294,12 @@ export default function AdminUsersPage() {
                             {user.isVerified ? (
                               <>
                                 <ShieldOff aria-hidden="true" className="size-3.5" />
-                                Unverify
+                                {t("unverify")}
                               </>
                             ) : (
                               <>
                                 <BadgeCheck aria-hidden="true" className="size-3.5" />
-                                Verify
+                                {t("verify")}
                               </>
                             )}
                           </button>
