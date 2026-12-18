@@ -482,5 +482,24 @@
     "filterDispatched": "পাঠানো হয়েছে",
     "filterDelivered": "সম্পন্ন",
     "filterCancelled": "বাতিল"
+  },
+  "AdminOverview": {
+    "title": "প্ল্যাটফর্ম বিশ্লেষণ",
+    "subtitle": "অ্যাকাউন্ট, অপারেটর যাচাই, ফসল পরিমাণ ও শ্রেণিভিত্তিক আয় নিরীক্ষণ করুন।",
+    "verifyOperators": "অপারেটর যাচাই করুন",
+    "manageCrops": "ফসল ব্যবস্থাপনা",
+    "totalUsers": "মোট ইউজার",
+    "totalOperators": "মোট অপারেটর",
+    "totalBatches": "মোট ব্যাচ",
+    "totalRevenue": "মোট আয়",
+    "hintRegisteredAccounts": "নিবন্ধিত অ্যাকাউন্ট",
+    "hintWaitingVerification": "{count}টি যাচাইয়ের জন্য অপেক্ষমাণ",
+    "hintAllHarvestListings": "সব হার্ভেস্ট লিস্টিং",
+    "hintValidatedPayments": "যাচাইকৃত অনলাইন পেমেন্ট",
+    "revenueByCategory": "ফসল শ্রেণি অনুযায়ী আয়",
+    "revenueByCategoryHint": "সব ব্যাচের যাচাইকৃত লেনদেন থেকে সমষ্টিগত",
+    "emptyRevenue": "এখনো কোনো যাচাইকৃত আয় রেকর্ড নেই।",
+    "loadError": "প্ল্যাটফর্ম বিশ্লেষণ লোড করা যায়নি।",
+    "tryAgain": "আবার চেষ্টা করুন"
   }
 }

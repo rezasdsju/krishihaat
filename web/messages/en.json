@@ -482,5 +482,24 @@
     "filterDispatched": "Dispatched",
     "filterDelivered": "Delivered",
     "filterCancelled": "Cancelled"
+  },
+  "AdminOverview": {
+    "title": "Platform Analytics",
+    "subtitle": "Monitor accounts, operator verifications, harvest volume, and category revenue.",
+    "verifyOperators": "Verify Operators",
+    "manageCrops": "Manage Crops",
+    "totalUsers": "Total Users",
+    "totalOperators": "Total Operators",
+    "totalBatches": "Total Batches",
+    "totalRevenue": "Total Revenue",
+    "hintRegisteredAccounts": "Registered accounts",
+    "hintWaitingVerification": "{count} waiting for verification",
+    "hintAllHarvestListings": "All harvest listings",
+    "hintValidatedPayments": "Validated online payments",
+    "revenueByCategory": "Revenue by Crop Category",
+    "revenueByCategoryHint": "Aggregated from validated transactions across all batches",
+    "emptyRevenue": "No validated revenue records yet.",
+    "loadError": "Could not load platform analytics.",
+    "tryAgain": "Try again"
   }
 }
