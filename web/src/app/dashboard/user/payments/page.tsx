@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { useTranslations } from "next-intl";
 import { CreditCard, RotateCcw } from "lucide-react";
 import StatusBadge from "@/components/dashboard/StatusBadge";
 import { ApiError, apiFetch } from "@/lib/api";
@@ -19,6 +20,7 @@ function formatDateTime(value: string): string {
 }
 
 export default function UserPaymentsPage() {
+  const t = useTranslations("UserPayments");
   const [payments, setPayments] = useState<BuyerPayment[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -45,7 +47,7 @@ export default function UserPaymentsPage() {
         setError(
           err instanceof ApiAuthError || err instanceof ApiError
             ? err.message
-            : "Could not load your payment history.",
+            : t("loadError"),
         );
       } finally {
         if (!cancelled) setLoading(false);
@@ -56,16 +58,16 @@ export default function UserPaymentsPage() {
     return () => {
       cancelled = true;
     };
-  }, [reloadKey]);
+  }, [reloadKey, t]);
 
   return (
     <div className="space-y-6">
       <div>
         <h1 className="kh-display text-2xl font-bold text-[#12362b] dark:text-stone-50 sm:text-3xl">
-          Payment History
+          {t("title")}
         </h1>
         <p className="mt-1 text-sm text-stone-500 dark:text-stone-400">
-          Review all your online transactions, payment methods, and statuses.
+          {t("subtitle")}
         </p>
       </div>
 
@@ -93,7 +95,7 @@ export default function UserPaymentsPage() {
             className="kh-btn-secondary mt-4 text-xs"
           >
             <RotateCcw aria-hidden="true" className="size-3.5" />
-            Try again
+            {t("tryAgain")}
           </button>
         </div>
       ) : payments.length === 0 ? (
@@ -103,10 +105,10 @@ export default function UserPaymentsPage() {
             className="mx-auto size-10 text-stone-400"
           />
           <h2 className="mt-3 text-base font-black text-[#12362b] dark:text-stone-100">
-            No payments yet
+            {t("emptyTitle")}
           </h2>
           <p className="mt-1 text-xs text-stone-500 dark:text-stone-400">
-            Your payment records will appear here after you place a pre-order.
+            {t("emptyText")}
           </p>
         </div>
       ) : (
@@ -133,7 +135,7 @@ export default function UserPaymentsPage() {
                     ৳{payment.amount} {payment.currency}
                   </span>
                   <span className="text-stone-500 dark:text-stone-400">
-                    {payment.cardType || "SSLCommerz"} · {formatDateTime(payment.createdAt)}
+                    {payment.cardType || t("methodDefault")} · {formatDateTime(payment.createdAt)}
                   </span>
                 </div>
               </article>
@@ -145,12 +147,12 @@ export default function UserPaymentsPage() {
               <table className="w-full text-left text-xs">
                 <thead className="border-b border-[color:var(--kh-line)] bg-stone-50/80 text-[11px] font-black uppercase tracking-[0.08em] text-stone-500 dark:bg-white/[0.03] dark:text-stone-400">
                   <tr>
-                    <th className="px-4 py-3.5">Crop / Batch</th>
-                    <th className="px-4 py-3.5">Transaction ID</th>
-                    <th className="px-4 py-3.5">Amount</th>
-                    <th className="px-4 py-3.5">Method</th>
-                    <th className="px-4 py-3.5">Status</th>
-                    <th className="px-4 py-3.5">Date</th>
+                    <th className="px-4 py-3.5">{t("colCropBatch")}</th>
+                    <th className="px-4 py-3.5">{t("colTransactionId")}</th>
+                    <th className="px-4 py-3.5">{t("colAmount")}</th>
+                    <th className="px-4 py-3.5">{t("colMethod")}</th>
+                    <th className="px-4 py-3.5">{t("colStatus")}</th>
+                    <th className="px-4 py-3.5">{t("colDate")}</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[color:var(--kh-line)]">
