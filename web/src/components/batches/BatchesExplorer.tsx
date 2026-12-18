@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { motion, useReducedMotion } from "motion/react";
 import {
@@ -16,8 +16,9 @@ import {
 } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import BatchCard from "@/components/batches/BatchCard";
-import { MOCK_BATCHES } from "@/data/mockBatches";
 import { BANGLADESH_DISTRICTS } from "@/data/districts";
+import { fetchBatches } from "@/lib/batches";
+import type { Batch } from "@/types/batch";
 
 const PAGE_SIZE = 9;
 
@@ -91,20 +92,34 @@ export default function BatchesExplorer() {
   const currentCategory = searchParams.get("category") ?? "";
   const currentDistrict = searchParams.get("district") ?? "";
   const currentSort = searchParams.get("sort") ?? "";
+  const rawPage = Number.parseInt(searchParams.get("page") ?? "1", 10);
+  const requestedPage = Number.isFinite(rawPage) && rawPage > 0 ? rawPage : 1;
 
-  const pushParams = (
-    updates: Record<string, string | null>,
-    options?: { keepPage?: boolean },
-  ) => {
-    const next = new URLSearchParams(searchParams.toString());
-    for (const [key, value] of Object.entries(updates)) {
-      if (value) next.set(key, value);
-      else next.delete(key);
-    }
-    if (!options?.keepPage) next.delete("page");
-    const query = next.toString();
-    router.push(query ? `${pathname}?${query}` : pathname, { scroll: false });
-  };
+  const [batches, setBatches] = useState<Batch[]>([]);
+  const [total, setTotal] = useState(0);
+  const [totalPages, setTotalPages] = useState(1);
+  const [activePage, setActivePage] = useState(1);
+  const [isLoading, setIsLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const [reloadKey, setReloadKey] = useState(0);
+  const [openBatchCount, setOpenBatchCount] = useState<number | null>(null);
+
+  const pushParams = useCallback(
+    (
+      updates: Record<string, string | null>,
+      options?: { keepPage?: boolean },
+    ) => {
+      const next = new URLSearchParams(searchParams.toString());
+      for (const [key, value] of Object.entries(updates)) {
+        if (value) next.set(key, value);
+        else next.delete(key);
+      }
+      if (!options?.keepPage) next.delete("page");
+      const query = next.toString();
+      router.push(query ? `${pathname}?${query}` : pathname, { scroll: false });
+    },
+    [pathname, router, searchParams],
+  );
 
   const handleSearchSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -117,51 +132,80 @@ export default function BatchesExplorer() {
     router.push(pathname, { scroll: false });
   };
 
-  const filteredBatches = useMemo(() => {
-    const query = currentSearch.trim().toLowerCase();
+  useEffect(() => {
+    const controller = new AbortController();
 
-    const result = MOCK_BATCHES.filter((batch) => {
-      if (batch.status !== "open") return false;
-      if (currentCategory && batch.category.en !== currentCategory) return false;
-      if (currentDistrict && batch.district.en !== currentDistrict) return false;
-      if (query) {
-        const haystack = [
-          batch.title.en,
-          batch.title.bn,
-          batch.crop.en,
-          batch.crop.bn,
-          batch.farm.en,
-          batch.farm.bn,
-          batch.district.en,
-          batch.district.bn,
-        ]
-          .join(" ")
-          .toLowerCase();
-        if (!haystack.includes(query)) return false;
+    async function loadBatches() {
+      setIsLoading(true);
+      setLoadError(null);
+
+      try {
+        const result = await fetchBatches(
+          {
+            search: currentSearch || undefined,
+            category: currentCategory || undefined,
+            district: currentDistrict || undefined,
+            sort: currentSort || undefined,
+            page: requestedPage,
+            limit: PAGE_SIZE,
+          },
+          controller.signal,
+        );
+
+        if (controller.signal.aborted) return;
+
+        const maxPage = Math.max(1, result.totalPages);
+
+        if (result.total > 0 && requestedPage > maxPage) {
+          pushParams({ page: String(maxPage) }, { keepPage: true });
+          return;
+        }
+
+        setBatches(result.batches);
+        setTotal(result.total);
+        setTotalPages(maxPage);
+        setActivePage(Math.min(Math.max(1, result.page), maxPage));
+      } catch (error) {
+        if (controller.signal.aborted) return;
+        setBatches([]);
+        setTotal(0);
+        setTotalPages(1);
+        setActivePage(1);
+        setLoadError(
+          error instanceof Error ? error.message : "Unable to load batches",
+        );
+      } finally {
+        if (!controller.signal.aborted) setIsLoading(false);
       }
-      return true;
-    });
+    }
 
-    return [...result].sort((a, b) => {
-      if (currentSort === "price-asc") return a.price - b.price;
-      if (currentSort === "price-desc") return b.price - a.price;
-      if (currentSort === "harvest-asc") {
-        return new Date(a.harvestDate).getTime() - new Date(b.harvestDate).getTime();
-      }
-      return a.id - b.id;
-    });
-  }, [currentSearch, currentCategory, currentDistrict, currentSort]);
+    void loadBatches();
 
-  const totalPages = Math.max(1, Math.ceil(filteredBatches.length / PAGE_SIZE));
-  const requestedPage = Number.parseInt(searchParams.get("page") ?? "1", 10);
-  const currentPage = Math.min(
-    totalPages,
-    Math.max(1, Number.isFinite(requestedPage) ? requestedPage : 1),
-  );
-  const pagedBatches = filteredBatches.slice(
-    (currentPage - 1) * PAGE_SIZE,
-    currentPage * PAGE_SIZE,
-  );
+    return () => controller.abort();
+  }, [
+    currentSearch,
+    currentCategory,
+    currentDistrict,
+    currentSort,
+    requestedPage,
+    reloadKey,
+    pushParams,
+  ]);
+
+  useEffect(() => {
+    const controller = new AbortController();
+
+    fetchBatches({ page: 1, limit: 1 }, controller.signal)
+      .then((result) => {
+        if (!controller.signal.aborted) setOpenBatchCount(result.total);
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) setOpenBatchCount(null);
+      });
+
+    return () => controller.abort();
+  }, []);
+
   const hasActiveFilters = Boolean(
     currentSearch || currentCategory || currentDistrict || currentSort,
   );
@@ -222,7 +266,7 @@ export default function BatchesExplorer() {
               <div className="mt-4 grid grid-cols-2 gap-2.5">
                 <div className="rounded-2xl bg-black/20 p-3">
                   <strong className="kh-display block text-3xl font-bold text-lime-300">
-                    {MOCK_BATCHES.filter((b) => b.status === "open").length}
+                    {openBatchCount ?? "—"}
                   </strong>
                   <span className="mt-1 block text-[10px] font-semibold text-emerald-50/60">
                     Open batches
@@ -230,7 +274,7 @@ export default function BatchesExplorer() {
                 </div>
                 <div className="rounded-2xl bg-black/20 p-3">
                   <strong className="kh-display block text-3xl font-bold text-lime-300">
-                    64
+                    {BANGLADESH_DISTRICTS.length}
                   </strong>
                   <span className="mt-1 block text-[10px] font-semibold text-emerald-50/60">
                     Districts
@@ -379,18 +423,81 @@ export default function BatchesExplorer() {
             </div>
           </motion.div>
 
-          <div className="mb-6 mt-8 flex flex-wrap items-center justify-between gap-3">
-            <p className="text-sm font-bold text-[color:var(--kh-ink)]">
-              {t("results", { count: filteredBatches.length })}
-            </p>
-            <p className="text-xs font-semibold text-stone-500 dark:text-stone-400">
-              {t("pageOf", { page: currentPage, totalPages })}
-            </p>
-          </div>
+          {!loadError && (
+            <div className="mb-6 mt-8 flex flex-wrap items-center justify-between gap-3">
+              <p className="text-sm font-bold text-[color:var(--kh-ink)]">
+                {isLoading ? t("loading") : t("results", { count: total })}
+              </p>
+              {!isLoading && (
+                <p className="text-xs font-semibold text-stone-500 dark:text-stone-400">
+                  {t("pageOf", { page: activePage, totalPages })}
+                </p>
+              )}
+            </div>
+          )}
 
-          {pagedBatches.length > 0 ? (
+          {isLoading ? (
+            <div
+              role="status"
+              aria-live="polite"
+              aria-label={t("loading")}
+              className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 lg:gap-6"
+            >
+              <span className="sr-only">{t("loading")}</span>
+              {Array.from({ length: 6 }).map((_, index) => (
+                <div
+                  key={index}
+                  className="kh-card overflow-hidden rounded-[1.75rem]"
+                >
+                  <div className="aspect-[16/10] animate-pulse bg-stone-200/70 dark:bg-white/[0.06]" />
+                  <div className="space-y-3 p-5">
+                    <div className="h-5 w-3/4 animate-pulse rounded-full bg-stone-200/70 dark:bg-white/[0.06]" />
+                    <div className="h-3 w-1/2 animate-pulse rounded-full bg-stone-200/60 dark:bg-white/[0.04]" />
+                    <div className="h-1.5 w-full animate-pulse rounded-full bg-stone-200/60 dark:bg-white/[0.04]" />
+                    <div className="flex items-center justify-between pt-3">
+                      <div className="h-7 w-20 animate-pulse rounded-full bg-stone-200/70 dark:bg-white/[0.06]" />
+                      <div className="h-10 w-28 animate-pulse rounded-full bg-stone-200/70 dark:bg-white/[0.06]" />
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          ) : loadError ? (
+            <motion.div
+              role="alert"
+              initial={reduceMotion ? false : { opacity: 0, y: 18 }}
+              animate={{ opacity: 1, y: 0 }}
+              className="kh-card mt-8 flex flex-col items-center rounded-[2rem] px-6 py-16 text-center"
+            >
+              <div className="relative mb-5 flex size-24 items-center justify-center rounded-[1.75rem] bg-rose-50 text-rose-700 dark:bg-rose-400/10 dark:text-rose-300">
+                <PackageOpen aria-hidden="true" className="size-10" />
+                <span className="absolute -right-2 -top-2 flex size-8 items-center justify-center rounded-full bg-rose-100 text-rose-700 dark:bg-rose-400/15 dark:text-rose-300">
+                  <X aria-hidden="true" className="size-4" />
+                </span>
+              </div>
+              <h2 className="kh-display text-2xl font-bold text-[color:var(--kh-ink)]">
+                {t("errorTitle")}
+              </h2>
+              <p className="mt-2 max-w-md text-sm leading-6 text-stone-500 dark:text-stone-400">
+                {t("errorText")}
+              </p>
+              {loadError && (
+                <p className="mt-2 max-w-md text-xs leading-5 text-stone-400 dark:text-stone-500">
+                  {loadError}
+                </p>
+              )}
+              <button
+                type="button"
+                onClick={() => setReloadKey((key) => key + 1)}
+                className="kh-btn-primary mt-6"
+              >
+                <RotateCcw aria-hidden="true" className="size-4" />
+                {t("retry")}
+              </button>
+            </motion.div>
+          ) : batches.length > 0 ? (
             <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 lg:gap-6">
-              {pagedBatches.map((batch, index) => (
+              {batches.map((batch, index) => (
                 <BatchCard key={batch.id} batch={batch} index={index} />
               ))}
             </div>
@@ -419,16 +526,16 @@ export default function BatchesExplorer() {
             </motion.div>
           )}
 
-          {totalPages > 1 && (
+          {totalPages > 1 && !loadError && (
             <nav
               aria-label="Harvest pagination"
               className="mt-10 flex items-center justify-center gap-2"
             >
               <button
                 type="button"
-                disabled={currentPage === 1}
+                disabled={isLoading || activePage === 1}
                 onClick={() =>
-                  pushParams({ page: String(currentPage - 1) }, { keepPage: true })
+                  pushParams({ page: String(activePage - 1) }, { keepPage: true })
                 }
                 className="inline-flex min-h-10 items-center gap-1.5 rounded-full border border-[color:var(--kh-line)] bg-white/70 px-4 text-xs font-bold text-[color:var(--kh-ink)] transition hover:border-emerald-600/30 disabled:cursor-not-allowed disabled:opacity-40 dark:bg-white/[0.04]"
               >
@@ -439,11 +546,12 @@ export default function BatchesExplorer() {
               <div className="flex items-center gap-1.5">
                 {Array.from({ length: totalPages }).map((_, index) => {
                   const page = index + 1;
-                  const active = page === currentPage;
+                  const active = page === activePage;
                   return (
                     <button
                       key={page}
                       type="button"
+                      disabled={isLoading}
                       aria-current={active ? "page" : undefined}
                       onClick={() =>
                         pushParams(
@@ -451,7 +559,7 @@ export default function BatchesExplorer() {
                           { keepPage: true },
                         )
                       }
-                      className={`flex size-10 items-center justify-center rounded-full text-xs font-black transition ${
+                      className={`flex size-10 items-center justify-center rounded-full text-xs font-black transition disabled:cursor-not-allowed disabled:opacity-50 ${
                         active
                           ? "bg-[#103c2c] text-white shadow-md dark:bg-lime-300 dark:text-[#0c2b20]"
                           : "border border-[color:var(--kh-line)] bg-white/70 text-stone-600 hover:border-emerald-600/30 hover:text-emerald-800 dark:bg-white/[0.04] dark:text-stone-300 dark:hover:text-lime-200"
@@ -465,9 +573,9 @@ export default function BatchesExplorer() {
 
               <button
                 type="button"
-                disabled={currentPage === totalPages}
+                disabled={isLoading || activePage === totalPages}
                 onClick={() =>
-                  pushParams({ page: String(currentPage + 1) }, { keepPage: true })
+                  pushParams({ page: String(activePage + 1) }, { keepPage: true })
                 }
                 className="inline-flex min-h-10 items-center gap-1.5 rounded-full border border-[color:var(--kh-line)] bg-white/70 px-4 text-xs font-bold text-[color:var(--kh-ink)] transition hover:border-emerald-600/30 disabled:cursor-not-allowed disabled:opacity-40 dark:bg-white/[0.04]"
               >

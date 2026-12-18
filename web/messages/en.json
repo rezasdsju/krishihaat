@@ -138,7 +138,10 @@
     "emptyTitle": "No harvests match your search",
     "emptyText": "Try a different crop, district or keyword — new batches are added every week.",
     "reset": "Reset all filters",
-    "loading": "Loading harvests"
+    "loading": "Loading harvests",
+    "errorTitle": "Could not load harvests",
+    "errorText": "The marketplace is taking a moment to respond. Please check your connection and try again.",
+    "retry": "Try again"
   },
   "BatchDetail": {
     "back": "Back to all harvests",

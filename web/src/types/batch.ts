@@ -6,7 +6,7 @@ export interface LocalizedString {
 export type BatchStatus = "open" | "dispatched" | "delivered" | "cancelled";
 
 export interface Batch {
-  id: number;
+  id: string | number;
   title: LocalizedString;
   crop: LocalizedString;
   category: LocalizedString;
