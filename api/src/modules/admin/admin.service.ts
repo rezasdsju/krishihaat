@@ -5,6 +5,7 @@ import type {
   ListAdminBatchesQuery,
   ListAdminPaymentsQuery,
   ListAdminUsersQuery,
+  UserRoleUpdateInput,
 } from "./admin.validation.js";
 
 export function updateOperatorVerification(
@@ -18,6 +19,67 @@ export function updateOperatorVerification(
   )
     .select("_id name email role isVerified farmName")
     .lean();
+}
+
+export type UpdateUserRoleResult =
+  | { status: "not_found" }
+  | { status: "self_forbidden" }
+  | { status: "admin_forbidden" }
+  | { status: "updated"; user: unknown };
+
+export async function updateUserRole(
+  targetUserId: string,
+  actor: { id: string; email: string },
+  role: UserRoleUpdateInput["role"],
+): Promise<UpdateUserRoleResult> {
+  const target = await UserModel.findById(targetUserId)
+    .select("_id email role")
+    .lean();
+
+  if (!target) {
+    return { status: "not_found" };
+  }
+
+  if (
+    String(target._id) === actor.id ||
+    target.email.toLowerCase() === actor.email.toLowerCase()
+  ) {
+    return { status: "self_forbidden" };
+  }
+
+  if (target.role === "admin") {
+    return { status: "admin_forbidden" };
+  }
+
+  if (target.role === role) {
+    const user = await UserModel.findById(targetUserId)
+      .select(
+        "_id name email image role district isVerified farmName createdAt",
+      )
+      .lean();
+    return { status: "updated", user };
+  }
+
+  const user = await UserModel.findOneAndUpdate(
+    { _id: targetUserId, role: { $in: ["user", "operator"] } },
+    { $set: { role, isVerified: false } },
+    { returnDocument: "after", runValidators: true },
+  )
+    .select("_id name email image role district isVerified farmName createdAt")
+    .lean();
+
+  if (!user) {
+    const current = await UserModel.findById(targetUserId).select("role").lean();
+    if (!current) {
+      return { status: "not_found" };
+    }
+    if (current.role === "admin") {
+      return { status: "admin_forbidden" };
+    }
+    return { status: "self_forbidden" };
+  }
+
+  return { status: "updated", user };
 }
 
 export function listAdminUsers(query: ListAdminUsersQuery) {

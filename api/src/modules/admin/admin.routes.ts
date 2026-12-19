@@ -6,6 +6,7 @@ import {
   getAdminStats,
   getAdminUsers,
   setOperatorVerification,
+  updateUserRole,
 } from "./admin.controller.js";
 
 const router = Router();
@@ -21,5 +22,7 @@ router.patch(
   verifyAdmin,
   setOperatorVerification,
 );
+
+router.patch("/users/:id/role", verifyToken, verifyAdmin, updateUserRole);
 
 export default router;

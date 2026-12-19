@@ -10,6 +10,12 @@ export const operatorVerificationSchema = z.object({
   isVerified: z.boolean(),
 });
 
+export const userRoleUpdateSchema = z.object({
+  role: z.enum(["user", "operator"]),
+});
+
+export type UserRoleUpdateInput = z.infer<typeof userRoleUpdateSchema>;
+
 export const listAdminUsersQuerySchema = z.object({
   role: z.enum(["user", "operator", "admin"]).optional(),
 });

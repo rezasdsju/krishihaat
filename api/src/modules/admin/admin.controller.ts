@@ -5,6 +5,7 @@ import {
   listAdminPayments,
   listAdminUsers,
   updateOperatorVerification as updateOperatorVerificationService,
+  updateUserRole as updateUserRoleService,
 } from "./admin.service.js";
 import {
   listAdminBatchesQuerySchema,
@@ -12,6 +13,7 @@ import {
   listAdminUsersQuerySchema,
   operatorVerificationSchema,
   userIdSchema,
+  userRoleUpdateSchema,
 } from "./admin.validation.js";
 
 export const setOperatorVerification: RequestHandler = async (req, res) => {
@@ -42,6 +44,62 @@ export const setOperatorVerification: RequestHandler = async (req, res) => {
   res.status(200).json({
     success: true,
     data: operator,
+  });
+};
+
+export const updateUserRole: RequestHandler = async (req, res) => {
+  const idResult = userIdSchema.safeParse(req.params.id);
+  const bodyResult = userRoleUpdateSchema.safeParse(req.body);
+
+  if (!idResult.success || !bodyResult.success) {
+    res.status(400).json({
+      success: false,
+      message: "Invalid user ID or role",
+    });
+    return;
+  }
+
+  if (!req.user) {
+    res.status(401).json({
+      success: false,
+      message: "Authentication is required",
+    });
+    return;
+  }
+
+  const result = await updateUserRoleService(
+    idResult.data,
+    { id: req.user.id, email: req.user.email },
+    bodyResult.data.role,
+  );
+
+  if (result.status === "not_found") {
+    res.status(404).json({
+      success: false,
+      message: "User not found",
+    });
+    return;
+  }
+
+  if (result.status === "self_forbidden") {
+    res.status(403).json({
+      success: false,
+      message: "You cannot change your own role",
+    });
+    return;
+  }
+
+  if (result.status === "admin_forbidden") {
+    res.status(403).json({
+      success: false,
+      message: "Admin roles cannot be changed",
+    });
+    return;
+  }
+
+  res.status(200).json({
+    success: true,
+    data: result.user,
   });
 };
 
