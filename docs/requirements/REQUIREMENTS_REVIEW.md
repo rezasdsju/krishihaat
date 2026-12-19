@@ -2,12 +2,12 @@
 
 ## Review Scope
 
-This review compares [INITIAL_ANALYSIS.md](INITIAL_ANALYSIS.md) with the original assignment:
+This review compares [INITIAL_ANALYSIS.md](INITIAL_ANALYSIS.md) with the original project brief:
 
-- [assignment-10-requirements.pdf](../../assignment/assignment-10-requirements.pdf)
+- Original project brief (13-page functional specification, supplied separately)
 - Original document length: 13 pages
 
-The purpose of this document is to identify review findings. It does not approve new requirements or replace the original assignment.
+The purpose of this document is to identify review findings. It does not approve new requirements or replace the original project brief.
 
 ## 1. Review Summary
 
@@ -32,18 +32,18 @@ However, the initial analysis has a few classification, precision and coverage i
 
 | ID | Classification | Finding | Source | Disposition |
 |---|---|---|---|---|
-| RV-001 | Incorrect classification | AMB-01 describes BetterAuth's five-collection clarification as a conflict. The assignment explicitly says BetterAuth auto-created auth collections are not counted among the five application collections. | Assignment p. 3; Initial AMB-01 | Not a conflict. The implementation may have additional BetterAuth collections, while KrishiHaat application Mongoose models remain users, crops, batches, orders and payments. |
-| RV-002 | Overstated ambiguity | AMB-05 calls atomic overselling protection unclear. The stock policy is explicit: pending or failed activity does not reduce stock; stock decreases only after validated payment. The implementation of concurrency protection is also explicit. | Assignment pp. 6, 12; Initial AMB-05 | Keep atomic update as explicit. Ambiguity remains only for whether pending pre-orders reserve stock or when the external refund occurs. |
-| RV-003 | Overstated ambiguity | AMB-07 labels batch cancellation as a possible conflict. The assignment explicitly says only confirmed orders become cancelled/refund_pending; it does not say pending or failed orders become cancelled. | Assignment p. 5; Initial AMB-07 | Not a documented conflict. It is an unresolved treatment of pending/failed orders, not a reinterpretation of the confirmed-order rule. |
-| RV-004 | Incomplete status detail | The initial analysis lists allowed batch transitions and basic payment mapping, but should state order transitions separately and clearly. | Assignment pp. 4–5 | Required for implementation and testing. See status-transition section below. |
-| RV-005 | Missing callback-idempotency finding | The initial analysis mentions replayed callbacks only as an inferred edge case, EDGE-07, and does not give it explicit implementation acceptance criteria. | Assignment p. 12; Initial EDGE-07 | Duplicate callbacks are a likely payment-system risk, but the assignment does not explicitly require idempotency. Recommended implementation is not an approved requirement. |
-| RV-006 | Missing BetterAuth/JWT responsibility boundary | The initial analysis describes both systems but does not clearly distinguish BetterAuth session/account responsibilities from JWT API authorization responsibilities. | Assignment pp. 7, 11–12 | This distinction must be documented. The exact method for issuing a JWT from BetterAuth login is unresolved. |
-| RV-007 | Missing submission verification details | The initial analysis has TEST/submission requirements at a high level but does not explicitly call out all seeded-flow and test-account evidence. | Assignment p. 13 | Explicit mandatory submission items are: admin credentials, verified-operator credentials, buyer credentials, live site link and server/client repositories. Seed data must cover open, sold-out, dispatched and delivered batches and paid orders. |
-| RV-008 | Possible overstatement | BR-12 says open batches may be edited only by "their operator," while the assignment states operators may edit a batch only while open. Ownership is strongly implied by operator data isolation and owner status transitions, but the sentence in the general rule does not separately state ownership. | Assignment p. 6 | Treat owner-only edit as the safest project rule and document it as recommended/inferred rather than changing the explicit text. |
+| RV-001 | Incorrect classification | AMB-01 describes BetterAuth's five-collection clarification as a conflict. The project brief explicitly says BetterAuth auto-created auth collections are not counted among the five application collections. | Project brief p. 3; Initial AMB-01 | Not a conflict. The implementation may have additional BetterAuth collections, while KrishiHaat application Mongoose models remain users, crops, batches, orders and payments. |
+| RV-002 | Overstated ambiguity | AMB-05 calls atomic overselling protection unclear. The stock policy is explicit: pending or failed activity does not reduce stock; stock decreases only after validated payment. The implementation of concurrency protection is also explicit. | Project brief pp. 6, 12; Initial AMB-05 | Keep atomic update as explicit. Ambiguity remains only for whether pending pre-orders reserve stock or when the external refund occurs. |
+| RV-003 | Overstated ambiguity | AMB-07 labels batch cancellation as a possible conflict. The project brief explicitly says only confirmed orders become cancelled/refund_pending; it does not say pending or failed orders become cancelled. | Project brief p. 5; Initial AMB-07 | Not a documented conflict. It is an unresolved treatment of pending/failed orders, not a reinterpretation of the confirmed-order rule. |
+| RV-004 | Incomplete status detail | The initial analysis lists allowed batch transitions and basic payment mapping, but should state order transitions separately and clearly. | Project brief pp. 4–5 | Required for implementation and testing. See status-transition section below. |
+| RV-005 | Missing callback-idempotency finding | The initial analysis mentions replayed callbacks only as an inferred edge case, EDGE-07, and does not give it explicit implementation acceptance criteria. | Project brief p. 12; Initial EDGE-07 | Duplicate callbacks are a likely payment-system risk, but the project brief does not explicitly require idempotency. Recommended implementation is not an approved requirement. |
+| RV-006 | Missing BetterAuth/JWT responsibility boundary | The initial analysis describes both systems but does not clearly distinguish BetterAuth session/account responsibilities from JWT API authorization responsibilities. | Project brief pp. 7, 11–12 | This distinction must be documented. The exact method for issuing a JWT from BetterAuth login is unresolved. |
+| RV-007 | Missing submission verification details | The initial analysis has TEST/submission requirements at a high level but does not explicitly call out all seeded-flow and test-account evidence. | Project brief p. 13 | Explicit mandatory submission items are: admin credentials, verified-operator credentials, buyer credentials, live site link and server/client repositories. Seed data must cover open, sold-out, dispatched and delivered batches and paid orders. |
+| RV-008 | Possible overstatement | BR-12 says open batches may be edited only by "their operator," while the project brief states operators may edit a batch only while open. Ownership is strongly implied by operator data isolation and owner status transitions, but the sentence in the general rule does not separately state ownership. | Project brief p. 6 | Treat owner-only edit as the safest project rule and document it as recommended/inferred rather than changing the explicit text. |
 | RV-009 | Duplicate findings | AMB-05, EDGE-02 and FR-121/FR-122 overlap. They describe the same atomic stock and overselling behavior. | Initial multiple entries | Duplication is acceptable if IDs remain traceable, but acceptance criteria should have one consolidated critical section. |
 | RV-010 | Duplicate findings | AMB-07 and AMB-09 overlap with batch-cancellation and paymentStatus mapping. | Initial AMB-07, AMB-09 | Consolidated unresolved decisions are listed in Section 5. |
 
-## 3. Explicit Assignment Requirements Requiring Preservation
+## 3. Explicit Project Requirements Requiring Preservation
 
 The following requirements are explicit and must not be weakened or reinterpreted:
 
@@ -77,8 +77,8 @@ The following requirements are explicit and must not be weakened or reinterprete
 |---|---|---|---|
 | Buyer creates order | pending | unpaid | No inventory change |
 | Validated successful payment | confirmed | paid | Save VALID payment; reduce availableKg |
-| Failed payment | failed | Assignment does not explicitly change | Save FAILED payment |
-| Cancelled payment | failed | Assignment does not explicitly change | Save CANCELLED payment |
+| Failed payment | failed | Project brief does not explicitly change | Save FAILED payment |
+| Cancelled payment | failed | Project brief does not explicitly change | Save CANCELLED payment |
 | Operator marks batch dispatched | confirmed order becomes dispatched | paid remains paid | Batch becomes dispatched |
 | Operator marks batch delivered | dispatched order becomes delivered | paid remains paid | Batch becomes delivered |
 | Operator cancels open batch | confirmed order becomes cancelled | refund_pending | Batch becomes cancelled |
@@ -86,7 +86,7 @@ The following requirements are explicit and must not be weakened or reinterprete
 
 #### Missing explicit mappings
 
-The following do not have complete assignment decisions:
+The following do not have complete project brief decisions:
 
 - Whether pending or failed/cancelled orders change to failed on a gateway callback
 - Whether order `paymentStatus` changes when a fail or cancel callback occurs
@@ -118,7 +118,7 @@ These are unresolved. They must not be silently resolved as unrelated extra requ
 
 #### Inferred implementation control
 
-The initial analysis correctly identifies replayed callbacks and mismatched validation as dangerous. The original assignment does not explicitly require callback signature verification or database idempotency, but these controls are a reasonable small-scope implementation recommendation.
+The initial analysis correctly identifies replayed callbacks and mismatched validation as dangerous. The original project brief does not explicitly require callback signature verification or database idempotency, but these controls are a reasonable small-scope implementation recommendation.
 
 The following should remain classified as recommendations:
 
@@ -144,7 +144,7 @@ The following should remain classified as recommendations:
 
 #### Unresolved inventory point
 
-The assignment does not reserve quantity when an order becomes pending. This means two buyers can pass initial validation and compete at callback time. This is the intended overselling scenario and must be handled by the explicit atomic conditional update. Pending orders do not reduce stock.
+The project brief does not reserve quantity when an order becomes pending. This means two buyers can pass initial validation and compete at callback time. This is the intended overselling scenario and must be handled by the explicit atomic conditional update. Pending orders do not reduce stock.
 
 ### 4.4 Duplicate Callbacks and Multiple Payment Attempts
 
@@ -176,8 +176,8 @@ These decisions are unresolved. For a seven-day scope, a simple implementation m
 
 #### Inferred/recommended behavior
 
-- Pending and failed gateway attempts should not be changed merely because of batch cancellation because the explicit assignment rule applies to confirmed orders.
-- Oversold valid payments and harvest-failure cancellations are both stored with refund_pending, but the assignment does not define a shared refund process.
+- Pending and failed gateway attempts should not be changed merely because of batch cancellation because the explicit project brief rule applies to confirmed orders.
+- Oversold valid payments and harvest-failure cancellations are both stored with refund_pending, but the project brief does not define a shared refund process.
 - No refund-completed status is required unless added as an optional implementation choice.
 
 ### 4.6 BetterAuth and JWT Responsibilities
@@ -204,7 +204,7 @@ These decisions are unresolved. For a seven-day scope, a simple implementation m
 
 #### Unresolved integration
 
-The assignment does not prescribe whether JWT is BetterAuth-generated or a custom Express JWT created after login. A simple 7-day implementation should choose one documented method. This decision is not currently an approved requirement.
+The project brief does not prescribe whether JWT is BetterAuth-generated or a custom Express JWT created after login. A simple 7-day implementation should choose one documented method. This decision is not currently an approved requirement.
 
 ## 5. Unresolved Decisions
 
@@ -238,12 +238,12 @@ The following are concise 7-day implementation recommendations:
 6. Add an idempotency guard for repeated success callbacks using orderId plus valId or tranId.
 7. For batch cancellation, change confirmed paid orders to cancelled/refund_pending only.
 8. Use BetterAuth for account/session, profile fields and MongoDB user storage.
-9. Use a short-lived custom JWT only if needed to satisfy the assignment's protected API middleware challenge.
+9. Use a short-lived custom JWT only if needed to satisfy the project brief's protected API middleware challenge.
 10. Add no refund integration, invoice service or review system unless an optional requirement is later approved.
 
-## 7. Mandatory Assignment Coverage Checklist
+## 7. Mandatory Project Coverage Checklist
 
-| Assignment area | Covered in initial analysis | Review result |
+| Requirement area | Covered in initial analysis | Review result |
 |---|---|---|
 | Project overview and objectives | Yes | Complete |
 | Three roles | Yes | Complete |
@@ -395,10 +395,10 @@ The following are concise 7-day implementation recommendations:
 - Harvest-date timezone and cut-off
 - Canonical district list
 
-### Missing assignment requirements
+### Missing explicit requirements
 
-No mandatory assignment requirement was found missing from the initial analysis. The initial analysis also covers the optional requirements, submission checklist and all four challenge requirements.
+No mandatory project brief requirement was found missing from the initial analysis. The initial analysis also covers the optional requirements, submission checklist and all four challenge requirements.
 
 ### Recommended next phase
 
-Before architecture work, the review should be discussed and unresolved decisions approved or explicitly deferred. The original assignment remains the source of truth, and recommendations in this document are not implementation requirements.
+Before architecture work, the review should be discussed and unresolved decisions approved or explicitly deferred. The original project brief remains the source of truth, and recommendations in this document are not implementation requirements.

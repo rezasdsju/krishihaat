@@ -1,6 +1,6 @@
-# KrishiHaat Assignment 10 — Requirements Analysis
+# KrishiHaat — Requirements Analysis
 
-Source: [assignment-10-requirements.pdf](C:\projects\krishihaat\assignment\assignment-10-requirements.pdf)  
+Source: Original project brief (13-page functional specification, supplied separately)
 Document length: 13 pages.
 
 ## 1. Project Overview and Business Objectives
@@ -269,7 +269,7 @@ Document length: 13 pages.
 | NFR-28 | Cards and images must maintain consistent dimensions. | Lists must remain visually aligned. | pp. 10–11 | Explicit |
 | NFR-29 | Status badge colors must remain consistent across dashboards. | Status communication should be uniform. | pp. 8, 11 | Explicit |
 | NFR-30 | MongoDB aggregation is required for operator and admin statistics. | Dashboard numbers cannot rely on unsupported client-side calculation. | pp. 1, 8–9 | Explicit |
-| NFR-31 | No application code may be copied from similar module projects or assignments. | The implementation must be unique to KrishiHaat. | p. 2 | Explicit |
+| NFR-31 | No application code may be copied from similar module projects or reference implementations. | The implementation must be unique to KrishiHaat. | p. 2 | Explicit |
 | NFR-32 | The live deployment must remain usable after submission. | Graders must be able to open and test the application. | p. 13 | Explicit |
 
 ---
@@ -482,12 +482,12 @@ Document length: 13 pages.
 | CLAR-13 | Which AI feature will be selected for implementation? | There are several acceptable options with different scopes. |
 | CLAR-14 | What Gemini fallback is expected when free-tier quota is reached? | The friendly-error requirement may need a fallback policy. |
 | CLAR-15 | Which JWT lifetime and refresh mechanism are expected? | The authentication security lifecycle is unspecified. |
-| CLAR-16 | Is password reset or account deletion required? | Not mentioned in the assignment. |
+| CLAR-16 | Is password reset or account deletion required? | Not mentioned in the project brief. |
 | CLAR-17 | Is profile completion required after Google login when phone/district/address are missing? | OAuth registration may leave required fields blank. |
-| CLAR-18 | Which exact API routes are required for batch status changes and discovery? | The assignment gives examples but not a complete API map. |
+| CLAR-18 | Which exact API routes are required for batch status changes and discovery? | The project brief gives examples but not a complete API map. |
 | CLAR-19 | Should a batch become unavailable immediately at harvestDate or only after a time cut-off? | Date-only and timestamp semantics differ. |
 | CLAR-20 | Are rating/review, invoice PDF, translation and dark mode separate optional features or future enhancements? | The total optional feature count is unclear. |
-| CLAR-21 | What is considered a “meaningful” commit for commit-count grading? | The assignment gives minimum counts but no commit-quality rubric. |
+| CLAR-21 | What is considered a “meaningful” commit for commit-count grading? | The project brief gives minimum counts but no commit-quality rubric. |
 | CLAR-22 | What browser support and minimum mobile/tablet dimensions are required? | Responsive acceptance is visual and not quantitatively defined. |
 | CLAR-23 | Is payment cancellation on SSLCommerz a failed order or cancelled order with refunded status? | Status mapping remains ambiguous. |
 | CLAR-24 | Can a buyer place several orders for the same batch before harvest? | No rule explicitly limits repeat or simultaneous orders. |
@@ -496,7 +496,7 @@ Document length: 13 pages.
 
 ## Requirements Summary
 
-- The assignment is a full 13-page functional specification.
+- The project brief is a full 13-page functional specification.
 - It clearly defines 3 stakeholder roles, 5 MongoDB collections and 4 mandatory challenge features.
 - The most detailed areas are authentication, dashboards, payments and role authorization.
 - The least defined areas are refunds, exact state mappings, operational security thresholds and acceptance criteria for optional features.

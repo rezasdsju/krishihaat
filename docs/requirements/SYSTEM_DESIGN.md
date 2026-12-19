@@ -6,13 +6,13 @@ This document is a practical seven-day technical blueprint for KrishiHaat.
 
 Sources of truth:
 
-- [assignment-10-requirements.pdf](../../assignment/assignment-10-requirements.pdf)
+- Original project brief (13-page functional specification, supplied separately)
 - [INITIAL_ANALYSIS.md](INITIAL_ANALYSIS.md)
 - [REQUIREMENTS_REVIEW.md](REQUIREMENTS_REVIEW.md)
 
 This document:
 
-- Preserves the assignment's five-collection, payment, role, dashboard and challenge requirements.
+- Preserves the project brief's five-collection, payment, role, dashboard and challenge requirements.
 - Does not approve unresolved requirements or add out-of-scope features.
 - Separates explicit design decisions from recommendations and unresolved decisions.
 - Does not initialize applications or generate application code.
@@ -152,7 +152,7 @@ client/
 
 ## 4. Backend Folder Structure
 
-Use a feature-based modular Express structure. The assignment requires route, controller, service and Mongoose model for each feature module.
+Use a feature-based modular Express structure. The project brief requires route, controller, service and Mongoose model for each feature module.
 
 ```text
 server/
@@ -353,7 +353,7 @@ Index recommendations:
 - Index on `buyerEmail`
 - Index on `createdAt`
 
-This replay index is a recommendation, not an assignment requirement.
+This replay index is a recommendation, not a project brief requirement.
 
 ## 6. Authentication and Authorization
 
@@ -442,7 +442,7 @@ Challenge search/filter/sort/pagination should be handled by `GET /api/batches` 
 - `page`
 - `limit`
 
-The assignment requires 9 batches per page. The response should include `batches`, `total`, `page` and `totalPages`.
+The project brief requires 9 batches per page. The response should include `batches`, `total`, `page` and `totalPages`.
 
 ### Order module
 
@@ -452,7 +452,7 @@ The assignment requires 9 batches per page. The response should include `batches
 | GET | `/api/orders/me` | User |
 | GET | `/api/orders/batch/:batchId` | Verified Operator owner |
 
-The assignment permits `/api/payment/init` as an alternative. One protected order-init endpoint is enough for the scope.
+The project brief permits `/api/payment/init` as an alternative. One protected order-init endpoint is enough for the scope.
 
 ### Payment module
 
@@ -564,7 +564,7 @@ sequenceDiagram
   F->>SSL: Redirect buyer
 ```
 
-No stock is reserved or decreased at this stage according to the explicit assignment rules.
+No stock is reserved or decreased at this stage according to the explicit project brief rules.
 
 ### 8.6 SSLCommerz Validation
 
@@ -690,7 +690,7 @@ No extra enterprise integrations are required.
 
 Dependencies:
 
-- Read the assignment and approved requirements.
+- Read the project brief and approved requirements.
 - Confirm environment variables and hosted domains.
 
 Deliverables:
@@ -801,9 +801,9 @@ Deliverables:
 
 1. Use two applications: Next.js client and Express/MongoDB server.
 2. Use BetterAuth for account/session and MongoDB user storage.
-3. Use an Express JWT middleware layer for the assignment's role-based API challenge.
+3. Use an Express JWT middleware layer for the project brief's role-based API challenge.
 4. Use one order document per pre-order and payment records for gateway attempts.
-5. Do not reserve stock during pending payment because the assignment specifies stock decreases after validated payment.
+5. Do not reserve stock during pending payment because the project brief specifies stock decreases after validated payment.
 6. Use a conditional atomic MongoDB update for stock.
 7. Use 9 records per server-paginated batch page.
 8. Use server-side batch query construction for discovery.
@@ -836,7 +836,7 @@ These decisions are not approved requirements:
 5. **SSLCommerz callback URLs:** localhost or wrong callback routes cause a failed live flow.
 6. **Status mapping:** fail/cancel and cancellation/refund states can become inconsistent without one documented transition table.
 7. **Aggregation correctness:** operator totals must exclude failed/cancelled/relevant non-paid records consistently.
-8. **Seed quality:** insufficient status variety makes dashboard and assignment verification impossible.
+8. **Seed quality:** insufficient status variety makes dashboard and requirements verification impossible.
 9. **Scope growth:** adding several optional features before mandatory flows reduces seven-day reliability.
 
 ## 14. Seven-Day Development Sequence Summary
