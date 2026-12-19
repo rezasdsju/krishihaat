@@ -6,6 +6,7 @@ import {
   AnimatePresence,
   motion,
   useAnimationFrame,
+  useInView,
   useMotionValue,
   useReducedMotion,
   useSpring,
@@ -21,7 +22,7 @@ import {
   ShoppingBasket,
   Sprout,
 } from "lucide-react";
-import { useEffect, useState, type PointerEvent } from "react";
+import { useEffect, useRef, useState, type PointerEvent } from "react";
 import { useLocale, useTranslations } from "next-intl";
 
 const CROPS = [
@@ -76,6 +77,8 @@ function Orbiter({
   label,
   active,
   onSelect,
+  stageWidth,
+  stageHeight,
 }: {
   angle: MotionValue<number>;
   offset: number;
@@ -83,29 +86,39 @@ function Orbiter({
   label: string;
   active: boolean;
   onSelect: () => void;
+  stageWidth: number;
+  stageHeight: number;
 }) {
   const depth = useTransform(angle, (a) => Math.sin(a + offset));
-  const left = useTransform(angle, (a) => `${50 + Math.cos(a + offset) * 44}%`);
-  const top = useTransform(depth, (d) => `${50 + d * 28}%`);
+  const x = useTransform(
+    angle,
+    (a) => Math.cos(a + offset) * stageWidth * 0.44,
+  );
+  const y = useTransform(depth, (d) => d * stageHeight * 0.28);
   const scale = useTransform(depth, [-1, 1], [0.62, 1.12]);
   const opacity = useTransform(depth, [-1, 1], [0.45, 1]);
   const zIndex = useTransform(depth, (d) => (d > 0 ? 30 : 5));
 
   return (
-    <motion.button
-      type="button"
-      onClick={onSelect}
-      aria-label={`Show ${label}`}
-      aria-pressed={active}
-      style={{ left, top, scale, opacity, zIndex, x: "-50%", y: "-50%" }}
-      className={`absolute grid size-13 place-items-center rounded-2xl border text-2xl shadow-[0_18px_40px_-18px_rgba(0,0,0,0.8)] backdrop-blur-md transition-colors focus-visible:outline-2 focus-visible:outline-lime-300 sm:size-16 sm:text-3xl ${
-        active
-          ? "border-lime-300/70 bg-lime-300/25"
-          : "border-white/15 bg-white/10 hover:bg-white/20"
-      }`}
+    <motion.div
+      style={{ zIndex }}
+      className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2"
     >
-      <span aria-hidden="true">{emoji}</span>
-    </motion.button>
+      <motion.button
+        type="button"
+        onClick={onSelect}
+        aria-label={`Show ${label}`}
+        aria-pressed={active}
+        style={{ x, y, scale, opacity }}
+        className={`grid size-13 place-items-center rounded-2xl border text-2xl shadow-[0_18px_40px_-18px_rgba(0,0,0,0.8)] backdrop-blur-md transition-colors focus-visible:outline-2 focus-visible:outline-lime-300 sm:size-16 sm:text-3xl ${
+          active
+            ? "border-lime-300/70 bg-lime-300/25"
+            : "border-white/15 bg-white/10 hover:bg-white/20"
+        }`}
+      >
+        <span aria-hidden="true">{emoji}</span>
+      </motion.button>
+    </motion.div>
   );
 }
 
@@ -113,6 +126,10 @@ export default function Banner() {
   const reduceMotion = useReducedMotion();
   const [active, setActive] = useState(0);
   const [paused, setPaused] = useState(false);
+  const sectionRef = useRef<HTMLElement>(null);
+  const stageRef = useRef<HTMLDivElement>(null);
+  const inView = useInView(sectionRef, { margin: "200px 0px" });
+  const [stageSize, setStageSize] = useState({ width: 0, height: 0 });
   const locale = useLocale();
   const t = useTranslations("Banner");
   const cropNames = [t("crop"), t("tomato"), t("carrot"), t("brinjal")];
@@ -127,14 +144,32 @@ export default function Banner() {
 
   const angle = useMotionValue(0.6);
   useAnimationFrame((_, delta) => {
-    if (!reduceMotion && !paused) angle.set(angle.get() + delta * 0.00035);
+    if (!inView || reduceMotion || paused) return;
+    angle.set(angle.get() + delta * 0.00035);
   });
 
   useEffect(() => {
-    if (reduceMotion || paused) return;
+    if (!inView || reduceMotion || paused) return;
     const id = setInterval(() => setActive((i) => (i + 1) % CROPS.length), 4200);
     return () => clearInterval(id);
-  }, [reduceMotion, paused, active]);
+  }, [inView, reduceMotion, paused, active]);
+
+  useEffect(() => {
+    const node = stageRef.current;
+    if (!node) return;
+    const observer = new ResizeObserver((entries) => {
+      const entry = entries[0];
+      if (!entry) return;
+      const { width, height } = entry.contentRect;
+      setStageSize((previous) =>
+        previous.width === width && previous.height === height
+          ? previous
+          : { width, height },
+      );
+    });
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, []);
 
   const handlePointerMove = (e: PointerEvent<HTMLElement>) => {
     if (reduceMotion || e.pointerType !== "mouse") return;
@@ -151,6 +186,7 @@ export default function Banner() {
 
   return (
     <section
+      ref={sectionRef}
       onPointerMove={handlePointerMove}
       onPointerLeave={() => {
         px.set(0);
@@ -162,13 +198,14 @@ export default function Banner() {
 
       <motion.div
         aria-hidden="true"
-        animate={{ backgroundColor: crop.glow }}
+        initial={{ color: "rgba(0, 0, 0, 0)" }}
+        animate={{ color: crop.glow }}
         transition={{ duration: 1.1 }}
-        className="absolute -right-16 top-[-8%] -z-10 size-[34rem] rounded-full opacity-20 blur-[130px]"
+        className="kh-glow absolute -right-16 top-[-8%] -z-10 size-[34rem] rounded-full opacity-20"
       />
       <div
         aria-hidden="true"
-        className="absolute -left-32 top-1/3 -z-10 size-96 rounded-full bg-emerald-400/10 blur-[110px]"
+        className="kh-glow absolute -left-32 top-1/3 -z-10 size-96 rounded-full text-emerald-400/10"
       />
 
       <div
@@ -179,13 +216,21 @@ export default function Banner() {
           className="absolute -left-1/2 bottom-0 h-[230%] w-[200%] origin-bottom"
           style={{
             rotateX: 68,
-            backgroundImage:
-              "repeating-linear-gradient(90deg, rgba(201,242,122,.24) 0 1.5px, transparent 1.5px 80px), repeating-linear-gradient(0deg, rgba(201,242,122,.17) 0 1.5px, transparent 1.5px 80px)",
             maskImage: "linear-gradient(to top, black 12%, transparent 82%)",
           }}
-          animate={reduceMotion ? undefined : { backgroundPositionY: ["0px", "80px"] }}
-          transition={{ duration: 3.2, repeat: Infinity, ease: "linear" }}
-        />
+        >
+          <motion.div
+            className="absolute inset-0"
+            style={{
+              backgroundImage:
+                "repeating-linear-gradient(90deg, rgba(201,242,122,.24) 0 1.5px, transparent 1.5px 80px), repeating-linear-gradient(0deg, rgba(201,242,122,.17) 0 1.5px, transparent 1.5px 80px)",
+            }}
+            animate={
+              !inView || reduceMotion ? undefined : { y: ["0px", "80px"] }
+            }
+            transition={{ duration: 3.2, repeat: Infinity, ease: "linear" }}
+          />
+        </motion.div>
       </div>
 
       <div className="kh-shell relative grid min-h-[calc(100svh-8.5rem)] items-center gap-10 py-14 sm:py-16 lg:grid-cols-[1.02fr_0.98fr] lg:gap-6 lg:py-16 xl:gap-10">
@@ -375,6 +420,7 @@ export default function Banner() {
         </div>
 
         <motion.div
+          ref={stageRef}
           initial={reduceMotion ? false : { opacity: 0, scale: 0.86, rotateY: -8 }}
           animate={{ opacity: 1, scale: 1, rotateY: 0 }}
           transition={{ duration: 1, delay: 0.15, ease: EASE }}
@@ -404,6 +450,8 @@ export default function Banner() {
               label={c.name}
               active={active === i}
               onSelect={() => setActive(i)}
+              stageWidth={stageSize.width}
+              stageHeight={stageSize.height}
             />
           ))}
 
