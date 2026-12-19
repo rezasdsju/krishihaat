@@ -1,6 +1,7 @@
 import cors from "cors";
 import express, { type Express } from "express";
 import { errorHandler, notFoundHandler } from "./middlewares/errorHandler.js";
+import { ensureDatabaseConnection } from "./middlewares/ensureDatabaseConnection.js";
 import healthRouter from "./modules/health/health.routes.js";
 import authRouter from "./modules/auth/auth.routes.js";
 import cropRouter from "./modules/crop/crop.routes.js";
@@ -24,7 +25,15 @@ export function createApp(clientOrigin: string): Express {
   app.use(express.json());
   app.use(express.urlencoded({ extended: true }));
 
+  app.get("/", (_req, res) => {
+    res.status(200).json({
+      success: true,
+      message: "KrishiHaat API",
+      health: "/health",
+    });
+  });
   app.use("/health", healthRouter);
+  app.use("/api", ensureDatabaseConnection);
   app.use("/api/auth", authRouter);
   app.use("/api/crops", cropRouter);
   app.use("/api/batches", batchRouter);

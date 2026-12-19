@@ -13,13 +13,26 @@ export async function connectDatabase(
   mongoUri: string,
   databaseName: string,
 ): Promise<typeof mongoose> {
-  if (cached.conn) return cached.conn;
-  if (!cached.promise) {
-    cached.promise = mongoose.connect(mongoUri, { dbName: databaseName }).catch((err) => {
-      cached.promise = null;
-      throw err;
-    });
+  if (cached.conn && cached.conn.connection.readyState === 1) {
+    return cached.conn;
   }
-  cached.conn = await cached.promise;
-  return cached.conn;
+
+  if (!cached.promise) {
+    cached.conn = null;
+    cached.promise = mongoose
+      .connect(mongoUri, { dbName: databaseName })
+      .then((instance) => {
+        cached.conn = instance;
+        return instance;
+      })
+      .catch((error: unknown) => {
+        cached.conn = null;
+        throw error;
+      })
+      .finally(() => {
+        cached.promise = null;
+      });
+  }
+
+  return cached.promise;
 }
