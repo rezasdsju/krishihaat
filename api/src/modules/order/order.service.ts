@@ -1,3 +1,22 @@
+import dns from "node:dns";
+
+async function debugSslDns() {
+  const host = "sandbox.sslcommerz.com";
+  try {
+    const a = await dns.promises.lookup(host, { all: true });
+    console.log("LOOKUP (default):", JSON.stringify(a));
+  } catch (e: any) {
+    console.log("LOOKUP (default) ERROR:", e.message);
+  }
+  try {
+    const r = new dns.promises.Resolver();
+    r.setServers(["8.8.8.8", "8.8.4.4"]);
+    const b = await r.resolve4(host);
+    console.log("RESOLVE4 (Google):", JSON.stringify(b));
+  } catch (e: any) {
+    console.log("RESOLVE4 (Google) ERROR:", e.message);
+  }
+}
 import { randomBytes } from "node:crypto";
 import { initSslCommerzPayment } from "../../utils/sslCommerz.js";
 import { BatchModel } from "../batch/batch.model.js";
@@ -76,6 +95,7 @@ export async function createOrder(
   });
 
   try {
+    await debugSslDns();
     const gatewayUrl = await initSslCommerzPayment({
       totalAmount,
       tranId,
@@ -90,6 +110,7 @@ export async function createOrder(
       productName: batch.title,
       productCategory: batch.category,
     });
+
 
     return { status: "created" as const, order, gatewayUrl };
   } catch (error) {
