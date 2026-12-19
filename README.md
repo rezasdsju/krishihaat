@@ -526,7 +526,7 @@ Responses follow `{ success: true, data: ... }`, `{ success: true, message: ... 
 - Homepage excludes sold-out batches, and `GET /api/batches?inStock=true` filters them out server-side.
 - `/sitemap.xml` lists only static public routes (no mock batch URLs).
 - Logout returns to the homepage and shows a success toast.
-- Role-guard matrix verified locally, including forged JWT role claims being rejected from MongoDB-backed checks:
+- Live role-guard matrix verified in production, including forged JWT role claims being rejected by MongoDB-backed checks:
   - no token → `401`,
   - buyer → admin/operator routes `403`,
   - forged operator/admin claims → `403`,
