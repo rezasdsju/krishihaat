@@ -115,10 +115,13 @@ export default function BatchCard({ batch, index = 0 }: BatchCardProps) {
           </div>
           <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-stone-100 dark:bg-white/8">
             <motion.div
-              initial={reduceMotion ? false : { width: 0 }}
-              whileInView={{ width: `${stockPercent}%` }}
+              initial={
+                reduceMotion ? false : { clipPath: "inset(0 100% 0 0)" }
+              }
+              whileInView={{ clipPath: "inset(0 0% 0 0)" }}
               viewport={{ once: true }}
               transition={{ duration: 0.9, delay: 0.2 + index * 0.05, ease: "easeOut" }}
+              style={{ width: `${stockPercent}%` }}
               className={`h-full rounded-full ${
                 soldOut
                   ? "bg-rose-400"
