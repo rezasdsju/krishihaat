@@ -128,6 +128,50 @@ export default function AdminUsersPage() {
     }
   };
 
+  const handleRoleChange = async (
+    user: AdminUser,
+    nextRole: "user" | "operator",
+  ) => {
+    if (user.role === "admin" || user.role === nextRole) return;
+    setBusyId(user._id);
+
+    try {
+      const token = await fetchApiToken();
+      const response = await apiFetch<{
+        success: boolean;
+        data: AdminUser;
+      }>(`/api/admin/users/${user._id}/role`, {
+        method: "PATCH",
+        headers: { Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ role: nextRole }),
+      });
+
+      setUsers((prev) =>
+        prev.flatMap((item) => {
+          if (item._id !== user._id) return [item];
+          const updated = { ...item, ...response.data };
+          if (roleFilter && updated.role !== roleFilter) return [];
+          return [updated];
+        }),
+      );
+      showToast(
+        "success",
+        t("roleUpdateSuccess"),
+        `${user.name} → ${nextRole === "operator" ? t("roleOperator") : t("roleUser")}`,
+      );
+    } catch (err) {
+      showToast(
+        "error",
+        t("roleUpdateFailed"),
+        err instanceof ApiAuthError || err instanceof ApiError
+          ? err.message
+          : t("roleLoadError"),
+      );
+    } finally {
+      setBusyId(null);
+    }
+  };
+
   return (
     <div className="space-y-6">
       <AuthToast toast={toast} onDismiss={dismissToast} />
@@ -280,31 +324,52 @@ export default function AdminUsersPage() {
                         )}
                       </td>
                       <td className="px-4 py-3">
-                        {user.role === "operator" ? (
-                          <button
-                            type="button"
-                            disabled={busy}
-                            onClick={() => handleToggleVerify(user)}
-                            className={`inline-flex items-center gap-1 rounded-lg px-3 py-1.5 font-bold text-white transition disabled:opacity-50 ${
-                              user.isVerified
-                                ? "bg-amber-600 hover:bg-amber-700"
-                                : "bg-emerald-700 hover:bg-emerald-800"
-                            }`}
-                          >
-                            {user.isVerified ? (
-                              <>
-                                <ShieldOff aria-hidden="true" className="size-3.5" />
-                                {t("unverify")}
-                              </>
-                            ) : (
-                              <>
-                                <BadgeCheck aria-hidden="true" className="size-3.5" />
-                                {t("verify")}
-                              </>
-                            )}
-                          </button>
+                        {user.role === "admin" ? (
+                          <span className="text-[11px] font-semibold text-stone-400">
+                            {t("adminRoleLocked")}
+                          </span>
                         ) : (
-                          <span className="text-stone-400">—</span>
+                          <div className="flex flex-wrap items-center gap-2">
+                            <select
+                              value={user.role}
+                              disabled={busy}
+                              aria-label={`${t("changeRoleAria")}: ${user.name}`}
+                              onChange={(event) =>
+                                void handleRoleChange(
+                                  user,
+                                  event.target.value as "user" | "operator",
+                                )
+                              }
+                              className="h-8 rounded-lg border border-[color:var(--kh-line)] bg-[color:var(--kh-card)] px-2 text-[11px] font-bold text-[#12362b] outline-none focus:border-emerald-600/50 disabled:opacity-50 dark:text-stone-100"
+                            >
+                              <option value="user">{t("roleUser")}</option>
+                              <option value="operator">{t("roleOperator")}</option>
+                            </select>
+                            {user.role === "operator" && (
+                              <button
+                                type="button"
+                                disabled={busy}
+                                onClick={() => handleToggleVerify(user)}
+                                className={`inline-flex items-center gap-1 rounded-lg px-3 py-1.5 font-bold text-white transition disabled:opacity-50 ${
+                                  user.isVerified
+                                    ? "bg-amber-600 hover:bg-amber-700"
+                                    : "bg-emerald-700 hover:bg-emerald-800"
+                                }`}
+                              >
+                                {user.isVerified ? (
+                                  <>
+                                    <ShieldOff aria-hidden="true" className="size-3.5" />
+                                    {t("unverify")}
+                                  </>
+                                ) : (
+                                  <>
+                                    <BadgeCheck aria-hidden="true" className="size-3.5" />
+                                    {t("verify")}
+                                  </>
+                                )}
+                              </button>
+                            )}
+                          </div>
                         )}
                       </td>
                     </tr>
