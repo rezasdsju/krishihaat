@@ -98,11 +98,11 @@ export default function AboutContent() {
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 kh-grid-lines opacity-60" />
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -left-24 top-10 size-96 rounded-full bg-lime-300/10 blur-[110px]"
+          className="kh-glow pointer-events-none absolute -left-24 top-10 size-96 rounded-full text-lime-300/10"
         />
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -right-20 bottom-0 size-[26rem] rounded-full bg-amber-300/10 blur-[120px]"
+          className="kh-glow pointer-events-none absolute -right-20 bottom-0 size-[26rem] rounded-full text-amber-300/10"
         />
 
         <div className="kh-shell relative grid items-center gap-12 py-14 sm:py-18 lg:grid-cols-[1.02fr_0.98fr] lg:py-24">

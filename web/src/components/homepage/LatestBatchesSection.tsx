@@ -36,11 +36,11 @@ export default function LatestBatchesSection({
     >
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute right-[-10%] top-10 size-[26rem] rounded-full bg-lime-300/20 blur-[110px] dark:bg-lime-300/[0.04]"
+        className="kh-glow pointer-events-none absolute right-[-10%] top-10 size-[26rem] rounded-full text-lime-300/20 dark:text-lime-300/[0.04]"
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute left-[-8%] bottom-0 size-80 rounded-full bg-amber-200/20 blur-[100px] dark:bg-amber-300/[0.03]"
+        className="kh-glow pointer-events-none absolute left-[-8%] bottom-0 size-80 rounded-full text-amber-200/20 dark:text-amber-300/[0.03]"
       />
 
       <div className="kh-shell relative">

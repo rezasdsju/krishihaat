@@ -228,7 +228,7 @@ export default function AiGuideChat() {
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 kh-grid-lines opacity-60" />
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -right-16 top-0 size-[28rem] rounded-full bg-lime-300/15 blur-[120px]"
+          className="kh-glow pointer-events-none absolute -right-16 top-0 size-[28rem] rounded-full text-lime-300/15"
         />
         <div className="kh-shell relative py-12 sm:py-16 lg:py-20">
           <div className="max-w-3xl">

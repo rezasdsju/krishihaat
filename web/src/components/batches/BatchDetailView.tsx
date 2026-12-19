@@ -222,7 +222,7 @@ export default function BatchDetailView({ batch }: BatchDetailViewProps) {
       <AuthToast toast={toast} onDismiss={dismissToast} />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute right-[-8%] top-0 size-[28rem] rounded-full bg-lime-300/20 blur-[120px] dark:bg-lime-300/[0.035]"
+        className="kh-glow pointer-events-none absolute right-[-8%] top-0 size-[28rem] rounded-full text-lime-300/20 dark:text-lime-300/[0.035]"
       />
       <div className="kh-shell relative">
         <Link

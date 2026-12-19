@@ -34,7 +34,7 @@ export default function FarmerCommunitySection() {
     <section className="relative overflow-hidden bg-[#f6f4ec] px-0 py-16 dark:bg-[#0b1410] sm:py-20 lg:py-24">
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute right-[-8%] top-1/4 size-96 rounded-full bg-amber-200/25 blur-[110px] dark:bg-amber-300/[0.03]"
+        className="kh-glow pointer-events-none absolute right-[-8%] top-1/4 size-96 rounded-full text-amber-200/25 dark:text-amber-300/[0.03]"
       />
       <div className="kh-shell">
         <motion.div

@@ -216,7 +216,7 @@ export default function BatchesExplorer() {
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 kh-grid-lines opacity-60" />
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -right-20 -top-24 size-[28rem] rounded-full bg-lime-300/15 blur-[120px]"
+          className="kh-glow pointer-events-none absolute -right-20 -top-24 size-[28rem] rounded-full text-lime-300/15"
         />
         <div className="kh-shell relative py-12 sm:py-16 lg:py-20">
           <div className="grid items-end gap-8 lg:grid-cols-[1fr_auto]">

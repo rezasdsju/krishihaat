@@ -29,11 +29,11 @@ export default function ErrorPage({
     <main className="relative flex flex-1 items-center overflow-hidden bg-[#f6f4ec] py-16 dark:bg-[#0b1410] sm:py-24">
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -right-24 top-10 size-80 rounded-full bg-rose-300/20 blur-[110px] dark:bg-rose-400/[0.05]"
+        className="kh-glow pointer-events-none absolute -right-24 top-10 size-80 rounded-full text-rose-300/20 dark:text-rose-400/[0.05]"
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -left-20 bottom-0 size-96 rounded-full bg-lime-300/20 blur-[120px] dark:bg-lime-300/[0.04]"
+        className="kh-glow pointer-events-none absolute -left-20 bottom-0 size-96 rounded-full text-lime-300/20 dark:text-lime-300/[0.04]"
       />
 
       <div className="kh-shell relative">

@@ -36,7 +36,7 @@ export default function AuthShell({
     <main className="relative overflow-hidden bg-[#f6f4ec] pb-16 pt-8 dark:bg-[#0b1410] sm:pb-20 lg:pb-24">
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute right-[-10%] top-0 size-[28rem] rounded-full bg-lime-300/20 blur-[120px] dark:bg-lime-300/[0.03]"
+        className="kh-glow pointer-events-none absolute right-[-10%] top-0 size-[28rem] rounded-full text-lime-300/20 dark:text-lime-300/[0.03]"
       />
       <div className="kh-shell relative grid items-stretch gap-6 lg:grid-cols-[0.96fr_1.04fr] xl:gap-8">
         <motion.aside

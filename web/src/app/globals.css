@@ -234,6 +234,15 @@
   backdrop-filter: blur(18px);
 }
 
+.kh-glow {
+  background: radial-gradient(
+    ellipse at center,
+    currentColor 0%,
+    currentColor 35%,
+    transparent 72%
+  );
+}
+
 .kh-hairline {
   border-color: var(--kh-line);
 }

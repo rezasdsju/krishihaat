@@ -13,7 +13,7 @@ export default async function Loading() {
     >
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute left-1/2 top-1/2 size-[26rem] -translate-x-1/2 -translate-y-1/2 rounded-full bg-lime-300/15 blur-[110px] dark:bg-lime-300/[0.04]"
+        className="kh-glow pointer-events-none absolute left-1/2 top-1/2 size-[26rem] -translate-x-1/2 -translate-y-1/2 rounded-full text-lime-300/15 dark:text-lime-300/[0.04]"
       />
       <div className="kh-shell relative flex flex-col items-center text-center">
         <div className="relative flex size-20 items-center justify-center">

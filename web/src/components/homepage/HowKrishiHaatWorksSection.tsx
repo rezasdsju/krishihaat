@@ -51,7 +51,7 @@ export default function HowKrishiHaatWorksSection() {
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute left-1/2 top-0 h-72 w-[42rem] -translate-x-1/2 rounded-full bg-lime-200/30 blur-[110px] dark:bg-lime-300/[0.04]"
+        className="kh-glow pointer-events-none absolute left-1/2 top-0 h-72 w-[42rem] -translate-x-1/2 rounded-full text-lime-200/30 dark:text-lime-300/[0.04]"
       />
 
       <div className="kh-shell relative">
