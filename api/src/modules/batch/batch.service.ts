@@ -59,6 +59,7 @@ type BatchFilter = {
   status: "open";
   category?: Batch["category"];
   district?: string;
+  availableKg?: { $gt: number };
   $or?: Array<{ title: RegExp } | { cropName: RegExp }>;
 };
 
@@ -76,6 +77,10 @@ export async function listBatches(input: ListBatchesQuery) {
   if (input.search) {
     const pattern = new RegExp(escapeRegex(input.search), "i");
     filter.$or = [{ title: pattern }, { cropName: pattern }];
+  }
+
+  if (input.inStock === "true") {
+    filter.availableKg = { $gt: 0 };
   }
 
   const sortBy = input.sort

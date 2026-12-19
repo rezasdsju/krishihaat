@@ -78,8 +78,28 @@ export function verifyToken(
   }
 }
 
+function normalizeRole(role: unknown): AppRole {
+  return role === "operator" || role === "admin" ? role : "user";
+}
+
+async function findAccount(email: string) {
+  const db = mongoose.connection.db;
+  if (!db) {
+    throw new Error("Database is not connected");
+  }
+
+  return db.collection("user").findOne(
+    { email },
+    { projection: { role: 1, isVerified: 1, farmName: 1 } },
+  );
+}
+
 export function requireRole(...roles: AppRole[]) {
-  return (req: Request, res: Response, next: NextFunction): void => {
+  return async (
+    req: Request,
+    res: Response,
+    next: NextFunction,
+  ): Promise<void> => {
     if (!req.user) {
       res.status(401).json({
         success: false,
@@ -88,15 +108,40 @@ export function requireRole(...roles: AppRole[]) {
       return;
     }
 
-    if (!roles.includes(req.user.role)) {
-      res.status(403).json({
-        success: false,
-        message: "You do not have permission to access this resource",
-      });
-      return;
-    }
+    try {
+      const account = await findAccount(req.user.email);
 
-    next();
+      if (!account) {
+        res.status(401).json({
+          success: false,
+          message: "Invalid authentication token",
+        });
+        return;
+      }
+
+      const role = normalizeRole(account.role);
+
+      if (!roles.includes(role)) {
+        res.status(403).json({
+          success: false,
+          message: "You do not have permission to access this resource",
+        });
+        return;
+      }
+
+      req.user.role = role;
+      req.user.isVerified = account.isVerified === true;
+
+      const farmName =
+        typeof account.farmName === "string" ? account.farmName.trim() : "";
+      if (farmName) {
+        req.user.farmName = farmName;
+      }
+
+      next();
+    } catch (error) {
+      next(error);
+    }
   };
 }
 
@@ -117,26 +162,26 @@ export async function requireVerifiedOperator(
     return;
   }
 
-  if (req.user.role !== "operator") {
-    res.status(403).json({
-      success: false,
-      message: "Operator access is required",
-    });
-    return;
-  }
-
   try {
-    const db = mongoose.connection.db;
-    if (!db) {
-      throw new Error("Database is not connected");
+    const account = await findAccount(req.user.email);
+
+    if (!account) {
+      res.status(401).json({
+        success: false,
+        message: "Invalid authentication token",
+      });
+      return;
     }
 
-    const account = await db.collection("user").findOne(
-      { email: req.user.email },
-      { projection: { isVerified: 1, role: 1, farmName: 1 } },
-    );
+    if (normalizeRole(account.role) !== "operator") {
+      res.status(403).json({
+        success: false,
+        message: "Operator access is required",
+      });
+      return;
+    }
 
-    if (!account || account.role !== "operator" || !account.isVerified) {
+    if (account.isVerified !== true) {
       res.status(403).json({
         success: false,
         message: "Operator verification is required",
@@ -155,6 +200,7 @@ export async function requireVerifiedOperator(
       return;
     }
 
+    req.user.role = "operator";
     req.user.isVerified = true;
     req.user.farmName = farmName;
     next();
