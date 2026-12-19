@@ -49,7 +49,7 @@ KrishiHaat fixes that with a **pre-order-first** model:
 
 | Highlight | Why it matters |
 |---|---|
-| **Verified-only supply chain** | Only admin-verified operators can publish batches, enforced again at write time against MongoDB. |
+| **Verified-only supply chain** | Only admin-verified operators can publish batches; every role guard resolves the live account from MongoDB. |
 | **Real payment lifecycle** | Order → SSLCommerz gateway → server-side validation → confirmed/paid order → stock update. Fail, cancel and refund-pending paths are handled. |
 | **Oversell-proof inventory** | Stock is decremented with one atomic conditional MongoDB update. Two buyers paying for the last kilogram cannot push stock below zero. |
 | **AI grounded in live inventory** | The Harvest Assistant receives the current open/in-stock batch list and is instructed never to invent prices, farms or availability. |
@@ -114,6 +114,8 @@ The reply is generated from the live batch list, with the Gemini key kept on the
 - Rich batch detail page: image, crop/category, description, district, harvest date, price, minimum order, delivery charge, stock progress and operator summary.
 - Pre-order form with read-only buyer identity, phone, delivery district/address, quantity controls and a live price summary.
 - Sold-out, closed and harvest-passed states with clear reasons and disabled actions.
+- Homepage highlights open harvests that still have stock (`GET /api/batches?inStock=true`).
+- Signing out returns to the homepage with a confirmation toast.
 - SSLCommerz checkout with success, failure, cancellation and refund-pending result pages.
 - Buyer dashboard: total orders, active orders, kg purchased, total spent, order history with status filters, and payment history.
 - Editable profile: name, photo URL, phone, district, address.
@@ -164,13 +166,14 @@ The five core collections — **users, crops, batches, orders, payments** — ea
 - **BetterAuth** with the MongoDB adapter and additional profile fields (`role`, `phone`, `district`, `address`, `farmName`, `isVerified`).
 - Server-side registration normalization: only `user` or `operator` can be created; admin cannot be self-selected.
 - Next.js issues a 7-day application **JWT** after login; Express verifies issuer, audience and signature.
-- Role guards return **401** for missing/invalid tokens and **403** for wrong roles.
-- Operator write routes additionally re-check `isVerified` and `farmName` against MongoDB, so verification takes effect without re-login.
+- Role-guard middleware resolves the current role from MongoDB on every protected request, so role changes and verification updates take effect immediately.
+- Role guards return **401** for missing/invalid tokens or unknown accounts and **403** for wrong roles.
+- Operator write routes additionally require `isVerified` and a non-empty `farmName` in MongoDB.
 - Google OAuth is wired through BetterAuth with the user role by default.
 
 ### 3. Server-side marketplace query engine
 - Regex-escaped search across batch title and crop name.
-- Category and district filters.
+- Category and district filters, plus an `inStock=true` filter that excludes sold-out batches.
 - Sort modes: price ascending, price descending, earliest harvest.
 - Pagination with `skip`/`limit` and a total count.
 - Filters stay in the URL, so reload and back/forward preserve results.
@@ -233,7 +236,7 @@ The idempotent seed script uses upserts and BetterAuth-compatible password hashi
 - **AI that cannot hallucinate inventory** — the assistant is constrained to the live open-batch list.
 - **Oversell protection by construction** — not a JavaScript read-modify-write, but one atomic conditional update.
 - **Every lifecycle state is visible** — open, sold out, dispatched, delivered and cancelled batches; paid, failed, cancelled and refund-pending orders.
-- **Verification enforced twice** — role claim at the edge plus live MongoDB verification for operator writes.
+- **Database-backed role guards** — every role check resolves the live account in MongoDB; operator writes additionally enforce verification and farm name.
 - **Realistic payment edge cases** — replay protection, amount mismatch, validation failure, sold-out refund path.
 - **Bilingual design system** — 630+ translated strings across English and Bangla with matching key parity.
 - **Custom organic visual identity** — warm field tones, lime accents, motion-led sections and consistent card/button language.
@@ -477,7 +480,7 @@ Base URL (local): `http://localhost:5000`. Protected routes expect `Authorizatio
 
 | Method | Endpoint | Access | Description |
 |---|---|---|---|
-| `GET` | `/api/batches` | Public | Open batches; query: `search`, `category`, `district`, `sort`, `page`, `limit` |
+| `GET` | `/api/batches` | Public | Open batches; query: `search`, `category`, `district`, `sort`, `page`, `limit`, `inStock=true` |
 | `GET` | `/api/batches/:id` | Public | Batch detail for any status |
 | `POST` | `/api/batches` | Verified operator | Create from an active crop |
 | `PATCH` | `/api/batches/:id` | Verified operator (owner) | Update open batch with guards |
@@ -520,15 +523,20 @@ Responses follow `{ success: true, data: ... }`, `{ success: true, message: ... 
 - `api`: **TypeScript build passes**.
 - `web`: **ESLint passes** and **production build passes**.
 - Live smoke checks: public routes return `200`; unknown routes return the custom `404`.
-- Live auth matrix verified:
+- Homepage excludes sold-out batches, and `GET /api/batches?inStock=true` filters them out server-side.
+- `/sitemap.xml` lists only static public routes (no mock batch URLs).
+- Logout returns to the homepage and shows a success toast.
+- Role-guard matrix verified locally, including forged JWT role claims being rejected from MongoDB-backed checks:
   - no token → `401`,
   - buyer → admin/operator routes `403`,
+  - forged operator/admin claims → `403`,
   - operator → admin routes `403`,
   - admin → buyer/operator routes `403`.
 - Seeded buyer, operator and admin accounts all sign in successfully in production.
 - Google OAuth redirects to Google’s consent screen in production.
 - Harvest Assistant returns a grounded live reply in production.
-- Next quality step: automated API/UI tests, CI checks and a sandbox-card checkout smoke test.
+- SSLCommerz sandbox checkout smoke test is pending gateway availability: `sandbox.sslcommerz.com` and `securepay.sslcommerz.com` timed out during final verification, while order creation, callback validation, replay protection and atomic stock logic are covered by code and seed flows. Payload/callback success paths were not marked verified end-to-end.
+- Next quality step: automated API/UI tests and CI checks.
 
 ---
 

@@ -18,7 +18,7 @@ The user-facing side of [KrishiHaat](../README.md): a bilingual, theme-aware web
 ## ✨ What this app does
 
 ### Public experience
-- **Home page** — animated harvest hero, how pre-ordering works, farmer community highlights and latest open batches.
+- **Home page** — animated harvest hero, how pre-ordering works, farmer community highlights and the latest open, in-stock batches (sold-out listings excluded via `GET /api/batches?inStock=true`).
 - **Marketplace (`/batches`)** — server-side search, category and 64-district filters, three sort modes and pagination, all synced to the URL so results survive reload and back/forward.
 - **Batch detail (`/batches/:id`)** — stock progress, harvest date, farm and operator summary, delivery charge, plus a pre-order form with live price calculation and disabled states for sold-out/closed listings.
 - **AI Harvest Assistant (`/ai`)** — buyer-only chat grounded in the live open-batch list through the Express API; handles loading, guest, expired-session, rate-limit and upstream-error states.
@@ -47,6 +47,7 @@ The user-facing side of [KrishiHaat](../README.md): a bilingual, theme-aware web
 ### Shared dashboard shell
 - Collapsible sidebar, mobile drawer, top bar, role badge, theme toggle and home link.
 - Session-aware route guard: logged-out users redirect to `/login?next=...`; wrong-role users are redirected to their own dashboard home.
+- Logout from either sidebar signs out, returns to the homepage and shows a confirmation toast that survives navigation.
 - Profile page for editing name, photo URL, phone, district and address.
 
 ---
@@ -108,7 +109,7 @@ Next.js route handlers:
 - **Motion** — entrance, scroll-reveal and hover animations with `prefers-reduced-motion` respect.
 - **States** — custom loading skeletons, error boundary, farm-themed 404, empty states and styled toast feedback.
 - **Accessibility** — skip link, semantic landmarks, ARIA labels, focus-visible styles and keyboard-friendly navigation.
-- **SEO** — metadata, Open Graph/Twitter cards, `robots.ts`, `manifest.ts`, `sitemap.ts` and structured data.
+- **SEO** — metadata, Open Graph/Twitter cards, `robots.ts`, `manifest.ts`, `sitemap.ts` (static public routes) and structured data.
 
 ---
 
@@ -226,6 +227,7 @@ Copy `.env.example` to `.env.local`.
 
 - `npm run lint` — passes.
 - `npm run build` — production build passes.
+- Local verification covers the in-stock homepage query, static `/sitemap.xml`, logout redirect and flash toast, and role-guarded dashboard access.
 - Live smoke checks cover public pages, auth redirects, protected dashboards, payment result pages and the grounded AI chat.
 
 ---
