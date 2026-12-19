@@ -22,6 +22,7 @@ async function loadLatestBatches() {
   try {
     const { batches, total } = await fetchBatches({
       limit: LATEST_BATCH_LIMIT,
+      inStock: true,
     });
 
     return { batches, total, error: false as const };

@@ -5,6 +5,7 @@ import { getLocale, getMessages } from "next-intl/server";
 import { ThemeProvider } from "next-themes";
 import Navbar from "@/components/shared/navbar/Navbar";
 import Footer from "@/components/shared/footer/Footer";
+import FlashToast from "@/components/shared/FlashToast";
 import { siteConfig } from "@/lib/site";
 import "./globals.css";
 
@@ -163,6 +164,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
               {children}
             </div>
             <Footer />
+            <FlashToast />
           </NextIntlClientProvider>
         </ThemeProvider>
       </body>

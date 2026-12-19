@@ -42,6 +42,7 @@ export interface BatchListParams {
   category?: string;
   district?: string;
   sort?: string;
+  inStock?: boolean;
   page?: number;
   limit?: number;
 }
@@ -117,6 +118,7 @@ export async function fetchBatches(
   if (params.category) query.set("category", params.category);
   if (params.district) query.set("district", params.district);
   if (params.sort) query.set("sort", params.sort);
+  if (params.inStock) query.set("inStock", "true");
   query.set("page", String(params.page ?? 1));
   query.set("limit", String(params.limit ?? 9));
 
