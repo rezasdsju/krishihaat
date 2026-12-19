@@ -236,7 +236,7 @@ export default function DashboardShell({ children }: { children: ReactNode }) {
       )}
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-3 border-b border-[color:var(--kh-line)] bg-[color:var(--kh-card)]/90 px-4 backdrop-blur-md sm:px-6">
+        <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-3 border-b border-[color:var(--kh-line)] bg-[color:var(--kh-card)]/95 px-4 sm:px-6">
           <div className="flex items-center gap-3">
             <button
               type="button"
