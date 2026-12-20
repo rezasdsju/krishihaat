@@ -71,6 +71,8 @@
   },
   "HomepageSections": {
     "freshDrops": "Fresh drops",
+    "loadingTitle": "Fetching the latest harvests...",
+    "loadingText": "Checking open batches from verified farms across Bangladesh.",
     "latestTitle": "Latest harvests ready for pre-order",
     "batchSubtitle": "Fresh open harvests from verified farms across Bangladesh — reserve yours before they are picked.",
     "liveNow": "Open for pre-order",
@@ -155,11 +157,15 @@
     "emptyText": "Try a different crop, district or keyword — new batches are added every week.",
     "reset": "Reset all filters",
     "loading": "Loading harvests",
+    "loadingTitle": "Gathering open harvests...",
+    "loadingText": "Checking available batches, prices and harvest dates.",
     "errorTitle": "Could not load harvests",
     "errorText": "The marketplace is taking a moment to respond. Please check your connection and try again.",
     "retry": "Try again"
   },
   "BatchDetail": {
+    "loadingTitle": "Fetching harvest details...",
+    "loadingText": "Checking farm info, pricing and available stock.",
     "back": "Back to all harvests",
     "harvestInfo": "Harvest details",
     "aboutHarvest": "About this harvest",
@@ -239,6 +245,8 @@
     "directTrade": "Direct farm trade"
   },
   "Auth": {
+    "loadingTitle": "Preparing the login form...",
+    "loadingText": "Setting up a secure way back into your account.",
     "backHome": "Back to home",
     "communityQuote": "The farm knows our demand before harvest — that changes everything.",
     "communityLabel": "KrishiHaat farmer community",
@@ -343,8 +351,8 @@
     "notFoundText": "The page you are looking for may have been harvested, moved or never existed. Let's get you back to something fresh.",
     "notFoundHome": "Back to home",
     "notFoundBatches": "Browse harvests",
-    "loadingTitle": "Preparing the next harvest...",
-    "loadingText": "Fresh batches are on their way from the farm.",
+    "loadingTitle": "From farm to your table...",
+    "loadingText": "KrishiHaat is getting the fresh harvest market ready for you.",
     "errorEyebrow": "Something needs replanting",
     "errorTitle": "The field hit an unexpected bump.",
     "errorText": "Something went wrong while loading this page. Try again, or head back home while we sort it out.",
@@ -661,6 +669,7 @@
     "subtitleFailed": "The payment did not go through. Nothing was charged to your account, and you can return to the batch to try again.",
     "referenceReason": "Reference reason:",
     "loadingOrder": "Loading order details...",
+    "loadingPayment": "Checking your payment status...",
     "dlHarvestBatch": "Harvest batch",
     "dlQuantity": "Quantity",
     "dlAmount": "Amount",

@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
 import { connection } from "next/server";
+import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 import Banner from "@/components/homepage/Banner";
 import FarmerCommunitySection from "@/components/homepage/FarmerCommunitySection";
 import HowKrishiHaatWorksSection from "@/components/homepage/HowKrishiHaatWorksSection";
 import LatestBatchesSection from "@/components/homepage/LatestBatchesSection";
+import LoadingStatus from "@/components/shared/LoadingStatus";
 import { fetchBatches } from "@/lib/batches";
 import { absoluteUrl, siteConfig } from "@/lib/site";
 
@@ -63,14 +65,21 @@ async function LatestBatchesContent() {
   );
 }
 
-function LatestBatchesFallback() {
+function LatestBatchesFallback({
+  title,
+  text,
+}: {
+  title: string;
+  text: string;
+}) {
   return (
     <section
       aria-busy="true"
-      aria-label="Loading latest harvests"
+      aria-label={title}
       className="relative overflow-hidden bg-[#f6f4ec] py-16 dark:bg-[#0b1410] sm:py-20 lg:py-24"
     >
       <div className="kh-shell relative">
+        <LoadingStatus title={title} text={text} className="mb-7" />
         <div className="mb-9 flex flex-col gap-6 lg:mb-12 lg:flex-row lg:items-end lg:justify-between">
           <div className="max-w-2xl">
             <div className="h-6 w-28 animate-pulse rounded-full bg-stone-200/70 dark:bg-white/[0.06]" />
@@ -103,11 +112,20 @@ function LatestBatchesFallback() {
   );
 }
 
-export default function Home() {
+export default async function Home() {
+  const t = await getTranslations("HomepageSections");
+
   return (
     <main>
       <Banner />
-      <Suspense fallback={<LatestBatchesFallback />}>
+      <Suspense
+        fallback={
+          <LatestBatchesFallback
+            title={t("loadingTitle")}
+            text={t("loadingText")}
+          />
+        }
+      >
         <LatestBatchesContent />
       </Suspense>
       <HowKrishiHaatWorksSection />

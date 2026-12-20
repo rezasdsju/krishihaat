@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { getTranslations } from "next-intl/server";
 import { cache, Suspense } from "react";
 import BatchDetailView from "@/components/batches/BatchDetailView";
+import LoadingStatus from "@/components/shared/LoadingStatus";
 import { fetchBatchById } from "@/lib/batches";
 import { absoluteUrl } from "@/lib/site";
 
@@ -98,14 +100,21 @@ async function BatchDetailContent({ params }: BatchPageProps) {
   );
 }
 
-function BatchDetailFallback() {
+function BatchDetailFallback({
+  title,
+  text,
+}: {
+  title: string;
+  text: string;
+}) {
   return (
     <main
       aria-busy="true"
-      aria-label="Loading harvest details"
+      aria-label={title}
       className="relative overflow-hidden bg-[#f6f4ec] pb-16 pt-6 dark:bg-[#0b1410] sm:pb-20 lg:pb-24"
     >
       <div className="kh-shell">
+        <LoadingStatus title={title} text={text} className="mb-6" />
         <div className="h-9 w-36 animate-pulse rounded-full bg-stone-200/70 dark:bg-white/[0.06]" />
         <div className="mt-6 grid gap-8 lg:grid-cols-[1.12fr_0.88fr] xl:gap-12">
           <div>
@@ -124,9 +133,18 @@ function BatchDetailFallback() {
   );
 }
 
-export default function BatchDetailPage({ params }: BatchPageProps) {
+export default async function BatchDetailPage({ params }: BatchPageProps) {
+  const t = await getTranslations("BatchDetail");
+
   return (
-    <Suspense fallback={<BatchDetailFallback />}>
+    <Suspense
+      fallback={
+        <BatchDetailFallback
+          title={t("loadingTitle")}
+          text={t("loadingText")}
+        />
+      }
+    >
       <BatchDetailContent params={params} />
     </Suspense>
   );

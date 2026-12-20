@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
+import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 import BatchesExplorer from "@/components/batches/BatchesExplorer";
+import LoadingStatus from "@/components/shared/LoadingStatus";
 
 export const metadata: Metadata = {
   title: "Harvest Batches",
@@ -15,11 +17,23 @@ export const metadata: Metadata = {
   },
 };
 
-function ExplorerFallback() {
+function ExplorerFallback({
+  title,
+  text,
+}: {
+  title: string;
+  text: string;
+}) {
   return (
-    <div aria-busy="true" aria-label="Loading harvest batches">
+    <div aria-busy="true" aria-label={title}>
       <div className="kh-field-bg relative overflow-hidden py-14 text-white sm:py-16 lg:py-20">
         <div className="kh-shell">
+          <LoadingStatus
+            title={title}
+            text={text}
+            tone="dark"
+            className="mb-8"
+          />
           <div className="h-7 w-40 animate-pulse rounded-full bg-white/10" />
           <div className="mt-5 h-14 w-full max-w-2xl animate-pulse rounded-2xl bg-white/10" />
           <div className="mt-4 h-4 w-full max-w-xl animate-pulse rounded-full bg-white/[0.07]" />
@@ -54,10 +68,19 @@ function ExplorerFallback() {
   );
 }
 
-export default function BatchesPage() {
+export default async function BatchesPage() {
+  const t = await getTranslations("BatchesPage");
+
   return (
     <main>
-      <Suspense fallback={<ExplorerFallback />}>
+      <Suspense
+        fallback={
+          <ExplorerFallback
+            title={t("loadingTitle")}
+            text={t("loadingText")}
+          />
+        }
+      >
         <BatchesExplorer />
       </Suspense>
     </main>
