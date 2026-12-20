@@ -1,7 +1,12 @@
+import type { Types } from "mongoose";
 import {
   validateSslCommerzPayment,
   type SslCommerzValidationResponse,
 } from "../../utils/sslCommerz.js";
+import {
+  retrieveStripeCheckoutSession,
+  type StripeCheckoutSession,
+} from "../../utils/stripe.js";
 import { BatchModel } from "../batch/batch.model.js";
 import { OrderModel } from "../order/order.model.js";
 import { PaymentModel } from "./payment.model.js";
@@ -68,6 +73,27 @@ export async function handlePaymentSuccess(
     return { status: "validation_failed" as const };
   }
 
+  return finalizePaidOrder(order, {
+    valId: input.val_id,
+    cardType: validation.card_type?.trim() ?? "",
+  });
+}
+
+interface PaidOrder {
+  _id: Types.ObjectId;
+  batchId: Types.ObjectId;
+  tranId: string;
+  quantityKg: number;
+  totalAmount: number;
+  buyerEmail: string;
+  operatorEmail: string;
+  cropName: string;
+}
+
+async function finalizePaidOrder(
+  order: PaidOrder,
+  payment: { valId: string; cardType: string },
+) {
   const claimedOrder = await OrderModel.findOneAndUpdate(
     { _id: order._id, status: "pending", paymentStatus: "unpaid" },
     { $set: { status: "confirmed", paymentStatus: "paid" } },
@@ -92,7 +118,7 @@ export async function handlePaymentSuccess(
       };
     }
 
-    return { status: "order_not_pending" as const };
+    return { status: "order_not_pending" as const, tranId: order.tranId };
   }
 
   const updatedBatch = await BatchModel.findOneAndUpdate(
@@ -115,11 +141,11 @@ export async function handlePaymentSuccess(
     orderId: order._id,
     batchId: order.batchId,
     tranId: order.tranId,
-    valId: input.val_id,
+    valId: payment.valId,
     amount: order.totalAmount,
     currency: "BDT",
     status: "VALID",
-    cardType: validation.card_type?.trim() ?? "",
+    cardType: payment.cardType,
     buyerEmail: order.buyerEmail,
     operatorEmail: order.operatorEmail,
     cropName: order.cropName,
@@ -128,6 +154,71 @@ export async function handlePaymentSuccess(
   return updatedBatch
     ? { status: "confirmed" as const, tranId: order.tranId }
     : { status: "refund_pending" as const, tranId: order.tranId };
+}
+
+export async function handleStripeCheckoutSuccess(sessionId: string) {
+  let session: StripeCheckoutSession;
+
+  try {
+    session = await retrieveStripeCheckoutSession(sessionId);
+  } catch (error) {
+    console.error("Stripe session retrieval failed:", error);
+    return { status: "validation_unavailable" as const };
+  }
+
+  const tranId = session.metadata?.tranId?.trim() ?? "";
+
+  if (!tranId) {
+    return { status: "order_not_found" as const };
+  }
+
+  const order = await OrderModel.findOne({ tranId }).lean();
+
+  if (!order) {
+    return { status: "order_not_found" as const };
+  }
+
+  const existingValidPayment = await PaymentModel.findOne({
+    tranId: order.tranId,
+    status: "VALID",
+  }).lean();
+
+  if (existingValidPayment) {
+    return {
+      status:
+        order.status === "cancelled" &&
+        order.paymentStatus === "refund_pending"
+          ? ("refund_pending" as const)
+          : ("confirmed" as const),
+      tranId: order.tranId,
+    };
+  }
+
+  if (order.status !== "pending" || order.paymentStatus !== "unpaid") {
+    return { status: "order_not_pending" as const, tranId: order.tranId };
+  }
+
+  const expectedAmount = Math.round(order.totalAmount * 100);
+  const isValid =
+    session.status === "complete" &&
+    session.payment_status === "paid" &&
+    session.amount_total === expectedAmount &&
+    session.currency?.toLowerCase() === "bdt" &&
+    session.metadata?.orderId === String(order._id);
+
+  if (!isValid) {
+    await OrderModel.updateOne(
+      { _id: order._id, status: "pending", paymentStatus: "unpaid" },
+      { $set: { status: "failed" } },
+    );
+
+    return { status: "validation_failed" as const, tranId: order.tranId };
+  }
+
+  return finalizePaidOrder(order, {
+    valId: session.payment_intent?.trim() || session.id || sessionId,
+    cardType: "Stripe",
+  });
 }
 
 type PaymentRecordStatus = "VALID" | "FAILED" | "CANCELLED";

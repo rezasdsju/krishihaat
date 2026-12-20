@@ -3,6 +3,7 @@ import { getServerEnv } from "../../config/env.js";
 import {
   handlePaymentFailure,
   handlePaymentSuccess,
+  handleStripeCheckoutSuccess,
   listBuyerPayments as listBuyerPaymentsService,
 } from "./payment.service.js";
 import {
@@ -111,6 +112,58 @@ export const paymentCancelCallback: RequestHandler = async (req, res) => {
   }
 
   const paymentResult = await handlePaymentFailure(result.data, "CANCELLED");
+  redirectByPaymentResult(res, clientOrigin, paymentResult, "cancel");
+};
+
+export const stripeSuccessCallback: RequestHandler = async (req, res) => {
+  const clientOrigin = getServerEnv().clientOrigin.replace(/\/+$/, "");
+  const sessionId =
+    typeof req.query.session_id === "string" ? req.query.session_id.trim() : "";
+
+  if (!sessionId) {
+    res.redirect(302, `${clientOrigin}/payment/fail?reason=invalid_callback`);
+    return;
+  }
+
+  const paymentResult = await handleStripeCheckoutSuccess(sessionId);
+
+  if (paymentResult.status === "confirmed") {
+    res.redirect(
+      302,
+      `${clientOrigin}/payment/success?tranId=${encodeURIComponent(paymentResult.tranId)}`,
+    );
+    return;
+  }
+
+  if (paymentResult.status === "refund_pending") {
+    res.redirect(
+      302,
+      `${clientOrigin}/payment/success?tranId=${encodeURIComponent(paymentResult.tranId)}&status=refund_pending`,
+    );
+    return;
+  }
+
+  const tranIdParam =
+    "tranId" in paymentResult && paymentResult.tranId
+      ? `&tranId=${encodeURIComponent(paymentResult.tranId)}`
+      : "";
+  res.redirect(
+    302,
+    `${clientOrigin}/payment/fail?reason=${encodeURIComponent(paymentResult.status)}${tranIdParam}`,
+  );
+};
+
+export const stripeCancelCallback: RequestHandler = async (req, res) => {
+  const clientOrigin = getServerEnv().clientOrigin.replace(/\/+$/, "");
+  const tranId =
+    typeof req.query.tranId === "string" ? req.query.tranId.trim() : "";
+
+  if (!tranId) {
+    res.redirect(302, `${clientOrigin}/payment/cancel?reason=invalid_callback`);
+    return;
+  }
+
+  const paymentResult = await handlePaymentFailure({ tran_id: tranId }, "CANCELLED");
   redirectByPaymentResult(res, clientOrigin, paymentResult, "cancel");
 };
 

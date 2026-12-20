@@ -1,5 +1,6 @@
 import { randomBytes } from "node:crypto";
 import { initSslCommerzPayment } from "../../utils/sslCommerz.js";
+import { createStripeCheckoutSession } from "../../utils/stripe.js";
 import { BatchModel } from "../batch/batch.model.js";
 import { PaymentModel } from "../payment/payment.model.js";
 import { OrderModel } from "./order.model.js";
@@ -92,23 +93,40 @@ export async function createOrder(
     });
 
     return { status: "created" as const, order, gatewayUrl };
-  } catch (error) {
-    await Promise.allSettled([
-      OrderModel.updateOne({ _id: order._id }, { $set: { status: "failed" } }),
-      PaymentModel.create({
-        orderId: order._id,
-        batchId: batch._id,
-        tranId,
-        amount: totalAmount,
-        status: "FAILED",
-        buyerEmail: buyer.email,
-        operatorEmail: batch.operatorEmail,
-        cropName: batch.cropName,
-      }),
-    ]);
+  } catch (sslCommerzError) {
+    console.error("SSLCommerz initialization failed:", sslCommerzError);
 
-    console.error("SSLCommerz initialization failed:", error);
-    return { status: "gateway_error" as const };
+    try {
+      const stripeSession = await createStripeCheckoutSession({
+        totalAmount,
+        tranId,
+        orderId: String(order._id),
+        successUrl: `${callbackBaseUrl}/api/payment/stripe/success?session_id={CHECKOUT_SESSION_ID}`,
+        cancelUrl: `${callbackBaseUrl}/api/payment/stripe/cancel?tranId=${encodeURIComponent(tranId)}`,
+        customerEmail: buyer.email,
+        productName: `${batch.title} (${input.quantityKg} kg)`,
+      });
+
+      return { status: "created" as const, order, gatewayUrl: stripeSession.url };
+    } catch (stripeError) {
+      console.error("Stripe fallback initialization failed:", stripeError);
+
+      await Promise.allSettled([
+        OrderModel.updateOne({ _id: order._id }, { $set: { status: "failed" } }),
+        PaymentModel.create({
+          orderId: order._id,
+          batchId: batch._id,
+          tranId,
+          amount: totalAmount,
+          status: "FAILED",
+          buyerEmail: buyer.email,
+          operatorEmail: batch.operatorEmail,
+          cropName: batch.cropName,
+        }),
+      ]);
+
+      return { status: "gateway_error" as const };
+    }
   }
 }
 
