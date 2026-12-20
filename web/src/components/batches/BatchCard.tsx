@@ -30,15 +30,12 @@ export default function BatchCard({ batch, index = 0 }: BatchCardProps) {
 
   return (
     <motion.article
-      initial={reduceMotion ? false : { opacity: 0, y: 34, rotateX: 6 }}
-      whileInView={{ opacity: 1, y: 0, rotateX: 0 }}
-      viewport={{ once: true, amount: 0.15 }}
-      transition={{ duration: 0.6, delay: index * 0.07, ease: [0.22, 1, 0.36, 1] }}
-      whileHover={
-        reduceMotion ? undefined : { y: -8, rotateX: 1.2, rotateY: index % 2 ? -1.2 : 1.2 }
-      }
-      style={{ transformStyle: "preserve-3d" }}
-      className="group kh-card kh-lift flex h-full flex-col overflow-hidden rounded-[1.75rem] [perspective:1000px]"
+      initial={reduceMotion ? false : { opacity: 0, y: 22 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: 0.1 }}
+      transition={{ duration: 0.5, delay: index * 0.05, ease: [0.22, 1, 0.36, 1] }}
+      whileHover={reduceMotion ? undefined : { y: -6 }}
+      className="group kh-card flex h-full flex-col overflow-hidden rounded-[1.75rem]"
     >
       <div className="relative aspect-[16/10] overflow-hidden bg-stone-200 dark:bg-[#1a2921]">
         <Image
@@ -53,7 +50,7 @@ export default function BatchCard({ batch, index = 0 }: BatchCardProps) {
         <div className="absolute inset-0 bg-linear-to-t from-[#04120c]/55 via-transparent to-black/10 opacity-80" />
 
         <div className="absolute inset-x-3 top-3 flex items-start justify-between gap-2">
-          <span className="rounded-full border border-white/25 bg-white/90 px-3 py-1.5 text-[10.5px] font-black uppercase tracking-[0.08em] text-[#103c2c] shadow-sm backdrop-blur-md dark:bg-[#0d1a13]/90 dark:text-lime-200">
+          <span className="rounded-full border border-white/25 bg-white/95 px-3 py-1.5 text-[10.5px] font-black uppercase tracking-[0.08em] text-[#103c2c] shadow-sm dark:bg-[#0d1a13]/90 dark:text-lime-200">
             {batch.crop[locale]}
           </span>
           {soldOut ? (
@@ -61,7 +58,7 @@ export default function BatchCard({ batch, index = 0 }: BatchCardProps) {
               {t("soldOut")}
             </span>
           ) : (
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-black/35 px-3 py-1.5 text-[10.5px] font-bold text-white shadow-sm backdrop-blur-md">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-black/55 px-3 py-1.5 text-[10.5px] font-bold text-white shadow-sm">
               <span className="relative flex size-1.5">
                 <span className="absolute inline-flex size-full animate-ping rounded-full bg-lime-300 opacity-70" />
                 <span className="relative inline-flex size-1.5 rounded-full bg-lime-300" />
@@ -71,16 +68,13 @@ export default function BatchCard({ batch, index = 0 }: BatchCardProps) {
           )}
         </div>
 
-        <div className="absolute bottom-3 left-3 inline-flex items-center gap-1.5 rounded-full bg-black/35 px-2.5 py-1 text-[10.5px] font-semibold text-white/90 backdrop-blur-md">
+        <div className="absolute bottom-3 left-3 inline-flex items-center gap-1.5 rounded-full bg-black/55 px-2.5 py-1 text-[10.5px] font-semibold text-white/90">
           <CalendarDays aria-hidden="true" className="size-3.5 text-lime-300" />
           {batch.date[locale]}
         </div>
       </div>
 
-      <div
-        className="flex flex-1 flex-col p-5"
-        style={{ transform: "translateZ(18px)" }}
-      >
+      <div className="flex flex-1 flex-col p-5">
         <div className="flex items-start justify-between gap-3">
           <h3 className="kh-display text-[1.3rem] font-bold leading-snug text-[#12362b] dark:text-stone-50">
             {batch.title[locale]}
@@ -115,13 +109,11 @@ export default function BatchCard({ batch, index = 0 }: BatchCardProps) {
           </div>
           <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-stone-100 dark:bg-white/8">
             <motion.div
-              initial={
-                reduceMotion ? false : { clipPath: "inset(0 100% 0 0)" }
-              }
-              whileInView={{ clipPath: "inset(0 0% 0 0)" }}
+              initial={reduceMotion ? false : { scaleX: 0 }}
+              whileInView={{ scaleX: 1 }}
               viewport={{ once: true }}
-              transition={{ duration: 0.9, delay: 0.2 + index * 0.05, ease: "easeOut" }}
-              style={{ width: `${stockPercent}%` }}
+              transition={{ duration: 0.8, delay: 0.15 + index * 0.05, ease: "easeOut" }}
+              style={{ width: `${stockPercent}%`, transformOrigin: "left" }}
               className={`h-full rounded-full ${
                 soldOut
                   ? "bg-rose-400"

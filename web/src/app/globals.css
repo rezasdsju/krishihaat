@@ -150,7 +150,6 @@
   }
   html {
     @apply font-sans;
-    scroll-behavior: smooth;
     scroll-padding-top: 6.5rem;
     -webkit-tap-highlight-color: transparent;
   }
@@ -340,9 +339,9 @@
   position: absolute;
   inset: 0;
   pointer-events: none;
-  opacity: 0.055;
+  opacity: 0.045;
   background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 220 220' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-  mix-blend-mode: overlay;
+  background-size: 220px 220px;
 }
 
 .kh-grid-lines {
@@ -418,6 +417,38 @@
   }
 }
 
+@keyframes kh-spin {
+  to {
+    rotate: 360deg;
+  }
+}
+
+@keyframes kh-float-soft {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-8px);
+  }
+}
+
+@keyframes kh-float-xs {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
+}
+
+@keyframes kh-grid-move {
+  to {
+    transform: translateY(80px);
+  }
+}
+
 @keyframes kh-pulse-ring {
   0% {
     transform: scale(1);
@@ -471,6 +502,34 @@
   animation: kh-orbit 26s linear infinite;
 }
 
+.kh-spin-fast {
+  animation: kh-spin 4.5s linear infinite;
+}
+
+.kh-float-soft {
+  animation: kh-float-soft 4.2s ease-in-out infinite;
+}
+
+.kh-float-soft-delayed {
+  animation: kh-float-soft 4.8s ease-in-out 0.6s infinite;
+}
+
+.kh-float-xs {
+  animation: kh-float-xs 2.8s ease-in-out infinite;
+}
+
+.kh-grid-move {
+  animation: kh-grid-move 3.2s linear infinite;
+}
+
+.kh-pulse-ring {
+  animation: kh-pulse-ring 2s ease-out infinite;
+}
+
+.kh-shine-sweep {
+  animation: kh-shine 4.5s ease-in-out infinite;
+}
+
 .kh-shine {
   position: relative;
   overflow: hidden;
@@ -507,6 +566,24 @@
   animation-play-state: paused;
 }
 
+/* Pause decorative CSS motion while the page is actively scrolling */
+html.kh-scrolling .announcement-marquee-track,
+html.kh-scrolling .kh-float,
+html.kh-scrolling .kh-float-delayed,
+html.kh-scrolling .kh-spin-slow,
+html.kh-scrolling .kh-spin-fast,
+html.kh-scrolling .kh-float-soft,
+html.kh-scrolling .kh-float-soft-delayed,
+html.kh-scrolling .kh-float-xs,
+html.kh-scrolling .kh-grid-move,
+html.kh-scrolling .kh-pulse-ring,
+html.kh-scrolling .kh-shine-sweep,
+html.kh-scrolling .kh-shine::before,
+html.kh-scrolling .kh-scroll-cue span,
+html.kh-scrolling .animate-ping {
+  animation-play-state: paused !important;
+}
+
 /* Custom scrollbar */
 @media (pointer: fine) {
   ::-webkit-scrollbar {
@@ -534,6 +611,13 @@
   .kh-float,
   .kh-float-delayed,
   .kh-spin-slow,
+  .kh-spin-fast,
+  .kh-float-soft,
+  .kh-float-soft-delayed,
+  .kh-float-xs,
+  .kh-grid-move,
+  .kh-pulse-ring,
+  .kh-shine-sweep,
   .kh-shine::before,
   .kh-scroll-cue span {
     animation: none;

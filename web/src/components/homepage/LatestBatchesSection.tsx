@@ -55,7 +55,7 @@ export default function LatestBatchesSection({
             <div className="mb-4 flex flex-wrap items-center gap-3">
               <p className="kh-eyebrow">{t("freshDrops")}</p>
               {!error && (
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-950/10 bg-white/70 px-3 py-1.5 text-[10.5px] font-bold text-emerald-800 shadow-sm backdrop-blur dark:border-white/10 dark:bg-white/5 dark:text-lime-200">
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-950/10 bg-white/80 px-3 py-1.5 text-[10.5px] font-bold text-emerald-800 shadow-sm dark:border-white/10 dark:bg-white/5 dark:text-lime-200">
                   <span className="relative flex size-1.5">
                     <span className="absolute inline-flex size-full animate-ping rounded-full bg-emerald-500 opacity-60" />
                     <span className="relative inline-flex size-1.5 rounded-full bg-emerald-500" />
@@ -73,7 +73,7 @@ export default function LatestBatchesSection({
           </div>
 
           <div className="flex flex-col items-start gap-3 sm:flex-row sm:items-center lg:shrink-0">
-            <span className="hidden items-center gap-2 rounded-full border border-[color:var(--kh-line)] bg-white/60 px-4 py-3 text-xs font-bold text-stone-600 backdrop-blur lg:inline-flex dark:bg-white/[0.04] dark:text-stone-300">
+            <span className="hidden items-center gap-2 rounded-full border border-[color:var(--kh-line)] bg-white/80 px-4 py-3 text-xs font-bold text-stone-600 lg:inline-flex dark:bg-white/[0.04] dark:text-stone-300">
               <Sprout aria-hidden="true" className="size-4 text-emerald-700 dark:text-lime-300" />
               {t("liveNow")}
             </span>

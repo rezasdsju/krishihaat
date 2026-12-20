@@ -88,58 +88,40 @@ export default function HowKrishiHaatWorksSection() {
               return (
                 <motion.article
                   key={step.title}
-                  initial={reduceMotion ? false : { opacity: 0, y: 34, rotateX: -10 }}
-                  whileInView={{ opacity: 1, y: 0, rotateX: 0 }}
-                  viewport={{ once: true, amount: 0.2 }}
+                  initial={reduceMotion ? false : { opacity: 0, y: 20 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, amount: 0.15 }}
                   transition={{
-                    duration: 0.6,
-                    delay: index * 0.1,
+                    duration: 0.5,
+                    delay: index * 0.08,
                     ease: [0.22, 1, 0.36, 1],
                   }}
                   whileHover={
                     reduceMotion
                       ? undefined
-                      : { y: -8, rotateY: index % 2 ? -3.5 : 3.5, transition: { duration: 0.25 } }
+                      : { y: -6, transition: { duration: 0.22 } }
                   }
-                  style={{ transformStyle: "preserve-3d", perspective: 900 }}
-                  className="group kh-card kh-lift kh-preserve-3d relative rounded-[1.75rem] p-6"
+                  className="group kh-card relative rounded-[1.75rem] p-6"
                 >
                   <div className="flex items-center justify-between">
-                    <motion.span
-                      animate={
-                        reduceMotion
-                          ? undefined
-                          : { y: [0, -4, 0], rotateZ: [-1.5, 1.5, -1.5] }
-                      }
-                      transition={{
-                        duration: 3.8,
-                        delay: index * 0.3,
-                        repeat: Infinity,
-                        ease: "easeInOut",
-                      }}
-                      className={`relative flex size-13 items-center justify-center rounded-2xl bg-linear-to-br shadow-inner ${step.accent}`}
-                      style={{ transform: "translateZ(28px)" }}
+                    <span
+                      className={`kh-float-soft relative flex size-13 items-center justify-center rounded-2xl bg-linear-to-br shadow-inner ${step.accent}`}
+                      style={{ animationDelay: `${index * 0.3}s` }}
                     >
                       <Icon aria-hidden="true" className="size-5.5" />
-                    </motion.span>
+                    </span>
                     <span className="kh-display text-4xl font-bold text-emerald-950/10 dark:text-white/[0.08]">
                       0{index + 1}
                     </span>
                   </div>
 
-                  <div
-                    className="mt-6 flex items-center gap-2"
-                    style={{ transform: "translateZ(18px)" }}
-                  >
+                  <div className="mt-6 flex items-center gap-2">
                     <span className={`size-1.5 rounded-full ${step.dot}`} />
                     <span className="text-[10px] font-black uppercase tracking-[0.15em] text-stone-400 dark:text-stone-500">
                       {step.tag}
                     </span>
                   </div>
-                  <h3
-                    className="mt-2 text-[17px] font-black tracking-tight text-[#12362b] dark:text-stone-100"
-                    style={{ transform: "translateZ(18px)" }}
-                  >
+                  <h3 className="mt-2 text-[17px] font-black tracking-tight text-[#12362b] dark:text-stone-100">
                     {step.title}
                   </h3>
                   <p className="mt-2.5 text-[13px] leading-6 text-stone-500 dark:text-stone-400">

@@ -298,7 +298,7 @@ export default function Navbar() {
             />
             <span
               aria-hidden="true"
-              className="absolute -right-2 -top-2 size-5 rounded-full bg-lime-300/30 blur-[2px] dark:bg-emerald-900/20"
+              className="absolute -right-2 -top-2 size-5 rounded-full bg-lime-300/25 dark:bg-emerald-900/20"
             />
           </span>
           <span className="leading-tight">

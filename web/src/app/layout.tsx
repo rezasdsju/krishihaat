@@ -8,6 +8,7 @@ import { ThemeProvider } from "next-themes";
 import Navbar from "@/components/shared/navbar/Navbar";
 import Footer from "@/components/shared/footer/Footer";
 import FlashToast from "@/components/shared/FlashToast";
+import ScrollActivityMonitor from "@/components/shared/ScrollActivityMonitor";
 import { siteConfig } from "@/lib/site";
 import "./globals.css";
 
@@ -153,6 +154,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
         />
+        <ScrollActivityMonitor />
         <ThemeProvider attribute="class" defaultTheme="dark" enableSystem>
           <NextIntlClientProvider locale={locale} messages={messages}>
             <a

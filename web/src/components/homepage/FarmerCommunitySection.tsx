@@ -47,11 +47,11 @@ export default function FarmerCommunitySection() {
           <div aria-hidden="true" className="pointer-events-none absolute inset-0 kh-grid-lines opacity-50" />
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute -left-24 -top-24 size-96 rounded-full bg-lime-300/10 blur-3xl"
+            className="kh-glow pointer-events-none absolute -left-24 -top-24 size-96 rounded-full text-lime-300/20"
           />
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute -bottom-28 left-1/3 size-80 rounded-full bg-emerald-400/10 blur-3xl"
+            className="kh-glow pointer-events-none absolute -bottom-28 left-1/3 size-80 rounded-full text-emerald-400/15"
           />
 
           <div className="relative z-10 p-6 text-white sm:p-9 lg:p-12 xl:p-14">
@@ -77,7 +77,7 @@ export default function FarmerCommunitySection() {
                     whileInView={{ opacity: 1, x: 0 }}
                     viewport={{ once: true, amount: 0.4 }}
                     transition={{ duration: 0.5, delay: 0.12 + index * 0.1 }}
-                    className="group flex gap-3.5 rounded-2xl border border-white/8 bg-white/[0.045] p-3.5 backdrop-blur-sm transition-colors hover:border-lime-300/25 hover:bg-white/[0.075]"
+                    className="group flex gap-3.5 rounded-2xl border border-white/8 bg-white/[0.045] p-3.5 transition-colors hover:border-lime-300/25 hover:bg-white/[0.075]"
                   >
                     <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-lime-300/15 text-lime-200 transition-transform duration-300 group-hover:-rotate-6 dark:bg-lime-300/10">
                       <Icon aria-hidden="true" className="size-4.5" />
@@ -99,7 +99,7 @@ export default function FarmerCommunitySection() {
               {stats.map(({ value, label }) => (
                 <div
                   key={label}
-                  className="rounded-2xl border border-white/10 bg-black/15 p-3 backdrop-blur-md sm:p-4"
+                  className="rounded-2xl border border-white/10 bg-black/25 p-3 sm:p-4"
                 >
                   <strong className="kh-display block text-2xl font-bold text-lime-300 sm:text-[1.75rem]">
                     {value}
@@ -122,11 +122,7 @@ export default function FarmerCommunitySection() {
             />
             <div className="absolute inset-0 bg-linear-to-t from-[#07170f]/85 via-[#07170f]/15 to-transparent lg:bg-linear-to-r lg:from-[#0c2b20]/75 lg:via-transparent lg:to-transparent" />
 
-            <motion.div
-              animate={reduceMotion ? undefined : { y: [0, -8, 0] }}
-              transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
-              className="absolute right-4 top-4 z-10 flex items-center gap-2.5 rounded-2xl border border-white/20 bg-white/90 px-3.5 py-2.5 text-[#103c2c] shadow-xl backdrop-blur-md sm:right-6 sm:top-6 dark:bg-[#12231a]/90 dark:text-lime-100 dark:ring-1 dark:ring-white/10"
-            >
+            <div className="kh-float-soft absolute right-4 top-4 z-10 flex items-center gap-2.5 rounded-2xl border border-white/20 bg-white/90 px-3.5 py-2.5 text-[#103c2c] shadow-xl sm:right-6 sm:top-6 dark:bg-[#12231a]/90 dark:text-lime-100 dark:ring-1 dark:ring-white/10">
               <span className="flex size-8 items-center justify-center rounded-xl bg-emerald-100 text-emerald-800 dark:bg-lime-300/15 dark:text-lime-300">
                 <CheckCircle2 aria-hidden="true" className="size-4.5" />
               </span>
@@ -136,13 +132,9 @@ export default function FarmerCommunitySection() {
                   {t("farmFirst")}
                 </span>
               </span>
-            </motion.div>
+            </div>
 
-            <motion.div
-              animate={reduceMotion ? undefined : { y: [0, 7, 0] }}
-              transition={{ duration: 4.6, repeat: Infinity, ease: "easeInOut", delay: 0.4 }}
-              className="absolute left-4 top-[34%] z-10 hidden items-center gap-3 rounded-2xl border border-white/15 bg-black/30 p-3 text-white shadow-xl backdrop-blur-xl sm:flex lg:left-[-2rem]"
-            >
+            <div className="kh-float-soft-delayed absolute left-4 top-[34%] z-10 hidden items-center gap-3 rounded-2xl border border-white/15 bg-[#07170f]/80 p-3 text-white shadow-xl sm:flex lg:left-[-2rem]">
               <span className="flex size-9 items-center justify-center rounded-xl bg-lime-300 text-[#0c2b20]">
                 <ScanSearch aria-hidden="true" className="size-4.5" />
               </span>
@@ -152,14 +144,14 @@ export default function FarmerCommunitySection() {
                 </span>
                 <strong className="block text-xs font-black">{t("traceabilityValue")}</strong>
               </span>
-            </motion.div>
+            </div>
 
             <motion.figure
               initial={reduceMotion ? false : { opacity: 0, y: 26 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, amount: 0.3 }}
               transition={{ duration: 0.6, delay: 0.25 }}
-              className="absolute inset-x-4 bottom-4 z-10 rounded-2xl border border-white/20 bg-[#081b13]/70 p-4 text-white shadow-2xl backdrop-blur-xl sm:inset-x-6 sm:bottom-6 sm:p-5"
+              className="absolute inset-x-4 bottom-4 z-10 rounded-2xl border border-white/20 bg-[#081b13]/88 p-4 text-white shadow-2xl sm:inset-x-6 sm:bottom-6 sm:p-5"
             >
               <div className="flex items-start gap-3">
                 <Quote aria-hidden="true" className="mt-0.5 size-5 shrink-0 text-lime-300" />
@@ -189,7 +181,7 @@ export default function FarmerCommunitySection() {
               </div>
             </motion.figure>
 
-            <div className="pointer-events-none absolute bottom-4 right-4 z-20 hidden items-center gap-1.5 rounded-full border border-white/15 bg-black/35 px-3 py-1.5 text-[10px] font-bold text-lime-200 backdrop-blur-md xl:flex">
+            <div className="pointer-events-none absolute bottom-4 right-4 z-20 hidden items-center gap-1.5 rounded-full border border-white/15 bg-black/50 px-3 py-1.5 text-[10px] font-bold text-lime-200 xl:flex">
               <Users aria-hidden="true" className="size-3.5" />
               Grown by real people
             </div>
