@@ -12,6 +12,8 @@ export function getServerEnv() {
     stripeSecretKey: process.env.STRIPE_SECRET_KEY?.trim(),
     geminiApiKey: process.env.GEMINI_API_KEY?.trim(),
     geminiModel:
-      process.env.GEMINI_AI_MODEL?.trim() || "gemini-2.0-flash",
+      process.env.GEMINI_AI_MODEL?.trim() || "gemini-3.5-flash-lite",
+    geminiFallbackModel:
+      process.env.GEMINI_AI_FALLBACK_MODEL?.trim() || "gemini-3.6-flash",
   };
 }
