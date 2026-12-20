@@ -19,6 +19,10 @@ import {
   Users,
 } from "lucide-react";
 
+import { useTranslations } from "next-intl";
+import { authClient } from "@/lib/auth-client";
+import { getRoleSecondaryCta } from "@/lib/roles";
+
 const stats = [
   { value: "250+", label: "Partner farms" },
   { value: "1.2K", label: "Happy buyers" },
@@ -90,6 +94,12 @@ const journey = [
 
 export default function AboutContent() {
   const reduceMotion = useReducedMotion();
+  const roleCtaT = useTranslations("RoleCta");
+  const { data: session, isPending: sessionPending } = authClient.useSession();
+  const roleCta = getRoleSecondaryCta(
+    sessionPending ? null : (session?.user?.role ?? null),
+  );
+  const roleCtaLabel = roleCtaT(roleCta.audience);
   const ease = [0.22, 1, 0.36, 1] as const;
 
   return (
@@ -147,13 +157,23 @@ export default function AboutContent() {
                 Browse harvests
                 <ArrowRight aria-hidden="true" className="size-4" />
               </Link>
-              <Link
-                href="/register"
-                className="inline-flex min-h-13 items-center justify-center gap-2 rounded-full border border-white/20 bg-white/5 px-6 text-sm font-bold text-white backdrop-blur transition hover:-translate-y-0.5 hover:bg-white/10"
-              >
-                Sell your harvest
-                <ArrowUpRight aria-hidden="true" className="size-4 text-lime-300" />
-              </Link>
+              {sessionPending ? (
+                <div
+                  role="status"
+                  aria-label={roleCtaT("loading")}
+                  className="inline-flex min-h-13 min-w-44 items-center justify-center rounded-full border border-white/20 bg-white/5 px-6"
+                >
+                  <span className="h-4 w-28 animate-pulse rounded-full bg-white/15" />
+                </div>
+              ) : (
+                <Link
+                  href={roleCta.href}
+                  className="inline-flex min-h-13 items-center justify-center gap-2 rounded-full border border-white/20 bg-white/5 px-6 text-sm font-bold text-white transition hover:-translate-y-0.5 hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-lime-300"
+                >
+                  {roleCtaLabel}
+                  <ArrowUpRight aria-hidden="true" className="size-4 text-lime-300" />
+                </Link>
+              )}
             </motion.div>
 
             <motion.div
@@ -453,13 +473,25 @@ export default function AboutContent() {
                 Browse harvests
                 <ArrowRight aria-hidden="true" className="size-4" />
               </Link>
-              <Link
-                href="/register"
-                className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-white/20 bg-white/5 px-6 text-sm font-bold text-white transition hover:-translate-y-0.5 hover:bg-white/10"
-              >
-                Create an account
-                <ArrowUpRight aria-hidden="true" className="size-4 text-lime-300" />
-              </Link>
+              {sessionPending ? (
+                <div
+                  role="status"
+                  aria-label={roleCtaT("loading")}
+                  className="inline-flex min-h-12 min-w-44 items-center justify-center rounded-full border border-white/20 bg-white/5 px-6"
+                >
+                  <span className="h-4 w-28 animate-pulse rounded-full bg-white/15" />
+                </div>
+              ) : (
+                <Link
+                  href={roleCta.href}
+                  className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-white/20 bg-white/5 px-6 text-sm font-bold text-white transition hover:-translate-y-0.5 hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-lime-300"
+                >
+                  {roleCta.audience === "guest"
+                    ? "Create an account"
+                    : roleCtaLabel}
+                  <ArrowUpRight aria-hidden="true" className="size-4 text-lime-300" />
+                </Link>
+              )}
             </div>
           </div>
         </div>

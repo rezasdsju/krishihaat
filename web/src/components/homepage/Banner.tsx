@@ -24,6 +24,9 @@ import {
 } from "lucide-react";
 import { useEffect, useRef, useState, type PointerEvent } from "react";
 import { useLocale, useTranslations } from "next-intl";
+import { authClient } from "@/lib/auth-client";
+import { getRoleSecondaryCta } from "@/lib/roles";
+import { isPageScrolling } from "@/lib/scroll-activity";
 
 const CROPS = [
   {
@@ -110,10 +113,10 @@ function Orbiter({
         aria-label={`Show ${label}`}
         aria-pressed={active}
         style={{ x, y, scale, opacity }}
-        className={`grid size-13 place-items-center rounded-2xl border text-2xl shadow-[0_18px_40px_-18px_rgba(0,0,0,0.8)] backdrop-blur-md transition-colors focus-visible:outline-2 focus-visible:outline-lime-300 sm:size-16 sm:text-3xl ${
+        className={`will-change-transform grid size-13 place-items-center rounded-2xl border text-2xl shadow-[0_18px_40px_-18px_rgba(0,0,0,0.8)] transition-colors focus-visible:outline-2 focus-visible:outline-lime-300 sm:size-16 sm:text-3xl ${
           active
-            ? "border-lime-300/70 bg-lime-300/25"
-            : "border-white/15 bg-white/10 hover:bg-white/20"
+            ? "border-lime-300/70 bg-lime-300/30"
+            : "border-white/15 bg-white/12 hover:bg-white/20"
         }`}
       >
         <span aria-hidden="true">{emoji}</span>
@@ -132,6 +135,11 @@ export default function Banner() {
   const [stageSize, setStageSize] = useState({ width: 0, height: 0 });
   const locale = useLocale();
   const t = useTranslations("Banner");
+  const roleCtaT = useTranslations("RoleCta");
+  const { data: session, isPending: sessionPending } = authClient.useSession();
+  const roleCta = getRoleSecondaryCta(
+    sessionPending ? null : (session?.user?.role ?? null),
+  );
   const cropNames = [t("crop"), t("tomato"), t("carrot"), t("brinjal")];
   const cropPlaces = [t("district"), t("bogura"), t("jashore"), t("cumilla")];
   const crop = CROPS[active];
@@ -144,13 +152,23 @@ export default function Banner() {
 
   const angle = useMotionValue(0.6);
   useAnimationFrame((_, delta) => {
-    if (!inView || reduceMotion || paused) return;
+    if (
+      !inView ||
+      reduceMotion ||
+      paused ||
+      isPageScrolling() ||
+      document.visibilityState !== "visible"
+    )
+      return;
     angle.set(angle.get() + delta * 0.00035);
   });
 
   useEffect(() => {
     if (!inView || reduceMotion || paused) return;
-    const id = setInterval(() => setActive((i) => (i + 1) % CROPS.length), 4200);
+    const id = setInterval(() => {
+      if (isPageScrolling()) return;
+      setActive((i) => (i + 1) % CROPS.length);
+    }, 4200);
     return () => clearInterval(id);
   }, [inView, reduceMotion, paused, active]);
 
@@ -172,7 +190,7 @@ export default function Banner() {
   }, []);
 
   const handlePointerMove = (e: PointerEvent<HTMLElement>) => {
-    if (reduceMotion || e.pointerType !== "mouse") return;
+    if (reduceMotion || e.pointerType !== "mouse" || isPageScrolling()) return;
     const b = e.currentTarget.getBoundingClientRect();
     px.set((e.clientX - b.left) / b.width - 0.5);
     py.set((e.clientY - b.top) / b.height - 0.5);
@@ -196,12 +214,10 @@ export default function Banner() {
     >
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 kh-grid-lines opacity-70" />
 
-      <motion.div
+      <div
         aria-hidden="true"
-        initial={{ color: "rgba(0, 0, 0, 0)" }}
-        animate={{ color: crop.glow }}
-        transition={{ duration: 1.1 }}
-        className="kh-glow absolute -right-16 top-[-8%] -z-10 size-[34rem] rounded-full opacity-20"
+        className="kh-glow absolute -right-16 top-[-8%] -z-10 size-[34rem] rounded-full opacity-20 transition-colors duration-1000"
+        style={{ color: crop.glow }}
       />
       <div
         aria-hidden="true"
@@ -212,25 +228,21 @@ export default function Banner() {
         aria-hidden="true"
         className="absolute inset-x-0 bottom-0 -z-10 h-[46%] overflow-hidden [perspective:420px]"
       >
-        <motion.div
+        <div
           className="absolute -left-1/2 bottom-0 h-[230%] w-[200%] origin-bottom"
           style={{
-            rotateX: 68,
+            transform: "rotateX(68deg)",
             maskImage: "linear-gradient(to top, black 12%, transparent 82%)",
           }}
         >
-          <motion.div
-            className="absolute inset-0"
+          <div
+            className="kh-grid-move absolute inset-0"
             style={{
               backgroundImage:
                 "repeating-linear-gradient(90deg, rgba(201,242,122,.24) 0 1.5px, transparent 1.5px 80px), repeating-linear-gradient(0deg, rgba(201,242,122,.17) 0 1.5px, transparent 1.5px 80px)",
             }}
-            animate={
-              !inView || reduceMotion ? undefined : { y: ["0px", "80px"] }
-            }
-            transition={{ duration: 3.2, repeat: Infinity, ease: "linear" }}
           />
-        </motion.div>
+        </div>
       </div>
 
       <div className="kh-shell relative grid min-h-[calc(100svh-8.5rem)] items-center gap-10 py-14 sm:py-16 lg:grid-cols-[1.02fr_0.98fr] lg:gap-6 lg:py-16 xl:gap-10">
@@ -239,7 +251,7 @@ export default function Banner() {
             initial={reduceMotion ? false : { opacity: 0, y: 18 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6, ease: EASE }}
-            className="inline-flex items-center gap-2.5 rounded-full border border-lime-300/25 bg-lime-300/10 py-1.5 pl-2 pr-4 text-[11px] font-bold tracking-[0.08em] text-lime-100 backdrop-blur-md"
+            className="inline-flex items-center gap-2.5 rounded-full border border-lime-300/25 bg-lime-300/10 py-1.5 pl-2 pr-4 text-[11px] font-bold tracking-[0.08em] text-lime-100"
           >
             <span className="relative flex size-5 items-center justify-center rounded-full bg-lime-300 text-[#0c2b20]">
               <Sprout aria-hidden="true" className="size-3" />
@@ -266,22 +278,10 @@ export default function Banner() {
                     {locale === "bn" ? (
                       <motion.span
                         initial={reduceMotion ? false : { y: "110%", rotateX: -80 }}
-                        animate={{
-                          y: 0,
-                          rotateX: 0,
-                          ...(row && !reduceMotion
-                            ? { color: ["#d9ff9a", "#ffffff", "#d9ff9a"] }
-                            : {}),
-                        }}
+                        animate={{ y: 0, rotateX: 0 }}
                         transition={{
                           y: { duration: 0.85, delay: row * 0.24 + w * 0.12, ease: EASE },
                           rotateX: { duration: 0.85, delay: row * 0.24 + w * 0.12, ease: EASE },
-                          color: {
-                            duration: 4,
-                            delay: 1.2 + w * 0.3,
-                            repeat: Infinity,
-                            ease: "easeInOut",
-                          },
                         }}
                         className={`inline-block origin-bottom ${row ? "text-lime-300" : ""}`}
                       >
@@ -294,22 +294,10 @@ export default function Banner() {
                           <motion.span
                             key={i}
                             initial={reduceMotion ? false : { y: "110%", rotateX: -90 }}
-                            animate={{
-                              y: 0,
-                              rotateX: 0,
-                              ...(row && !reduceMotion
-                                ? { color: ["#d9ff9a", "#ffffff", "#d9ff9a"] }
-                                : {}),
-                            }}
+                            animate={{ y: 0, rotateX: 0 }}
                             transition={{
                               y: { duration: 0.8, delay, ease: EASE },
                               rotateX: { duration: 0.8, delay, ease: EASE },
-                              color: {
-                                duration: 3.8,
-                                delay: 1.4 + i * 0.06,
-                                repeat: Infinity,
-                                repeatDelay: 2.5,
-                              },
                             }}
                             className={`inline-block origin-bottom ${row ? "text-lime-300" : ""}`}
                           >
@@ -346,17 +334,11 @@ export default function Banner() {
           </p>
 
           <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
-            <motion.div
-              animate={reduceMotion ? undefined : { y: [0, -4, 0] }}
-              transition={{ duration: 2.8, repeat: Infinity, ease: "easeInOut" }}
-              className="relative flex"
-            >
+            <div className="kh-float-xs relative flex">
               {!reduceMotion && (
-                <motion.span
+                <span
                   aria-hidden="true"
-                  className="absolute inset-0 rounded-full border border-lime-300/60"
-                  animate={{ scale: [1, 1.16], opacity: [0.65, 0] }}
-                  transition={{ duration: 2, repeat: Infinity, ease: "easeOut" }}
+                  className="kh-pulse-ring absolute inset-0 rounded-full border border-lime-300/60"
                 />
               )}
               <Link
@@ -366,7 +348,7 @@ export default function Banner() {
                 {!reduceMotion && (
                   <span
                     aria-hidden="true"
-                    className="absolute inset-y-0 left-0 w-1/3 bg-linear-to-r from-transparent via-white/70 to-transparent [animation:kh-shine_4.5s_ease-in-out_infinite]"
+                    className="kh-shine-sweep absolute inset-y-0 left-0 w-1/3 bg-linear-to-r from-transparent via-white/70 to-transparent"
                   />
                 )}
                 <span className="relative">{t("browse")}</span>
@@ -375,23 +357,34 @@ export default function Banner() {
                   className="relative size-4 transition-transform group-hover:translate-x-1"
                 />
               </Link>
-            </motion.div>
+            </div>
 
-            <div className="relative flex overflow-hidden rounded-full p-[1.5px] transition hover:-translate-y-0.5">
-              <motion.span
+            <div
+              className={`relative flex overflow-hidden rounded-full p-[1.5px] ${
+                sessionPending ? "" : "transition hover:-translate-y-0.5"
+              }`}
+            >
+              <span
                 aria-hidden="true"
-                className="absolute left-1/2 top-1/2 aspect-square w-[130%] bg-[conic-gradient(transparent_0deg,#c9f27a_90deg,transparent_180deg,#f0b85a_270deg,transparent_360deg)]"
-                style={{ x: "-50%", y: "-50%" }}
-                animate={reduceMotion ? undefined : { rotate: 360 }}
-                transition={{ duration: 4.5, repeat: Infinity, ease: "linear" }}
+                className="kh-spin-fast absolute left-1/2 top-1/2 aspect-square w-[130%] -translate-x-1/2 -translate-y-1/2 bg-[conic-gradient(transparent_0deg,#c9f27a_90deg,transparent_180deg,#f0b85a_270deg,transparent_360deg)]"
               />
-              <Link
-                href="/register"
-                className="relative inline-flex min-h-[3.3rem] w-full items-center justify-center gap-2 rounded-full bg-[#0a2419] px-7 text-sm font-bold text-white transition hover:bg-[#113a2a] focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-lime-300"
-              >
-                {t("sell")}
-                <Leaf aria-hidden="true" className="size-4 text-lime-300" />
-              </Link>
+              {sessionPending ? (
+                <div
+                  role="status"
+                  aria-label={roleCtaT("loading")}
+                  className="relative inline-flex min-h-[3.3rem] w-full items-center justify-center rounded-full bg-[#0a2419] px-7"
+                >
+                  <span className="h-4 w-32 animate-pulse rounded-full bg-white/15" />
+                </div>
+              ) : (
+                <Link
+                  href={roleCta.href}
+                  className="relative inline-flex min-h-[3.3rem] w-full items-center justify-center gap-2 rounded-full bg-[#0a2419] px-7 text-sm font-bold text-white transition hover:bg-[#113a2a] focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-lime-300"
+                >
+                  {roleCtaT(roleCta.audience)}
+                  <Leaf aria-hidden="true" className="size-4 text-lime-300" />
+                </Link>
+              )}
             </div>
           </div>
 
@@ -407,7 +400,7 @@ export default function Banner() {
             </span>
           </div>
 
-          <dl className="mt-8 grid max-w-lg grid-cols-3 divide-x divide-white/10 rounded-2xl border border-white/10 bg-white/[0.045] backdrop-blur-md">
+          <dl className="mt-8 grid max-w-lg grid-cols-3 divide-x divide-white/10 rounded-2xl border border-white/10 bg-white/[0.045]">
             {stats.map((stat) => (
               <div key={stat.label} className="px-3 py-3.5 text-center sm:px-5 sm:text-left">
                 <dt className="order-2 mt-0.5 block text-[10px] font-bold uppercase tracking-[0.12em] text-emerald-50/60 sm:text-[10.5px]">
@@ -432,13 +425,13 @@ export default function Banner() {
             aria-hidden="true"
             className="absolute left-[6%] top-[20%] h-[60%] w-[88%] rounded-[50%] border border-dashed border-lime-200/20"
           />
-          <motion.div
+          <div
             aria-hidden="true"
             className="kh-spin-slow absolute inset-[12%] rounded-full border border-white/[0.07]"
           />
           <div
             aria-hidden="true"
-            className="absolute bottom-[8%] left-1/2 h-14 w-[62%] -translate-x-1/2 rounded-[50%] bg-black/45 blur-2xl"
+            className="absolute bottom-[8%] left-1/2 h-14 w-[62%] -translate-x-1/2 rounded-[50%] bg-[radial-gradient(ellipse_at_center,rgba(0,0,0,0.55),transparent_70%)]"
           />
 
           {CROPS.map((c, i) => (
@@ -456,79 +449,90 @@ export default function Banner() {
           ))}
 
           <motion.div
-            style={{ rotateX, rotateY, transformStyle: "preserve-3d" }}
-            className="absolute inset-x-[15%] inset-y-[12%] z-20 sm:inset-x-[16%]"
+            style={{ rotateX, rotateY }}
+            className="will-change-transform absolute inset-x-[15%] inset-y-[12%] z-20 sm:inset-x-[16%]"
           >
-            <AnimatePresence initial={false} mode="popLayout">
-              <motion.article
-                key={crop.name}
-                initial={reduceMotion ? { opacity: 0 } : { rotateY: 88, opacity: 0, scale: 0.94 }}
-                animate={{ rotateY: 0, opacity: 1, scale: 1 }}
-                exit={reduceMotion ? { opacity: 0 } : { rotateY: -88, opacity: 0, scale: 0.94 }}
-                transition={{ duration: 0.65, ease: EASE }}
-                style={{ transformStyle: "preserve-3d" }}
-                className="absolute inset-0 overflow-hidden rounded-[2rem] border border-white/20 bg-[#123326] shadow-[0_45px_90px_-30px_rgba(0,0,0,0.9)]"
-              >
-                <Image
-                  src={crop.image}
-                  alt=""
-                  fill
-                  priority
-                  sizes="(max-width: 1024px) 70vw, 32vw"
-                  className="object-cover"
-                />
-                <div className="absolute inset-0 bg-linear-to-t from-[#04120c] via-[#04120c]/35 to-[#04120c]/15" />
+            {CROPS.map((c, index) => {
+              const isActive = index === active;
 
-                <div
-                  className="absolute inset-x-0 top-0 flex items-start justify-between p-4 sm:p-5"
-                  style={{ transform: "translateZ(45px)" }}
+              return (
+                <motion.article
+                  key={c.name}
+                  initial={
+                    isActive
+                      ? false
+                      : reduceMotion
+                        ? { opacity: 0 }
+                        : { rotateY: 88, opacity: 0, scale: 0.94 }
+                  }
+                  animate={
+                    isActive
+                      ? { rotateY: 0, opacity: 1, scale: 1 }
+                      : {
+                          rotateY: reduceMotion ? 0 : 88,
+                          opacity: 0,
+                          scale: 0.94,
+                        }
+                  }
+                  transition={{ duration: 0.65, ease: EASE }}
+                  aria-hidden={!isActive}
+                  style={{
+                    pointerEvents: isActive ? "auto" : "none",
+                    zIndex: isActive ? 1 : 0,
+                  }}
+                  className="absolute inset-0 overflow-hidden rounded-[2rem] border border-white/20 bg-[#123326] shadow-[0_45px_90px_-30px_rgba(0,0,0,0.9)]"
                 >
-                  <span className="rounded-full bg-lime-300 px-3 py-1.5 text-[10px] font-black uppercase tracking-[0.12em] text-[#0c2b20] shadow-lg">
-                    {t("harvestAvailable")}
-                  </span>
-                  <span className="flex size-10 items-center justify-center rounded-full border border-white/25 bg-white/15 text-xl shadow-lg backdrop-blur-md">
-                    <span aria-hidden="true">{crop.emoji}</span>
-                  </span>
-                </div>
+                  <Image
+                    src={c.image}
+                    alt=""
+                    fill
+                    priority={index === 0}
+                    sizes="(max-width: 1024px) 70vw, 32vw"
+                    className="object-cover"
+                  />
+                  <div className="absolute inset-0 bg-linear-to-t from-[#04120c] via-[#04120c]/35 to-[#04120c]/15" />
 
-                <div
-                  className="absolute inset-x-0 bottom-0 p-4 sm:p-6"
-                  style={{ transform: "translateZ(55px)" }}
-                >
-                  <div className="rounded-2xl border border-white/15 bg-black/25 p-4 backdrop-blur-xl sm:p-5">
-                    <div className="flex items-start justify-between gap-3">
-                      <div>
-                        <h2 className="kh-display text-xl font-bold leading-tight sm:text-2xl">
-                          {cropNames[active]}
-                        </h2>
-                        <p className="mt-1.5 inline-flex items-center gap-1.5 text-[11px] font-semibold text-emerald-50/75">
-                          <MapPin aria-hidden="true" className="size-3.5 text-lime-300" />
-                          {cropPlaces[active]}
+                  <div className="absolute inset-x-0 top-0 flex items-start justify-between p-4 sm:p-5">
+                    <span className="rounded-full bg-lime-300 px-3 py-1.5 text-[10px] font-black uppercase tracking-[0.12em] text-[#0c2b20] shadow-lg">
+                      {t("harvestAvailable")}
+                    </span>
+                    <span className="flex size-10 items-center justify-center rounded-full border border-white/25 bg-black/30 text-xl shadow-lg">
+                      <span aria-hidden="true">{c.emoji}</span>
+                    </span>
+                  </div>
+
+                  <div className="absolute inset-x-0 bottom-0 p-4 sm:p-6">
+                    <div className="rounded-2xl border border-white/15 bg-[#04120c]/60 p-4 sm:p-5">
+                      <div className="flex items-start justify-between gap-3">
+                        <div>
+                          <h2 className="kh-display text-xl font-bold leading-tight sm:text-2xl">
+                            {cropNames[index]}
+                          </h2>
+                          <p className="mt-1.5 inline-flex items-center gap-1.5 text-[11px] font-semibold text-emerald-50/75">
+                            <MapPin aria-hidden="true" className="size-3.5 text-lime-300" />
+                            {cropPlaces[index]}
+                          </p>
+                        </div>
+                        <p className="shrink-0 text-right text-xl font-black text-lime-300 sm:text-2xl">
+                          ৳{c.price}
+                          <span className="block text-[10px] font-semibold text-emerald-50/60">/ kg</span>
                         </p>
                       </div>
-                      <p className="shrink-0 text-right text-xl font-black text-lime-300 sm:text-2xl">
-                        ৳{crop.price}
-                        <span className="block text-[10px] font-semibold text-emerald-50/60">/ kg</span>
-                      </p>
-                    </div>
-                    <div className="mt-4 flex items-center justify-between border-t border-white/15 pt-3 text-[11px] font-semibold text-emerald-50/75">
-                      <span>{t("available", { count: crop.stock })}</span>
-                      <span className="inline-flex items-center gap-1.5 text-lime-200">
-                        <ShieldCheck aria-hidden="true" className="size-3.5" />
-                        {t("farmVerified")}
-                      </span>
+                      <div className="mt-4 flex items-center justify-between border-t border-white/15 pt-3 text-[11px] font-semibold text-emerald-50/75">
+                        <span>{t("available", { count: c.stock })}</span>
+                        <span className="inline-flex items-center gap-1.5 text-lime-200">
+                          <ShieldCheck aria-hidden="true" className="size-3.5" />
+                          {t("farmVerified")}
+                        </span>
+                      </div>
                     </div>
                   </div>
-                </div>
-              </motion.article>
-            </AnimatePresence>
+                </motion.article>
+              );
+            })}
           </motion.div>
 
-          <motion.div
-            animate={reduceMotion ? undefined : { y: [0, -8, 0] }}
-            transition={{ duration: 4.2, repeat: Infinity, ease: "easeInOut" }}
-            className="absolute left-0 top-[19%] z-30 hidden items-center gap-2.5 rounded-2xl border border-white/20 bg-white/12 px-3.5 py-2.5 text-xs font-bold shadow-2xl backdrop-blur-xl sm:flex"
-          >
+          <div className="kh-float-soft absolute left-0 top-[19%] z-30 hidden items-center gap-2.5 rounded-2xl border border-white/20 bg-[#0c2b20]/75 px-3.5 py-2.5 text-xs font-bold shadow-2xl sm:flex">
             <span className="flex size-8 items-center justify-center rounded-xl bg-lime-300 text-[#0c2b20]">
               <ShieldCheck aria-hidden="true" className="size-4" />
             </span>
@@ -538,16 +542,12 @@ export default function Banner() {
                 {t("directTrade")}
               </span>
             </span>
-          </motion.div>
+          </div>
 
-          <motion.div
-            animate={reduceMotion ? undefined : { y: [0, 8, 0] }}
-            transition={{ duration: 4.8, repeat: Infinity, ease: "easeInOut", delay: 0.6 }}
-            className="absolute bottom-[17%] right-0 z-30 hidden items-center gap-2 rounded-2xl border border-white/20 bg-white/12 px-3.5 py-2.5 text-xs font-bold shadow-2xl backdrop-blur-xl sm:flex"
-          >
+          <div className="kh-float-soft-delayed absolute bottom-[17%] right-0 z-30 hidden items-center gap-2 rounded-2xl border border-white/20 bg-[#0c2b20]/75 px-3.5 py-2.5 text-xs font-bold shadow-2xl sm:flex">
             <Sprout aria-hidden="true" className="size-4 text-lime-300" />
             {t("directSource")}
-          </motion.div>
+          </div>
         </motion.div>
       </div>
 

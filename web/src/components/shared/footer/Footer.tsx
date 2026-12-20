@@ -13,6 +13,8 @@ import {
   Sprout,
 } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { authClient } from "@/lib/auth-client";
+import { getRoleSecondaryCta } from "@/lib/roles";
 import { siteConfig } from "@/lib/site";
 
 const quickLinks = [
@@ -87,6 +89,11 @@ export default function Footer() {
   const pathname = usePathname();
   const reduceMotion = useReducedMotion();
   const t = useTranslations("Footer");
+  const roleCtaT = useTranslations("RoleCta");
+  const { data: session, isPending: sessionPending } = authClient.useSession();
+  const roleCta = getRoleSecondaryCta(
+    sessionPending ? null : (session?.user?.role ?? null),
+  );
 
   if (pathname.startsWith("/dashboard")) {
     return null;
@@ -98,11 +105,11 @@ export default function Footer() {
     <footer className="relative mt-auto overflow-hidden border-t border-[color:var(--kh-line)] bg-[#e9f0e2] text-[#17382e] dark:bg-[#08110d] dark:text-stone-100">
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -right-32 -top-40 size-[28rem] rounded-full bg-lime-300/25 blur-3xl dark:bg-emerald-500/10"
+        className="kh-glow pointer-events-none absolute -right-32 -top-40 size-[28rem] rounded-full text-lime-300/30 dark:text-emerald-500/15"
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -bottom-48 left-[22%] size-96 rounded-full bg-emerald-300/20 blur-3xl dark:bg-lime-300/[0.05]"
+        className="kh-glow pointer-events-none absolute -bottom-48 left-[22%] size-96 rounded-full text-emerald-300/25 dark:text-lime-300/[0.08]"
       />
       <div
         aria-hidden="true"
@@ -129,7 +136,7 @@ export default function Footer() {
           />
           <div
             aria-hidden="true"
-            className="kh-float-delayed pointer-events-none absolute right-16 top-6 hidden size-28 rounded-full bg-lime-300/10 blur-xl sm:block"
+            className="kh-float-delayed pointer-events-none absolute right-16 top-6 hidden size-28 rounded-full bg-[radial-gradient(circle,rgba(201,242,122,0.22),transparent_70%)] sm:block"
           />
           <div className="relative max-w-xl">
             <span className="inline-flex items-center gap-2 rounded-full border border-lime-300/20 bg-lime-300/10 px-3 py-1.5 text-[10.5px] font-black uppercase tracking-[0.16em] text-lime-200">
@@ -151,13 +158,23 @@ export default function Footer() {
               {t("browse")}
               <ArrowRight aria-hidden="true" className="size-4" />
             </Link>
-            <Link
-              href="/register"
-              className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-white/20 bg-white/5 px-6 text-sm font-bold text-white transition hover:-translate-y-0.5 hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-lime-300"
-            >
-              {t("sell")}
-              <ArrowUpRight aria-hidden="true" className="size-4 text-lime-300" />
-            </Link>
+            {sessionPending ? (
+              <div
+                role="status"
+                aria-label={roleCtaT("loading")}
+                className="inline-flex min-h-12 min-w-44 items-center justify-center rounded-full border border-white/20 bg-white/5 px-6"
+              >
+                <span className="h-4 w-28 animate-pulse rounded-full bg-white/15" />
+              </div>
+            ) : (
+              <Link
+                href={roleCta.href}
+                className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-white/20 bg-white/5 px-6 text-sm font-bold text-white transition hover:-translate-y-0.5 hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-lime-300"
+              >
+                {roleCtaT(roleCta.audience)}
+                <ArrowUpRight aria-hidden="true" className="size-4 text-lime-300" />
+              </Link>
+            )}
           </div>
         </div>
 

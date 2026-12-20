@@ -35,6 +35,13 @@
     "openMenu": "Open navigation menu",
     "closeMenu": "Close navigation menu"
   },
+  "RoleCta": {
+    "guest": "Sell your harvest",
+    "buyer": "My orders",
+    "operator": "Add harvest batch",
+    "admin": "Admin dashboard",
+    "loading": "Loading action"
+  },
   "Footer": {
     "tagline": "Connecting you with fresh harvests and the farmers who grow them.",
     "quickLinks": "Quick links",
