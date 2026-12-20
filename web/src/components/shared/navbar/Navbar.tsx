@@ -280,7 +280,7 @@ export default function Navbar() {
         </div>
       </div>
 
-      <header className="sticky top-0 z-50 border-b border-[color:var(--kh-line)] bg-white/92 shadow-[0_12px_40px_-30px_rgba(6,60,40,0.5)] dark:bg-[#0b1410]/92">
+      <header className="sticky top-0 z-50 border-b border-[color:var(--kh-line)] bg-white shadow-[0_12px_40px_-30px_rgba(6,60,40,0.5)] dark:bg-[#0b1410]">
         <nav
           aria-label="Main navigation"
           className="kh-shell relative flex min-h-[4.5rem] items-center justify-between gap-2 xl:gap-4"
