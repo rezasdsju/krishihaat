@@ -64,6 +64,7 @@ export async function initSslCommerzPayment(
       "Content-Type": "application/x-www-form-urlencoded",
     },
     body: body.toString(),
+    signal: AbortSignal.timeout(6_000),
   });
 
   if (!response.ok) {
@@ -116,7 +117,10 @@ export async function validateSslCommerzPayment(
 
   const response = await fetch(
     `${baseUrl}/validator/api/validationserverAPI.php?${query.toString()}`,
-    { method: "GET" },
+    {
+      method: "GET",
+      signal: AbortSignal.timeout(10_000),
+    },
   );
 
   if (!response.ok) {
