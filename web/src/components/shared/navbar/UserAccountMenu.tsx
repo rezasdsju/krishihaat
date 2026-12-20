@@ -94,7 +94,10 @@ export default function UserAccountMenu({
   };
 
   return (
-    <div ref={containerRef} className="relative">
+    <div
+      ref={containerRef}
+      className={compact ? "relative shrink-0" : "relative min-w-0"}
+    >
       <button
         ref={triggerRef}
         type="button"
@@ -102,13 +105,15 @@ export default function UserAccountMenu({
         aria-expanded={open}
         aria-controls="user-account-panel"
         aria-haspopup="dialog"
-        title={t("accountTooltip")}
+        title={`${name} — ${t("accountTooltip")}`}
         onClick={() => {
           setSignOutError(false);
           setOpen((current) => !current);
         }}
         className={`cursor-pointer group inline-flex min-h-11 items-center gap-2.5 rounded-full border border-[color:var(--kh-line)] bg-white/75 py-1.5 pl-1.5 pr-3 text-left text-[#103c2c] shadow-sm transition hover:border-emerald-700/25 hover:bg-emerald-50/70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700 dark:bg-white/[0.05] dark:text-white dark:hover:border-lime-300/25 dark:hover:bg-white/[0.09] ${
-          compact ? "size-11 justify-center p-0" : ""
+          compact
+            ? "size-11 shrink-0 justify-center p-0"
+            : "min-w-0 max-w-full"
         }`}
       >
         <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-[#103c2c] text-xs font-black text-lime-200 dark:bg-lime-300 dark:text-[#0c2b20]">
@@ -116,10 +121,12 @@ export default function UserAccountMenu({
         </span>
         {!compact && (
           <>
-            <span className="max-w-36 truncate text-[13px] font-bold">{name}</span>
+            <span className="min-w-0 max-w-32 truncate text-[13px] font-bold">
+              {name}
+            </span>
             <ChevronDown
               aria-hidden="true"
-              className={`size-3.5 text-stone-500 transition-transform dark:text-stone-400 ${
+              className={`size-3.5 shrink-0 text-stone-500 transition-transform dark:text-stone-400 ${
                 open ? "rotate-180" : ""
               }`}
             />
@@ -132,7 +139,9 @@ export default function UserAccountMenu({
           id="user-account-panel"
           role="dialog"
           aria-label={t("accountCardTitle")}
-          className="absolute right-0 top-[calc(100%+0.65rem)] z-[70] w-[min(22rem,calc(100vw-2rem))] overflow-hidden rounded-3xl border border-[color:var(--kh-line)] bg-[color:var(--kh-card)] text-[color:var(--kh-ink)] shadow-[0_24px_70px_-24px_rgba(6,60,40,0.42)]"
+          className={`absolute top-[calc(100%+0.65rem)] z-[70] w-[min(22rem,calc(100vw-2rem))] overflow-hidden rounded-3xl border border-[color:var(--kh-line)] bg-[color:var(--kh-card)] text-[color:var(--kh-ink)] shadow-[0_24px_70px_-24px_rgba(6,60,40,0.42)] ${
+            compact ? "right-[-3.25rem]" : "right-0"
+          }`}
         >
           <div className="bg-[#103c2c] p-5 text-white dark:bg-[#10291e]">
             <div className="flex items-start gap-3">

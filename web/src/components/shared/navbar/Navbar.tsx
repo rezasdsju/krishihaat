@@ -85,11 +85,11 @@ function MobileNav({
   return (
     <>
       <div className="flex items-center gap-2 xl:hidden">
-        <div className="hidden items-center lg:flex">
+        <div className="flex items-center">
           {sessionPending ? (
             <div
               aria-label={t("loadingAccount")}
-              className="size-11 animate-pulse rounded-full bg-stone-200/70 dark:bg-white/[0.08]"
+              className="size-11 shrink-0 animate-pulse rounded-full bg-stone-200/70 dark:bg-white/[0.08]"
             />
           ) : session?.user ? (
             <UserAccountMenu session={session} compact />
@@ -311,7 +311,7 @@ export default function Navbar() {
           </span>
         </Link>
 
-        <div className="hidden items-center gap-0.5 rounded-full border border-[color:var(--kh-line)] bg-stone-100/70 p-0.5 md:flex lg:p-1 dark:bg-white/[0.045]">
+        <div className="hidden items-center justify-between gap-0.5 rounded-full border border-[color:var(--kh-line)] bg-stone-100/70 p-0.5 md:flex lg:p-1 xl:flex-1 dark:bg-white/[0.045]">
           {navItems.map(({ href, key, icon: Icon }, index) => {
             const active = isRouteActive(pathname, href);
             const label = t(key);
@@ -321,7 +321,7 @@ export default function Navbar() {
                 <Link
                   href={href}
                   aria-current={active ? "page" : undefined}
-                  className={`relative inline-flex items-center gap-1 rounded-full px-1.5 py-2 text-[11px] font-bold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700 lg:gap-1.5 lg:px-3 lg:py-2.5 lg:text-[12.5px] xl:px-4 xl:text-[13px] ${
+                  className={`relative inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full px-1.5 py-2 text-[11px] font-bold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700 lg:gap-1.5 lg:px-3 lg:py-2.5 lg:text-[12.5px] xl:text-[13px] ${
                     active
                       ? "text-[#103c2c] dark:text-[#0c2b20]"
                       : "text-stone-600 hover:text-[#103c2c] dark:text-stone-300 dark:hover:text-lime-200"
@@ -340,7 +340,7 @@ export default function Navbar() {
                   )}
                   <Icon
                     aria-hidden="true"
-                    className={`relative size-3.5 shrink-0 ${
+                    className={`relative hidden size-3.5 shrink-0 lg:block ${
                       href === "/ai"
                         ? "text-amber-600 dark:text-amber-300"
                         : active
@@ -362,13 +362,13 @@ export default function Navbar() {
           })}
         </div>
 
-        <div className="hidden shrink-0 items-center gap-2 xl:flex">
+        <div className="hidden min-w-0 items-center justify-end gap-2 xl:flex">
           <LanguageToggle />
           <ThemeToggle />
           {sessionPending ? (
             <div
               aria-label={t("loadingAccount")}
-              className="h-11 w-36 animate-pulse rounded-full bg-stone-200/70 dark:bg-white/[0.08]"
+              className="h-11 w-36 shrink-0 animate-pulse rounded-full bg-stone-200/70 dark:bg-white/[0.08]"
             />
           ) : session?.user ? (
             <UserAccountMenu session={session} />
@@ -376,13 +376,13 @@ export default function Navbar() {
             <>
               <Link
                 href="/login"
-                className="rounded-full px-4 py-2.5 text-[13px] font-bold text-stone-700 transition-colors hover:bg-stone-100 hover:text-[#103c2c] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700 dark:text-stone-300 dark:hover:bg-white/10 dark:hover:text-lime-200"
+                className="shrink-0 whitespace-nowrap rounded-full px-4 py-2.5 text-[13px] font-bold text-stone-700 transition-colors hover:bg-stone-100 hover:text-[#103c2c] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700 dark:text-stone-300 dark:hover:bg-white/10 dark:hover:text-lime-200"
               >
                 {t("login")}
               </Link>
               <Link
                 href="/register"
-                className="group relative inline-flex min-h-11 cursor-pointer items-center gap-2 overflow-hidden rounded-full bg-[#103c2c] px-5 text-[13px] font-black text-white shadow-[0_14px_30px_-16px_rgba(12,43,32,0.9)] transition-all hover:-translate-y-0.5 hover:bg-[#18573f] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700 dark:bg-lime-300 dark:text-[#0c2b20] dark:hover:bg-lime-200"
+                className="group relative inline-flex min-h-11 shrink-0 cursor-pointer items-center gap-2 overflow-hidden whitespace-nowrap rounded-full bg-[#103c2c] px-5 text-[13px] font-black text-white shadow-[0_14px_30px_-16px_rgba(12,43,32,0.9)] transition-all hover:-translate-y-0.5 hover:bg-[#18573f] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700 dark:bg-lime-300 dark:text-[#0c2b20] dark:hover:bg-lime-200"
               >
                 <span className="relative">{t("register")}</span>
                 <ArrowUpRight

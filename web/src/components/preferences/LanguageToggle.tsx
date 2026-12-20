@@ -22,7 +22,7 @@ export default function LanguageToggle() {
 
   return (
     <div
-      className="flex items-center rounded-full border border-[color:var(--kh-line)] bg-white/80 p-1 dark:bg-white/[0.05]"
+      className="flex shrink-0 items-center rounded-full border border-[color:var(--kh-line)] bg-white/80 p-1 dark:bg-white/[0.05]"
       role="group"
       aria-label={t("changeLanguage")}
       aria-busy={isPending}
