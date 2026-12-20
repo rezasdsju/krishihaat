@@ -208,7 +208,7 @@ export default function DashboardShell({ children }: { children: ReactNode }) {
               type="button"
               onClick={() => setCollapsed((prev) => !prev)}
               aria-label={collapsed ? t("expandSidebar") : t("collapseSidebar")}
-              className="flex size-8 items-center justify-center rounded-xl text-stone-500 transition hover:bg-stone-100 hover:text-[#12362b] dark:text-stone-400 dark:hover:bg-white/10 dark:hover:text-white"
+              className="cursor-pointer flex size-8 items-center justify-center rounded-xl text-stone-500 transition hover:bg-stone-100 hover:text-[#12362b] dark:text-stone-400 dark:hover:bg-white/10 dark:hover:text-white"
             >
               {collapsed ? (
                 <PanelLeftOpen aria-hidden="true" className="size-4" />
@@ -225,7 +225,7 @@ export default function DashboardShell({ children }: { children: ReactNode }) {
               type="button"
               disabled={signingOut}
               onClick={handleSignOut}
-              className={`flex w-full items-center gap-3 rounded-2xl px-3.5 py-2.5 text-xs font-bold text-rose-700 transition hover:bg-rose-50 disabled:opacity-60 dark:text-rose-300 dark:hover:bg-rose-400/10 ${
+              className={`cursor-pointer disabled:cursor-not-allowed flex w-full items-center gap-3 rounded-2xl px-3.5 py-2.5 text-xs font-bold text-rose-700 transition hover:bg-rose-50 disabled:opacity-60 dark:text-rose-300 dark:hover:bg-rose-400/10 ${
                 collapsed ? "justify-center px-2" : ""
               }`}
             >
@@ -238,7 +238,7 @@ export default function DashboardShell({ children }: { children: ReactNode }) {
         {mobileOpen && (
           <div className="fixed inset-0 z-50 flex lg:hidden">
             <div
-              className="fixed inset-0 bg-black/50 backdrop-blur-xs"
+              className="fixed inset-0 cursor-pointer bg-black/50 backdrop-blur-xs"
               onClick={() => setMobileOpen(false)}
             />
             <aside className="relative z-10 flex w-68 max-w-[80vw] flex-col border-r border-[color:var(--kh-line)] bg-[color:var(--kh-card)]">
@@ -255,7 +255,7 @@ export default function DashboardShell({ children }: { children: ReactNode }) {
                   type="button"
                   onClick={() => setMobileOpen(false)}
                   aria-label={t("closeSidebar")}
-                  className="flex size-8 items-center justify-center rounded-xl text-stone-500 hover:bg-stone-100 dark:hover:bg-white/10"
+                  className="cursor-pointer flex size-8 items-center justify-center rounded-xl text-stone-500 hover:bg-stone-100 dark:hover:bg-white/10"
                 >
                   <X aria-hidden="true" className="size-4" />
                 </button>
@@ -266,7 +266,7 @@ export default function DashboardShell({ children }: { children: ReactNode }) {
                   type="button"
                   disabled={signingOut}
                   onClick={handleSignOut}
-                  className="flex w-full items-center gap-3 rounded-2xl px-3.5 py-2.5 text-xs font-bold text-rose-700 transition hover:bg-rose-50 disabled:opacity-60 dark:text-rose-300 dark:hover:bg-rose-400/10"
+                  className="cursor-pointer disabled:cursor-not-allowed flex w-full items-center gap-3 rounded-2xl px-3.5 py-2.5 text-xs font-bold text-rose-700 transition hover:bg-rose-50 disabled:opacity-60 dark:text-rose-300 dark:hover:bg-rose-400/10"
                 >
                   <LogOut aria-hidden="true" className="size-4 shrink-0" />
                   <span>{signingOut ? t("signingOut") : t("logout")}</span>
@@ -283,7 +283,7 @@ export default function DashboardShell({ children }: { children: ReactNode }) {
                 type="button"
                 onClick={() => setMobileOpen(true)}
                 aria-label={t("openSidebar")}
-                className="flex size-9 items-center justify-center rounded-xl border border-[color:var(--kh-line)] text-stone-600 lg:hidden dark:text-stone-300"
+                className="cursor-pointer flex size-9 items-center justify-center rounded-xl border border-[color:var(--kh-line)] text-stone-600 lg:hidden dark:text-stone-300"
               >
                 <Menu aria-hidden="true" className="size-4" />
               </button>

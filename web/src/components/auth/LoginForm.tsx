@@ -307,7 +307,7 @@ export default function LoginForm() {
                 <button
                   type="button"
                   onClick={handleForgotPassword}
-                  className="rounded-full px-2 py-1 text-[11.5px] font-bold text-emerald-800 transition hover:text-emerald-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700 dark:text-lime-200 dark:hover:text-lime-100 dark:focus-visible:outline-lime-300"
+                  className="cursor-pointer rounded-full px-2 py-1 text-[11.5px] font-bold text-emerald-800 transition hover:text-emerald-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700 dark:text-lime-200 dark:hover:text-lime-100 dark:focus-visible:outline-lime-300"
                 >
                   {t("forgotPassword")}
                 </button>
@@ -316,7 +316,7 @@ export default function LoginForm() {
               <button
                 type="submit"
                 disabled={loading}
-                className="kh-btn-primary kh-shine min-h-13 w-full text-sm disabled:cursor-not-allowed disabled:opacity-70"
+                className="cursor-pointer kh-btn-primary kh-shine min-h-13 w-full text-sm disabled:cursor-not-allowed disabled:opacity-70"
               >
                 {loading ? (
                   <>

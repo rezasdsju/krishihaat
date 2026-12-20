@@ -51,7 +51,7 @@ export default function ConfirmModal({
             disabled={loading}
             onClick={onCancel}
             aria-label={t("closeAriaLabel")}
-            className="flex size-8 items-center justify-center rounded-lg text-stone-400 hover:bg-stone-100 dark:hover:bg-white/10"
+            className="cursor-pointer disabled:cursor-not-allowed flex size-8 items-center justify-center rounded-lg text-stone-400 hover:bg-stone-100 dark:hover:bg-white/10"
           >
             <X aria-hidden="true" className="size-4" />
           </button>
@@ -72,7 +72,7 @@ export default function ConfirmModal({
             type="button"
             disabled={loading}
             onClick={onCancel}
-            className="kh-btn-secondary text-xs disabled:opacity-60"
+            className="cursor-pointer disabled:cursor-not-allowed kh-btn-secondary text-xs disabled:opacity-60"
           >
             {t("keepAsIs")}
           </button>
@@ -80,7 +80,7 @@ export default function ConfirmModal({
             type="button"
             disabled={loading}
             onClick={onConfirm}
-            className={`inline-flex min-h-10 items-center justify-center gap-2 rounded-full px-5 text-xs font-black text-white transition disabled:opacity-60 ${
+            className={`cursor-pointer disabled:cursor-not-allowed inline-flex min-h-10 items-center justify-center gap-2 rounded-full px-5 text-xs font-black text-white transition disabled:opacity-60 ${
               tone === "danger"
                 ? "bg-rose-600 hover:bg-rose-700"
                 : "bg-amber-600 hover:bg-amber-700"

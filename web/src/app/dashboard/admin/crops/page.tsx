@@ -280,7 +280,7 @@ export default function AdminCropsPage() {
             {t("subtitle")}
           </p>
         </div>
-        <button type="button" onClick={openAddModal} className="kh-btn-primary w-fit text-xs">
+        <button type="button" onClick={openAddModal} className="cursor-pointer kh-btn-primary w-fit text-xs">
           <PlusCircle aria-hidden="true" className="size-4" />
           {t("addCrop")}
         </button>
@@ -307,7 +307,7 @@ export default function AdminCropsPage() {
               setError(null);
               setReloadKey((k) => k + 1);
             }}
-            className="kh-btn-secondary mt-4 text-xs"
+            className="cursor-pointer kh-btn-secondary mt-4 text-xs"
           >
             <RotateCcw aria-hidden="true" className="size-3.5" />
             {t("tryAgain")}
@@ -383,7 +383,7 @@ export default function AdminCropsPage() {
                             type="button"
                             disabled={busy}
                             onClick={() => openEditModal(crop)}
-                            className="inline-flex items-center gap-1 rounded-lg border border-[color:var(--kh-line)] px-2.5 py-1.5 font-bold hover:bg-stone-100 disabled:opacity-50 dark:hover:bg-white/10"
+                            className="cursor-pointer disabled:cursor-not-allowed inline-flex items-center gap-1 rounded-lg border border-[color:var(--kh-line)] px-2.5 py-1.5 font-bold hover:bg-stone-100 disabled:opacity-50 dark:hover:bg-white/10"
                           >
                             <Pencil aria-hidden="true" className="size-3.5" />
                             {t("edit")}
@@ -392,7 +392,7 @@ export default function AdminCropsPage() {
                             type="button"
                             disabled={busy}
                             onClick={() => handleToggleStatus(crop)}
-                            className="inline-flex items-center gap-1 rounded-lg border border-[color:var(--kh-line)] px-2.5 py-1.5 font-bold hover:bg-emerald-50 disabled:opacity-50 dark:hover:bg-white/10"
+                            className="cursor-pointer disabled:cursor-not-allowed inline-flex items-center gap-1 rounded-lg border border-[color:var(--kh-line)] px-2.5 py-1.5 font-bold hover:bg-emerald-50 disabled:opacity-50 dark:hover:bg-white/10"
                           >
                             <Power aria-hidden="true" className="size-3.5" />
                             {crop.isActive ? t("deactivate") : t("activate")}
@@ -401,7 +401,7 @@ export default function AdminCropsPage() {
                             type="button"
                             disabled={busy}
                             onClick={() => setDeletingCrop(crop)}
-                            className="inline-flex items-center gap-1 rounded-lg bg-rose-600 px-2.5 py-1.5 font-bold text-white hover:bg-rose-700 disabled:opacity-50"
+                            className="cursor-pointer disabled:cursor-not-allowed inline-flex items-center gap-1 rounded-lg bg-rose-600 px-2.5 py-1.5 font-bold text-white hover:bg-rose-700 disabled:opacity-50"
                           >
                             <Trash2 aria-hidden="true" className="size-3.5" />
                             {t("delete")}
@@ -436,7 +436,7 @@ export default function AdminCropsPage() {
                 type="button"
                 onClick={() => setFormOpen(false)}
                 aria-label={t("closeDialogAria")}
-                className="flex size-8 items-center justify-center rounded-lg text-stone-400 hover:bg-stone-100 dark:hover:bg-white/10"
+                className="cursor-pointer flex size-8 items-center justify-center rounded-lg text-stone-400 hover:bg-stone-100 dark:hover:bg-white/10"
               >
                 <X aria-hidden="true" className="size-4" />
               </button>
@@ -510,14 +510,14 @@ export default function AdminCropsPage() {
               <button
                 type="button"
                 onClick={() => setFormOpen(false)}
-                className="kh-btn-secondary text-xs"
+                className="cursor-pointer kh-btn-secondary text-xs"
               >
                 {t("cancel")}
               </button>
               <button
                 type="submit"
                 disabled={saving}
-                className="kh-btn-primary text-xs disabled:opacity-60"
+                className="cursor-pointer disabled:cursor-not-allowed kh-btn-primary text-xs disabled:opacity-60"
               >
                 {saving && <LoaderCircle aria-hidden="true" className="size-3.5 animate-spin" />}
                 {editingCrop ? t("saveCrop") : t("createCrop")}

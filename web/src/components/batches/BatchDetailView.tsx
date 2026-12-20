@@ -478,7 +478,7 @@ export default function BatchDetailView({ batch }: BatchDetailViewProps) {
                           type="button"
                           aria-label="Decrease quantity"
                           onClick={() => setSafeQuantity((Number.isFinite(parsedQuantity) ? parsedQuantity : batch.minOrderKg) - 1)}
-                          className="flex size-12 shrink-0 items-center justify-center rounded-2xl border border-[color:var(--kh-line)] bg-stone-50 text-[#12362b] transition hover:border-emerald-600/40 hover:bg-emerald-50 dark:bg-white/[0.04] dark:text-stone-200 dark:hover:bg-white/10"
+                          className="cursor-pointer flex size-12 shrink-0 items-center justify-center rounded-2xl border border-[color:var(--kh-line)] bg-stone-50 text-[#12362b] transition hover:border-emerald-600/40 hover:bg-emerald-50 dark:bg-white/[0.04] dark:text-stone-200 dark:hover:bg-white/10"
                         >
                           <Minus aria-hidden="true" className="size-4" />
                         </button>
@@ -502,7 +502,7 @@ export default function BatchDetailView({ batch }: BatchDetailViewProps) {
                           type="button"
                           aria-label="Increase quantity"
                           onClick={() => setSafeQuantity((Number.isFinite(parsedQuantity) ? parsedQuantity : batch.minOrderKg) + 1)}
-                          className="flex size-12 shrink-0 items-center justify-center rounded-2xl border border-[color:var(--kh-line)] bg-stone-50 text-[#12362b] transition hover:border-emerald-600/40 hover:bg-emerald-50 dark:bg-white/[0.04] dark:text-stone-200 dark:hover:bg-white/10"
+                          className="cursor-pointer flex size-12 shrink-0 items-center justify-center rounded-2xl border border-[color:var(--kh-line)] bg-stone-50 text-[#12362b] transition hover:border-emerald-600/40 hover:bg-emerald-50 dark:bg-white/[0.04] dark:text-stone-200 dark:hover:bg-white/10"
                         >
                           <Plus aria-hidden="true" className="size-4" />
                         </button>
@@ -725,7 +725,7 @@ export default function BatchDetailView({ batch }: BatchDetailViewProps) {
                         <button
                           type="submit"
                           disabled={submitting || !quantityValid}
-                          className="kh-btn-primary kh-shine min-h-13 w-full text-sm disabled:cursor-not-allowed disabled:opacity-60"
+                          className="cursor-pointer kh-btn-primary kh-shine min-h-13 w-full text-sm disabled:cursor-not-allowed disabled:opacity-60"
                         >
                           {submitting ? (
                             <>

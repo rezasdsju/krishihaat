@@ -175,7 +175,7 @@ export default function DashboardProfilePage() {
             setError(null);
             setReloadKey((k) => k + 1);
           }}
-          className="kh-btn-secondary mt-4 text-xs"
+          className="cursor-pointer kh-btn-secondary mt-4 text-xs"
         >
           <RotateCcw aria-hidden="true" className="size-3.5" />
           {t("tryAgain")}
@@ -382,7 +382,7 @@ export default function DashboardProfilePage() {
         <button
           type="submit"
           disabled={saving}
-          className="kh-btn-primary text-xs disabled:opacity-60"
+          className="cursor-pointer disabled:cursor-not-allowed kh-btn-primary text-xs disabled:opacity-60"
         >
           {saving ? (
             <>

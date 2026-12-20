@@ -196,7 +196,7 @@ export default function AdminUsersPage() {
                 setLoading(true);
                 setRoleFilter(filter.value);
               }}
-              className={`rounded-full px-3.5 py-1.5 text-xs font-bold transition ${
+              className={`cursor-pointer rounded-full px-3.5 py-1.5 text-xs font-bold transition ${
                 active
                   ? "bg-[#103c2c] text-white dark:bg-lime-300 dark:text-[#0c2b20]"
                   : "border border-[color:var(--kh-line)] bg-[color:var(--kh-card)] text-stone-600 hover:border-emerald-700/30 dark:text-stone-300"
@@ -229,7 +229,7 @@ export default function AdminUsersPage() {
               setError(null);
               setReloadKey((k) => k + 1);
             }}
-            className="kh-btn-secondary mt-4 text-xs"
+            className="cursor-pointer kh-btn-secondary mt-4 text-xs"
           >
             <RotateCcw aria-hidden="true" className="size-3.5" />
             {t("tryAgain")}
@@ -350,7 +350,7 @@ export default function AdminUsersPage() {
                                 type="button"
                                 disabled={busy}
                                 onClick={() => handleToggleVerify(user)}
-                                className={`inline-flex items-center gap-1 rounded-lg px-3 py-1.5 font-bold text-white transition disabled:opacity-50 ${
+                                className={`cursor-pointer disabled:cursor-not-allowed inline-flex items-center gap-1 rounded-lg px-3 py-1.5 font-bold text-white transition disabled:opacity-50 ${
                                   user.isVerified
                                     ? "bg-amber-600 hover:bg-amber-700"
                                     : "bg-emerald-700 hover:bg-emerald-800"

@@ -113,7 +113,7 @@ export default function AuthToast({ toast, onDismiss }: AuthToastProps) {
               type="button"
               aria-label={t("dismiss")}
               onClick={() => onDismiss(toast.id)}
-              className={`flex size-7 shrink-0 items-center justify-center rounded-full transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current ${TONE_STYLES[toast.tone].close}`}
+              className={`cursor-pointer flex size-7 shrink-0 items-center justify-center rounded-full transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current ${TONE_STYLES[toast.tone].close}`}
             >
               <X aria-hidden="true" className="size-3.5" />
             </button>

@@ -330,7 +330,7 @@ export default function OperatorMyBatchesPage() {
               setError(null);
               setReloadKey((k) => k + 1);
             }}
-            className="kh-btn-secondary mt-4 text-xs"
+            className="cursor-pointer kh-btn-secondary mt-4 text-xs"
           >
             <RotateCcw aria-hidden="true" className="size-3.5" />
             Try again
@@ -415,7 +415,7 @@ export default function OperatorMyBatchesPage() {
                                 type="button"
                                 disabled={busy}
                                 onClick={() => openEditModal(batch)}
-                                className="inline-flex items-center gap-1 rounded-lg border border-[color:var(--kh-line)] px-2.5 py-1.5 font-bold text-stone-700 hover:bg-stone-100 disabled:opacity-50 dark:text-stone-200 dark:hover:bg-white/10"
+                                className="cursor-pointer disabled:cursor-not-allowed inline-flex items-center gap-1 rounded-lg border border-[color:var(--kh-line)] px-2.5 py-1.5 font-bold text-stone-700 hover:bg-stone-100 disabled:opacity-50 dark:text-stone-200 dark:hover:bg-white/10"
                               >
                                 <Pencil aria-hidden="true" className="size-3.5" />
                                 Edit
@@ -424,7 +424,7 @@ export default function OperatorMyBatchesPage() {
                                 type="button"
                                 disabled={busy}
                                 onClick={() => handleStatusChange(batch._id, "dispatched")}
-                                className="inline-flex items-center gap-1 rounded-lg bg-sky-600 px-2.5 py-1.5 font-bold text-white hover:bg-sky-700 disabled:opacity-50"
+                                className="cursor-pointer disabled:cursor-not-allowed inline-flex items-center gap-1 rounded-lg bg-sky-600 px-2.5 py-1.5 font-bold text-white hover:bg-sky-700 disabled:opacity-50"
                               >
                                 <Truck aria-hidden="true" className="size-3.5" />
                                 Dispatch
@@ -433,7 +433,7 @@ export default function OperatorMyBatchesPage() {
                                 type="button"
                                 disabled={busy}
                                 onClick={() => setConfirmAction({ type: "cancel", batch })}
-                                className="inline-flex items-center gap-1 rounded-lg bg-amber-600 px-2.5 py-1.5 font-bold text-white hover:bg-amber-700 disabled:opacity-50"
+                                className="cursor-pointer disabled:cursor-not-allowed inline-flex items-center gap-1 rounded-lg bg-amber-600 px-2.5 py-1.5 font-bold text-white hover:bg-amber-700 disabled:opacity-50"
                               >
                                 <Ban aria-hidden="true" className="size-3.5" />
                                 Cancel
@@ -442,7 +442,7 @@ export default function OperatorMyBatchesPage() {
                                 type="button"
                                 disabled={busy}
                                 onClick={() => setConfirmAction({ type: "delete", batch })}
-                                className="inline-flex items-center gap-1 rounded-lg bg-rose-600 px-2.5 py-1.5 font-bold text-white hover:bg-rose-700 disabled:opacity-50"
+                                className="cursor-pointer disabled:cursor-not-allowed inline-flex items-center gap-1 rounded-lg bg-rose-600 px-2.5 py-1.5 font-bold text-white hover:bg-rose-700 disabled:opacity-50"
                               >
                                 <Trash2 aria-hidden="true" className="size-3.5" />
                                 Delete
@@ -455,7 +455,7 @@ export default function OperatorMyBatchesPage() {
                               type="button"
                               disabled={busy}
                               onClick={() => handleStatusChange(batch._id, "delivered")}
-                              className="inline-flex items-center gap-1 rounded-lg bg-teal-600 px-2.5 py-1.5 font-bold text-white hover:bg-teal-700 disabled:opacity-50"
+                              className="cursor-pointer disabled:cursor-not-allowed inline-flex items-center gap-1 rounded-lg bg-teal-600 px-2.5 py-1.5 font-bold text-white hover:bg-teal-700 disabled:opacity-50"
                             >
                               <CheckCircle2 aria-hidden="true" className="size-3.5" />
                               Mark Delivered
@@ -491,7 +491,7 @@ export default function OperatorMyBatchesPage() {
                 type="button"
                 onClick={() => setEditingBatch(null)}
                 aria-label="Close edit dialog"
-                className="flex size-8 items-center justify-center rounded-lg text-stone-400 hover:bg-stone-100 dark:hover:bg-white/10"
+                className="cursor-pointer flex size-8 items-center justify-center rounded-lg text-stone-400 hover:bg-stone-100 dark:hover:bg-white/10"
               >
                 <X aria-hidden="true" className="size-4" />
               </button>
@@ -616,14 +616,14 @@ export default function OperatorMyBatchesPage() {
               <button
                 type="button"
                 onClick={() => setEditingBatch(null)}
-                className="kh-btn-secondary text-xs"
+                className="cursor-pointer kh-btn-secondary text-xs"
               >
                 Cancel
               </button>
               <button
                 type="submit"
                 disabled={savingEdit}
-                className="kh-btn-primary text-xs disabled:opacity-60"
+                className="cursor-pointer disabled:cursor-not-allowed kh-btn-primary text-xs disabled:opacity-60"
               >
                 {savingEdit && <LoaderCircle aria-hidden="true" className="size-3.5 animate-spin" />}
                 Save Changes

@@ -107,7 +107,7 @@ export default function UserAccountMenu({
           setSignOutError(false);
           setOpen((current) => !current);
         }}
-        className={`group inline-flex min-h-11 items-center gap-2.5 rounded-full border border-[color:var(--kh-line)] bg-white/75 py-1.5 pl-1.5 pr-3 text-left text-[#103c2c] shadow-sm transition hover:border-emerald-700/25 hover:bg-emerald-50/70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700 dark:bg-white/[0.05] dark:text-white dark:hover:border-lime-300/25 dark:hover:bg-white/[0.09] ${
+        className={`cursor-pointer group inline-flex min-h-11 items-center gap-2.5 rounded-full border border-[color:var(--kh-line)] bg-white/75 py-1.5 pl-1.5 pr-3 text-left text-[#103c2c] shadow-sm transition hover:border-emerald-700/25 hover:bg-emerald-50/70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700 dark:bg-white/[0.05] dark:text-white dark:hover:border-lime-300/25 dark:hover:bg-white/[0.09] ${
           compact ? "size-11 justify-center p-0" : ""
         }`}
       >
@@ -223,7 +223,7 @@ export default function UserAccountMenu({
               type="button"
               disabled={signingOut}
               onClick={handleSignOut}
-              className="flex min-h-10 w-full items-center justify-center gap-2 rounded-2xl bg-[#103c2c] px-4 text-xs font-black text-white transition hover:bg-[#18573f] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700 disabled:cursor-wait disabled:opacity-65 dark:bg-lime-300 dark:text-[#0c2b20] dark:hover:bg-lime-200 dark:focus-visible:outline-lime-300"
+              className="cursor-pointer flex min-h-10 w-full items-center justify-center gap-2 rounded-2xl bg-[#103c2c] px-4 text-xs font-black text-white transition hover:bg-[#18573f] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700 disabled:cursor-wait disabled:opacity-65 dark:bg-lime-300 dark:text-[#0c2b20] dark:hover:bg-lime-200 dark:focus-visible:outline-lime-300"
             >
               <LogOut aria-hidden="true" className="size-3.5" />
               {signingOut ? t("signingOut") : t("logout")}

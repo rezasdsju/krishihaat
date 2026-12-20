@@ -211,7 +211,7 @@ export default function AddBatchPage() {
             setLoadError(null);
             setReloadKey((k) => k + 1);
           }}
-          className="kh-btn-secondary mt-4 text-xs"
+          className="cursor-pointer kh-btn-secondary mt-4 text-xs"
         >
           <RotateCcw aria-hidden="true" className="size-3.5" />
           Try again
@@ -445,7 +445,7 @@ export default function AddBatchPage() {
         <button
           type="submit"
           disabled={submitting}
-          className="kh-btn-primary text-xs disabled:opacity-60"
+          className="cursor-pointer disabled:cursor-not-allowed kh-btn-primary text-xs disabled:opacity-60"
         >
           {submitting ? (
             <>

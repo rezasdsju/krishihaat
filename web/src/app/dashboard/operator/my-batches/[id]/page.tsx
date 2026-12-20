@@ -104,7 +104,7 @@ export default function OperatorBatchOrdersPage() {
           type="button"
           onClick={() => setReloadKey((key) => key + 1)}
           disabled={loading}
-          className="kh-btn-secondary w-fit text-xs disabled:opacity-60"
+          className="cursor-pointer disabled:cursor-not-allowed kh-btn-secondary w-fit text-xs disabled:opacity-60"
         >
           {loading ? (
             <>
@@ -137,7 +137,7 @@ export default function OperatorBatchOrdersPage() {
           <button
             type="button"
             onClick={() => setReloadKey((key) => key + 1)}
-            className="kh-btn-secondary mt-4 text-xs"
+            className="cursor-pointer kh-btn-secondary mt-4 text-xs"
           >
             <RotateCcw aria-hidden="true" className="size-3.5" />
             {t("tryAgain")}

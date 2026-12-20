@@ -121,7 +121,7 @@ export default function LatestBatchesSection({
             <button
               type="button"
               onClick={() => router.refresh()}
-              className="kh-btn-primary mt-6"
+              className="cursor-pointer kh-btn-primary mt-6"
             >
               <RotateCcw aria-hidden="true" className="size-4" />
               {t("retry")}

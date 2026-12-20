@@ -52,7 +52,7 @@ export default function PasswordInput({
         aria-label={visible ? t("hidePassword") : t("showPassword")}
         aria-pressed={visible}
         onClick={() => setVisible((current) => !current)}
-        className="absolute right-3 top-1/2 flex size-9 -translate-y-1/2 items-center justify-center rounded-full text-stone-400 transition-colors hover:bg-stone-200/70 hover:text-emerald-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700 dark:text-stone-400 dark:hover:bg-white/10 dark:hover:text-lime-200 dark:focus-visible:outline-lime-300"
+        className="cursor-pointer absolute right-3 top-1/2 flex size-9 -translate-y-1/2 items-center justify-center rounded-full text-stone-400 transition-colors hover:bg-stone-200/70 hover:text-emerald-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700 dark:text-stone-400 dark:hover:bg-white/10 dark:hover:text-lime-200 dark:focus-visible:outline-lime-300"
       >
         {visible ? (
           <EyeOff aria-hidden="true" className="size-4.5" />

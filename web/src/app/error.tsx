@@ -61,7 +61,7 @@ export default function ErrorPage({
               <button
                 type="button"
                 onClick={() => retry()}
-                className="kh-btn-primary min-h-12 w-full px-6 text-sm sm:w-auto"
+                className="cursor-pointer kh-btn-primary min-h-12 w-full px-6 text-sm sm:w-auto"
               >
                 <RotateCcw aria-hidden="true" className="size-4" />
                 {t("errorRetry")}

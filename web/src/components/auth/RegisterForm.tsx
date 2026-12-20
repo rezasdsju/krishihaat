@@ -647,7 +647,7 @@ export default function RegisterForm() {
               <button
                 type="submit"
                 disabled={loading}
-                className="kh-btn-primary kh-shine min-h-13 w-full text-sm disabled:cursor-not-allowed disabled:opacity-70"
+                className="cursor-pointer kh-btn-primary kh-shine min-h-13 w-full text-sm disabled:cursor-not-allowed disabled:opacity-70"
               >
                 {loading ? (
                   <>

@@ -113,7 +113,7 @@ function Orbiter({
         aria-label={`Show ${label}`}
         aria-pressed={active}
         style={{ x, y, scale, opacity }}
-        className={`will-change-transform grid size-13 place-items-center rounded-2xl border text-2xl shadow-[0_18px_40px_-18px_rgba(0,0,0,0.8)] transition-colors focus-visible:outline-2 focus-visible:outline-lime-300 sm:size-16 sm:text-3xl ${
+        className={`cursor-pointer will-change-transform grid size-13 place-items-center rounded-2xl border text-2xl shadow-[0_18px_40px_-18px_rgba(0,0,0,0.8)] transition-colors focus-visible:outline-2 focus-visible:outline-lime-300 sm:size-16 sm:text-3xl ${
           active
             ? "border-lime-300/70 bg-lime-300/30"
             : "border-white/15 bg-white/12 hover:bg-white/20"

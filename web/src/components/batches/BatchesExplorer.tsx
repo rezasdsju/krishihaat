@@ -71,7 +71,7 @@ function SearchField({
             setValue("");
             onClear();
           }}
-          className="absolute right-3 top-1/2 flex size-7 -translate-y-1/2 items-center justify-center rounded-full text-stone-400 transition hover:bg-stone-200 hover:text-stone-700 dark:hover:bg-white/10 dark:hover:text-white"
+          className="cursor-pointer absolute right-3 top-1/2 flex size-7 -translate-y-1/2 items-center justify-center rounded-full text-stone-400 transition hover:bg-stone-200 hover:text-stone-700 dark:hover:bg-white/10 dark:hover:text-white"
         >
           <X aria-hidden="true" className="size-4" />
         </button>
@@ -363,7 +363,7 @@ export default function BatchesExplorer() {
                   </span>
                 </label>
 
-                <button type="submit" className="kh-btn-primary h-13 px-6">
+                <button type="submit" className="cursor-pointer kh-btn-primary h-13 px-6">
                   <Search aria-hidden="true" className="size-4" />
                   {t("searchButton")}
                 </button>
@@ -380,7 +380,7 @@ export default function BatchesExplorer() {
                   type="button"
                   aria-pressed={!currentCategory}
                   onClick={() => pushParams({ category: null })}
-                  className={`shrink-0 rounded-full px-4 py-2 text-xs font-bold transition-all ${
+                  className={`cursor-pointer shrink-0 rounded-full px-4 py-2 text-xs font-bold transition-all ${
                     !currentCategory
                       ? "bg-[#103c2c] text-white shadow-sm dark:bg-lime-300 dark:text-[#0c2b20]"
                       : "border border-[color:var(--kh-line)] bg-white/60 text-stone-600 hover:border-emerald-600/30 hover:text-emerald-800 dark:bg-white/[0.03] dark:text-stone-300 dark:hover:text-lime-200"
@@ -398,7 +398,7 @@ export default function BatchesExplorer() {
                       onClick={() =>
                         pushParams({ category: active ? null : category.value })
                       }
-                      className={`shrink-0 rounded-full px-4 py-2 text-xs font-bold transition-all ${
+                      className={`cursor-pointer shrink-0 rounded-full px-4 py-2 text-xs font-bold transition-all ${
                         active
                           ? "bg-[#103c2c] text-white shadow-sm dark:bg-lime-300 dark:text-[#0c2b20]"
                           : "border border-[color:var(--kh-line)] bg-white/60 text-stone-600 hover:border-emerald-600/30 hover:text-emerald-800 dark:bg-white/[0.03] dark:text-stone-300 dark:hover:text-lime-200"
@@ -414,7 +414,7 @@ export default function BatchesExplorer() {
                 <button
                   type="button"
                   onClick={resetFilters}
-                  className="inline-flex shrink-0 items-center gap-1.5 self-start rounded-full px-3 py-2 text-xs font-bold text-emerald-800 transition hover:bg-emerald-50 dark:text-lime-200 dark:hover:bg-white/5 xl:self-auto"
+                  className="cursor-pointer inline-flex shrink-0 items-center gap-1.5 self-start rounded-full px-3 py-2 text-xs font-bold text-emerald-800 transition hover:bg-emerald-50 dark:text-lime-200 dark:hover:bg-white/5 xl:self-auto"
                 >
                   <RotateCcw aria-hidden="true" className="size-3.5" />
                   {t("clear")}
@@ -489,7 +489,7 @@ export default function BatchesExplorer() {
               <button
                 type="button"
                 onClick={() => setReloadKey((key) => key + 1)}
-                className="kh-btn-primary mt-6"
+                className="cursor-pointer kh-btn-primary mt-6"
               >
                 <RotateCcw aria-hidden="true" className="size-4" />
                 {t("retry")}
@@ -519,7 +519,7 @@ export default function BatchesExplorer() {
               <p className="mt-2 max-w-md text-sm leading-6 text-stone-500 dark:text-stone-400">
                 {t("emptyText")}
               </p>
-              <button type="button" onClick={resetFilters} className="kh-btn-primary mt-6">
+              <button type="button" onClick={resetFilters} className="cursor-pointer kh-btn-primary mt-6">
                 <RotateCcw aria-hidden="true" className="size-4" />
                 {t("reset")}
               </button>
@@ -537,7 +537,7 @@ export default function BatchesExplorer() {
                 onClick={() =>
                   pushParams({ page: String(activePage - 1) }, { keepPage: true })
                 }
-                className="inline-flex min-h-10 items-center gap-1.5 rounded-full border border-[color:var(--kh-line)] bg-white/70 px-4 text-xs font-bold text-[color:var(--kh-ink)] transition hover:border-emerald-600/30 disabled:cursor-not-allowed disabled:opacity-40 dark:bg-white/[0.04]"
+                className="cursor-pointer inline-flex min-h-10 items-center gap-1.5 rounded-full border border-[color:var(--kh-line)] bg-white/70 px-4 text-xs font-bold text-[color:var(--kh-ink)] transition hover:border-emerald-600/30 disabled:cursor-not-allowed disabled:opacity-40 dark:bg-white/[0.04]"
               >
                 <ChevronLeft aria-hidden="true" className="size-4" />
                 <span className="hidden sm:inline">{t("previous")}</span>
@@ -559,7 +559,7 @@ export default function BatchesExplorer() {
                           { keepPage: true },
                         )
                       }
-                      className={`flex size-10 items-center justify-center rounded-full text-xs font-black transition disabled:cursor-not-allowed disabled:opacity-50 ${
+                      className={`cursor-pointer flex size-10 items-center justify-center rounded-full text-xs font-black transition disabled:cursor-not-allowed disabled:opacity-50 ${
                         active
                           ? "bg-[#103c2c] text-white shadow-md dark:bg-lime-300 dark:text-[#0c2b20]"
                           : "border border-[color:var(--kh-line)] bg-white/70 text-stone-600 hover:border-emerald-600/30 hover:text-emerald-800 dark:bg-white/[0.04] dark:text-stone-300 dark:hover:text-lime-200"
@@ -577,7 +577,7 @@ export default function BatchesExplorer() {
                 onClick={() =>
                   pushParams({ page: String(activePage + 1) }, { keepPage: true })
                 }
-                className="inline-flex min-h-10 items-center gap-1.5 rounded-full border border-[color:var(--kh-line)] bg-white/70 px-4 text-xs font-bold text-[color:var(--kh-ink)] transition hover:border-emerald-600/30 disabled:cursor-not-allowed disabled:opacity-40 dark:bg-white/[0.04]"
+                className="cursor-pointer inline-flex min-h-10 items-center gap-1.5 rounded-full border border-[color:var(--kh-line)] bg-white/70 px-4 text-xs font-bold text-[color:var(--kh-ink)] transition hover:border-emerald-600/30 disabled:cursor-not-allowed disabled:opacity-40 dark:bg-white/[0.04]"
               >
                 <span className="hidden sm:inline">{t("next")}</span>
                 <ChevronRight aria-hidden="true" className="size-4" />

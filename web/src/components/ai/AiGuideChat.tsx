@@ -294,7 +294,7 @@ export default function AiGuideChat() {
                 type="button"
                 onClick={resetChat}
                 disabled={loading || !canUseAssistant}
-                className="inline-flex items-center gap-1.5 rounded-full border border-[color:var(--kh-line)] px-3 py-2 text-[10.5px] font-bold text-stone-500 transition hover:border-emerald-600/30 hover:text-emerald-800 disabled:opacity-50 dark:text-stone-400 dark:hover:text-lime-200"
+                className="cursor-pointer disabled:cursor-not-allowed inline-flex items-center gap-1.5 rounded-full border border-[color:var(--kh-line)] px-3 py-2 text-[10.5px] font-bold text-stone-500 transition hover:border-emerald-600/30 hover:text-emerald-800 disabled:opacity-50 dark:text-stone-400 dark:hover:text-lime-200"
               >
                 <RotateCcw aria-hidden="true" className="size-3.5" />
                 New chat
@@ -429,7 +429,7 @@ export default function AiGuideChat() {
                         type="button"
                         disabled={loading}
                         onClick={() => void ask(suggestion)}
-                        className="shrink-0 rounded-full border border-[color:var(--kh-line)] bg-white/70 px-3 py-1.5 text-[10.5px] font-bold text-stone-600 transition hover:border-emerald-600/30 hover:text-emerald-800 disabled:opacity-50 dark:bg-white/[0.03] dark:text-stone-300 dark:hover:text-lime-200"
+                        className="cursor-pointer disabled:cursor-not-allowed shrink-0 rounded-full border border-[color:var(--kh-line)] bg-white/70 px-3 py-1.5 text-[10.5px] font-bold text-stone-600 transition hover:border-emerald-600/30 hover:text-emerald-800 disabled:opacity-50 dark:bg-white/[0.03] dark:text-stone-300 dark:hover:text-lime-200"
                       >
                         {suggestion}
                       </button>
@@ -453,7 +453,7 @@ export default function AiGuideChat() {
                       type="submit"
                       disabled={loading || !input.trim()}
                       aria-label="Send message"
-                      className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-[#103c2c] text-white shadow-lg transition hover:-translate-y-0.5 hover:bg-[#18573f] disabled:cursor-not-allowed disabled:opacity-45 dark:bg-lime-300 dark:text-[#0c2b20] dark:hover:bg-lime-200"
+                      className="cursor-pointer flex size-12 shrink-0 items-center justify-center rounded-2xl bg-[#103c2c] text-white shadow-lg transition hover:-translate-y-0.5 hover:bg-[#18573f] disabled:cursor-not-allowed disabled:opacity-45 dark:bg-lime-300 dark:text-[#0c2b20] dark:hover:bg-lime-200"
                     >
                       {loading ? (
                         <LoaderCircle aria-hidden="true" className="size-5 animate-spin" />
@@ -510,7 +510,7 @@ export default function AiGuideChat() {
                     <button
                       type="button"
                       onClick={retryOpenBatches}
-                      className="mt-3 inline-flex items-center gap-1.5 font-bold text-emerald-800 dark:text-lime-200"
+                      className="cursor-pointer mt-3 inline-flex items-center gap-1.5 font-bold text-emerald-800 dark:text-lime-200"
                     >
                       <RotateCcw aria-hidden="true" className="size-3.5" />
                       Try again

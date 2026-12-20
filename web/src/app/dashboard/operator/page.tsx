@@ -129,7 +129,7 @@ export default function OperatorDashboardOverviewPage() {
               setError(null);
               setReloadKey((k) => k + 1);
             }}
-            className="kh-btn-secondary mt-4 text-xs"
+            className="cursor-pointer kh-btn-secondary mt-4 text-xs"
           >
             <RotateCcw aria-hidden="true" className="size-3.5" />
             {t("tryAgain")}

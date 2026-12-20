@@ -100,7 +100,7 @@ function MobileNav({
           aria-label={menuOpen ? t("closeMenu") : t("openMenu")}
           aria-expanded={menuOpen}
           aria-controls="mobile-navigation"
-          className="flex size-11 items-center justify-center rounded-2xl border border-[color:var(--kh-line)] bg-white/70 text-[#103c2c] transition-colors hover:bg-emerald-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700 dark:bg-white/[0.05] dark:text-white dark:hover:bg-white/10"
+          className="cursor-pointer flex size-11 items-center justify-center rounded-2xl border border-[color:var(--kh-line)] bg-white/70 text-[#103c2c] transition-colors hover:bg-emerald-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700 dark:bg-white/[0.05] dark:text-white dark:hover:bg-white/10"
           onClick={() => setMenuOpen((open) => !open)}
         >
           {menuOpen ? (
