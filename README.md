@@ -423,7 +423,8 @@ Web: `http://localhost:3000`
 | `SSLCOMMERZ_STORE_PASS` | Payments | SSLCommerz store password |
 | `SSLCOMMERZ_STORE_IS_LIVE` | No | `true` only for live credentials |
 | `GEMINI_API_KEY` | AI | Server-only Gemini key |
-| `GEMINI_AI_MODEL` | No | Default `gemini-2.0-flash` |
+| `GEMINI_AI_MODEL` | No | Primary model (default `gemini-3.5-flash-lite`) |
+| `GEMINI_AI_FALLBACK_MODEL` | No | Fallback model (default `gemini-3.6-flash`) |
 | `SEED_*` | No | Override seeded account credentials |
 
 ### Web (`web/.env.local`)
