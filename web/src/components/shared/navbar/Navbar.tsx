@@ -2,21 +2,51 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { Fragment, useEffect, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { ArrowUpRight, Leaf, Menu, Sparkles, X } from "lucide-react";
+import {
+  ArrowUpRight,
+  LayoutDashboard,
+  Leaf,
+  Menu,
+  Sparkles,
+  X,
+} from "lucide-react";
 import { useTranslations } from "next-intl";
 import LanguageToggle from "@/components/preferences/LanguageToggle";
 import ThemeToggle from "@/components/preferences/ThemeToggle";
 import { authClient } from "@/lib/auth-client";
+import { getDashboardHomePath } from "@/lib/roles";
 import UserAccountMenu from "@/components/shared/navbar/UserAccountMenu";
 
-const NAV_ITEMS = [
+interface NavItem {
+  href: string;
+  key: "home" | "batches" | "ai" | "about" | "dashboard";
+  icon: typeof Leaf;
+}
+
+const BASE_NAV_ITEMS: NavItem[] = [
   { href: "/", key: "home", icon: Leaf },
   { href: "/batches", key: "batches", icon: Leaf },
   { href: "/ai", key: "ai", icon: Sparkles },
   { href: "/about", key: "about", icon: Leaf },
-] as const;
+];
+
+function getNavItems(role?: string | null): NavItem[] {
+  const [home, ...rest] = BASE_NAV_ITEMS;
+  const items: NavItem[] = [home];
+
+  if (role) {
+    items.push({
+      href: getDashboardHomePath(role),
+      key: "dashboard",
+      icon: LayoutDashboard,
+    });
+  }
+
+  items.push(...rest);
+  return items;
+}
 
 type AuthSession = typeof authClient.$Infer.Session;
 
@@ -30,10 +60,12 @@ function MobileNav({
   pathname,
   session,
   sessionPending,
+  navItems,
 }: {
   pathname: string;
   session: AuthSession | null;
   sessionPending: boolean;
+  navItems: NavItem[];
 }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const reduceMotion = useReducedMotion();
@@ -53,14 +85,16 @@ function MobileNav({
   return (
     <>
       <div className="flex items-center gap-2 xl:hidden">
-        {sessionPending ? (
-          <div
-            aria-label={t("loadingAccount")}
-            className="size-11 animate-pulse rounded-full bg-stone-200/70 dark:bg-white/[0.08]"
-          />
-        ) : session?.user ? (
-          <UserAccountMenu session={session} compact />
-        ) : null}
+        <div className="hidden items-center lg:flex">
+          {sessionPending ? (
+            <div
+              aria-label={t("loadingAccount")}
+              className="size-11 animate-pulse rounded-full bg-stone-200/70 dark:bg-white/[0.08]"
+            />
+          ) : session?.user ? (
+            <UserAccountMenu session={session} compact />
+          ) : null}
+        </div>
         <button
           type="button"
           aria-label={menuOpen ? t("closeMenu") : t("openMenu")}
@@ -88,16 +122,16 @@ function MobileNav({
             className="absolute inset-x-0 top-full z-50 overflow-hidden border-y border-[color:var(--kh-line)] bg-[color:var(--kh-card)] shadow-[0_30px_60px_-30px_rgba(6,60,40,0.4)] xl:hidden"
           >
             <div className="kh-shell flex max-h-[calc(100dvh-8rem)] flex-col gap-1.5 overflow-y-auto py-4">
-              {NAV_ITEMS.map(({ href, key, icon: Icon }, index) => {
+              {navItems.map(({ href, key, icon: Icon }, index) => {
                 const active = isRouteActive(pathname, href);
 
                 return (
-                  <motion.div
-                    key={href}
-                    initial={reduceMotion ? false : { opacity: 0, x: -12 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    transition={{ delay: 0.04 * index }}
-                  >
+                  <Fragment key={href}>
+                    <motion.div
+                      initial={reduceMotion ? false : { opacity: 0, x: -12 }}
+                      animate={{ opacity: 1, x: 0 }}
+                      transition={{ delay: 0.04 * index }}
+                    >
                     <Link
                       href={href}
                       aria-current={active ? "page" : undefined}
@@ -127,7 +161,21 @@ function MobileNav({
                         }`}
                       />
                     </Link>
-                  </motion.div>
+                    </motion.div>
+                    {index === 0 && sessionPending && (
+                      <motion.div
+                        role="status"
+                        aria-label={t("loadingDashboard")}
+                        initial={reduceMotion ? false : { opacity: 0, x: -12 }}
+                        animate={{ opacity: 1, x: 0 }}
+                        transition={{ delay: 0.04 }}
+                        className="flex min-h-12 items-center gap-2.5 rounded-2xl px-4"
+                      >
+                        <span className="size-8 shrink-0 animate-pulse rounded-xl bg-stone-200/70 dark:bg-white/[0.08]" />
+                        <span className="h-4 w-28 animate-pulse rounded-full bg-stone-200/70 dark:bg-white/[0.08]" />
+                      </motion.div>
+                    )}
+                  </Fragment>
                 );
               })}
               {sessionPending ? (
@@ -174,6 +222,9 @@ export default function Navbar() {
   const reduceMotion = useReducedMotion();
   const t = useTranslations("Navbar");
   const { data: session, isPending: sessionPending } = authClient.useSession();
+  const navItems = getNavItems(
+    sessionPending ? null : (session?.user?.role ?? null),
+  );
 
   const announcements = [
     t("announcement1"),
@@ -232,7 +283,7 @@ export default function Navbar() {
       <header className="sticky top-0 z-50 border-b border-[color:var(--kh-line)] bg-white/92 shadow-[0_12px_40px_-30px_rgba(6,60,40,0.5)] dark:bg-[#0b1410]/92">
         <nav
           aria-label="Main navigation"
-          className="kh-shell relative flex min-h-[4.5rem] items-center justify-between gap-4"
+          className="kh-shell relative flex min-h-[4.5rem] items-center justify-between gap-2 xl:gap-4"
         >
         <Link
           href="/"
@@ -260,45 +311,53 @@ export default function Navbar() {
           </span>
         </Link>
 
-        <div className="hidden items-center gap-0.5 rounded-full border border-[color:var(--kh-line)] bg-stone-100/70 p-1 xl:flex dark:bg-white/[0.045]">
-          {NAV_ITEMS.map(({ href, key, icon: Icon }) => {
+        <div className="hidden items-center gap-0.5 rounded-full border border-[color:var(--kh-line)] bg-stone-100/70 p-0.5 md:flex lg:p-1 dark:bg-white/[0.045]">
+          {navItems.map(({ href, key, icon: Icon }, index) => {
             const active = isRouteActive(pathname, href);
             const label = t(key);
 
             return (
-              <Link
-                key={href}
-                href={href}
-                aria-current={active ? "page" : undefined}
-                className={`relative inline-flex items-center gap-1.5 rounded-full px-4 py-2.5 text-[13px] font-bold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700 ${
-                  active
-                    ? "text-[#103c2c] dark:text-[#0c2b20]"
-                    : "text-stone-600 hover:text-[#103c2c] dark:text-stone-300 dark:hover:text-lime-200"
-                }`}
-              >
-                {active && (
-                  <motion.span
-                    layoutId="active-nav-pill"
-                    transition={
-                      reduceMotion
-                        ? { duration: 0 }
-                        : { type: "spring", stiffness: 380, damping: 32 }
-                    }
-                    className="absolute inset-0 rounded-full bg-white shadow-sm ring-1 ring-emerald-950/8 dark:bg-lime-300 dark:ring-0"
+              <Fragment key={href}>
+                <Link
+                  href={href}
+                  aria-current={active ? "page" : undefined}
+                  className={`relative inline-flex items-center gap-1 rounded-full px-1.5 py-2 text-[11px] font-bold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700 lg:gap-1.5 lg:px-3 lg:py-2.5 lg:text-[12.5px] xl:px-4 xl:text-[13px] ${
+                    active
+                      ? "text-[#103c2c] dark:text-[#0c2b20]"
+                      : "text-stone-600 hover:text-[#103c2c] dark:text-stone-300 dark:hover:text-lime-200"
+                  }`}
+                >
+                  {active && (
+                    <motion.span
+                      layoutId="active-nav-pill"
+                      transition={
+                        reduceMotion
+                          ? { duration: 0 }
+                          : { type: "spring", stiffness: 380, damping: 32 }
+                      }
+                      className="absolute inset-0 rounded-full bg-white shadow-sm ring-1 ring-emerald-950/8 dark:bg-lime-300 dark:ring-0"
+                    />
+                  )}
+                  <Icon
+                    aria-hidden="true"
+                    className={`relative size-3.5 shrink-0 ${
+                      href === "/ai"
+                        ? "text-amber-600 dark:text-amber-300"
+                        : active
+                          ? "text-emerald-700 dark:text-[#0c2b20]"
+                          : "text-emerald-700/70 dark:text-lime-300/80"
+                    }`}
+                  />
+                  <span className="relative">{label}</span>
+                </Link>
+                {index === 0 && sessionPending && (
+                  <span
+                    role="status"
+                    aria-label={t("loadingDashboard")}
+                    className="mx-0.5 inline-flex h-8 w-20 shrink-0 animate-pulse rounded-full bg-stone-200/70 dark:bg-white/[0.08] lg:h-9 lg:w-24"
                   />
                 )}
-                <Icon
-                  aria-hidden="true"
-                  className={`relative size-3.5 ${
-                    href === "/ai"
-                      ? "text-amber-600 dark:text-amber-300"
-                      : active
-                        ? "text-emerald-700 dark:text-[#0c2b20]"
-                        : "text-emerald-700/70 dark:text-lime-300/80"
-                  }`}
-                />
-                <span className="relative">{label}</span>
-              </Link>
+              </Fragment>
             );
           })}
         </div>
@@ -340,6 +399,7 @@ export default function Navbar() {
             pathname={pathname}
             session={session}
             sessionPending={sessionPending}
+            navItems={navItems}
           />
         </nav>
       </header>

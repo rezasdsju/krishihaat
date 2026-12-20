@@ -31,6 +31,7 @@
     "signOutError": "Could not sign out. Please try again.",
     "accountPrivacy": "Your account details are only visible to you.",
     "loadingAccount": "Loading account",
+    "loadingDashboard": "Loading dashboard",
     "openMenu": "Open navigation menu",
     "closeMenu": "Close navigation menu"
   },
